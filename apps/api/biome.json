@@ -1,0 +1,6 @@
+{
+  "extends": ["../../biome.json"],
+  "javascript": { "parser": { "unsafeParameterDecoratorsEnabled": true } },
+  "linter": { "rules": { "style": { "useImportType": "off" } } },
+  "files": { "ignore": [".tooling/**", ".cache/**", ".runtime/**", "dist/**"] }
+}
