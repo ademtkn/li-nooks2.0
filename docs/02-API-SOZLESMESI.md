@@ -20,6 +20,9 @@ bu doküman hangi ucu kimin tükettiğini gösterir.
 | Yöntem | Uç | Rol | Sözleşme tipleri |
 |---|---|---|---|
 | POST | `/auth/login` | herkes | `LoginRequest → LoginResponse` |
+| POST | `/auth/register` | herkes | `EmailRegisterRequest → LoginResponse` (yeni hesap = Free plan) |
+| POST | `/auth/oauth/{provider}` | herkes | `OAuthLoginRequest → LoginResponse` (provider: google \| apple) |
+| GET | `/auth/oauth/{provider}/url` | herkes | `OAuthUrlRequest → OAuthUrlResponse` |
 | POST | `/auth/refresh` | herkes | `RefreshRequest → LoginResponse` |
 | POST | `/auth/logout` | oturumlu | — |
 | GET | `/auth/me` | oturumlu | `SessionResponse` |
@@ -27,6 +30,8 @@ bu doküman hangi ucu kimin tükettiğini gösterir.
 | POST | `/auth/change-password` | oturumlu | `ChangePasswordRequest` |
 | POST | `/auth/password-reset-request` | herkes | `PasswordResetRequestRequest` |
 | POST | `/auth/password-reset-confirm` | herkes | `PasswordResetConfirmRequest` |
+
+> **Giriş/kayıt seçenekleri (Feri ile aynı):** Google ile devam · Apple ile devam · E-posta ile hesap oluştur.
 
 ### Kitaplar ve keşif (books)
 | Yöntem | Uç | Rol | Sözleşme tipleri |
@@ -123,6 +128,7 @@ bu doküman hangi ucu kimin tükettiğini gösterir.
 | Yöntem | Uç | Rol | Sözleşme tipleri |
 |---|---|---|---|
 | GET | `/plans` | herkes | `ListResponse<Plan>` |
+| GET | `/subscriptions/upgrade-options` | veli/kurum | `UpgradeOptions` (Free → Premium yükseltme ekranı) |
 | GET | `/subscriptions/me` | veli/kurum | `Subscription` |
 | POST | `/subscriptions/checkout` | veli/kurum | `CreateSubscriptionRequest → CheckoutSession` |
 | POST | `/subscriptions/verify-iap` | veli | `VerifyIapRequest → Subscription` |
@@ -131,7 +137,12 @@ bu doküman hangi ucu kimin tükettiğini gösterir.
 
 > **Web ödeme sağlayıcısı:** FinansLine (uzlaşma: Bakai Bank). Checkout yönlendirme + webhook
 > teyidi modeli; entegrasyon detayları Hafta 7'de sağlayıcı dokümanlarına göre doldurulur.
+> **Erteleme:** FinansLine bağlantısı en sona (MVP sonrası) — geliştirme mock ile.
 > Mobil taraf: Apple IAP + Google Play Billing (`/subscriptions/verify-iap`).
+>
+> **Freemium akışı:** Kayıt (e-posta/Google/Apple) → **Free plan**. Yükseltme:
+> web'de `/subscriptions/checkout` (FinansLine), mobilde `/subscriptions/verify-iap`
+> (Apple/Google). Plan kapıları: premium kitap/avatar erişimi sunucuda kontrol edilir.
 
 ### Admin ve sistem
 | Yöntem | Uç | Rol | Sözleşme tipleri |

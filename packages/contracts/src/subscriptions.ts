@@ -18,6 +18,15 @@ export const Plan = z.object({
 });
 export type Plan = z.infer<typeof Plan>;
 
+/** Freemium yükseltme ekranı verisi: mevcut plan + satın alınabilir planlar. */
+export const UpgradeOptions = z.object({
+  currentPlan: Plan.nullable(),
+  availablePlans: z.array(Plan),
+  trialAvailable: z.boolean(),
+  trialDays: z.number().int().min(0).default(0),
+});
+export type UpgradeOptions = z.infer<typeof UpgradeOptions>;
+
 export const Subscription = z.object({
   id: Id,
   plan: Plan,

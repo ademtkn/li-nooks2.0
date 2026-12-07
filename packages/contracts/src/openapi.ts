@@ -28,6 +28,43 @@ registry.registerPath({
 });
 
 registry.registerPath({
+  method: "post",
+  path: "/auth/register",
+  summary: "E-posta ile hesap oluştur (Free plan)",
+  request: { body: { content: { "application/json": { schema: c.EmailRegisterRequest } } } },
+  responses: {
+    201: { description: "Başarılı", content: { "application/json": { schema: c.LoginResponse } } },
+    409: { description: "E-posta kayıtlı", content: { "application/json": { schema: c.ApiError } } },
+  },
+});
+
+registry.registerPath({
+  method: "post",
+  path: "/auth/oauth/{provider}",
+  summary: "Google/Apple ile giriş veya kayıt",
+  request: {
+    params: z.object({ provider: c.OAuthProvider }),
+    body: { content: { "application/json": { schema: c.OAuthLoginRequest } } },
+  },
+  responses: {
+    200: { description: "Başarılı", content: { "application/json": { schema: c.LoginResponse } } },
+    401: { description: "Geçersiz token", content: { "application/json": { schema: c.ApiError } } },
+  },
+});
+
+registry.registerPath({
+  method: "get",
+  path: "/subscriptions/upgrade-options",
+  summary: "Free → Premium yükseltme verisi",
+  responses: {
+    200: {
+      description: "Planlar",
+      content: { "application/json": { schema: c.UpgradeOptions } },
+    },
+  },
+});
+
+registry.registerPath({
   method: "get",
   path: "/books",
   summary: "Kitap listesi (filtreli, sayfalı)",

@@ -17,6 +17,9 @@
 ## Kurallar
 - Alan adları: `www.li-nooks.com` (varsayılan `en`) + `www.li-nooks.kg` (varsayılan `ky`);
   `rel=canonical` + `hreflang` (bkz. `docs/07`).
+- Dil dosyaları: `src/../locales/{en,ru,ky}.json` (1013 anahtar `w1..w1013`) + `meta.json`
+  (anahtar → ekran) — i18n bu dosyalara bağlanır; `{placeholder}` birebir korunur (docs/12).
+- Maskot: `public/home/mascot/*.png` GERÇEK dosyalar (docs/12); `packages/ui` Mascot bileşeni.
+- Giriş seçenekleri: Google · Apple · E-posta (docs/02 kimlik bölümü).
 - API hazır olana kadar `src/mocks/` kullan; sözleşme tipleri `@linooks/contracts`'tan.
-- i18n: KY/RU/EN — dil anahtarları tek dosyada.
 - Çocuk güvenliği: dış link yok, reklam yok, PIN kapıları aynı kurallarla (bkz. mobil şartname §9).

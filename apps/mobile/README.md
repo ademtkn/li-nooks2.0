@@ -43,4 +43,9 @@ app/
 
 ## Not (kararlar — docs/09)
 - Mağaza kimliği: **yeni** — `com.li-nooks.app` (iOS + Android); `app.json` tek değişim noktası.
-- Ödeme: mobil taraf **Apple IAP + Google Play Billing**; web tarafı FinansLine (Bakai Bank).
+- Ödeme: mobil taraf **Apple IAP + Google Play Billing** (mock — FinansLine web'de, en sona ertelendi).
+- Giriş: Google · Apple · E-posta (Feri ile aynı) — `OAuthLoginRequest`, `EmailRegisterRequest`.
+- Freemium: kayıt = Free; `UpgradeOptions` ile yükseltme ekranı.
+- Varlıklar: `assets/avatars/free|paid` → `src/assets/avatars/`; `assets/icon/linooks-icon-app.png`
+  → app.json icon; maskot → `src/assets/mascot/` (docs/12).
+- Dil: `locales/ky.json` + `ru.json` (iç içe anahtarlar) → i18next; en = kod içi varsayılan (docs/12).

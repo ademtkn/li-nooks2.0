@@ -25,9 +25,13 @@ export type QuestionType = z.infer<typeof QuestionType>;
 export const StoreItemKind = z.enum(["avatar", "wallpaper", "character"]);
 export type StoreItemKind = z.infer<typeof StoreItemKind>;
 
-/** Abonelik katmanı. */
-export const SubscriptionTier = z.enum(["individual", "class", "school"]);
+/** Abonelik katmanı (free = freemium başlangıç hesabı). */
+export const SubscriptionTier = z.enum(["free", "individual", "class", "school"]);
 export type SubscriptionTier = z.infer<typeof SubscriptionTier>;
+
+/** Sosyal giriş sağlayıcıları (Feri uygulamasıyla aynı seçenekler). */
+export const OAuthProvider = z.enum(["google", "apple"]);
+export type OAuthProvider = z.infer<typeof OAuthProvider>;
 
 export const SubscriptionStatus = z.enum([
   "trialing",
