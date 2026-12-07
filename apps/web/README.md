@@ -23,3 +23,39 @@
 - Giriş seçenekleri: Google · Apple · E-posta (docs/02 kimlik bölümü).
 - API hazır olana kadar `src/mocks/` kullan; sözleşme tipleri `@linooks/contracts`'tan.
 - Çocuk güvenliği: dış link yok, reklam yok, PIN kapıları aynı kurallarla (bkz. mobil şartname §9).
+
+## Çalıştırma
+
+```bash
+pnpm install && pnpm contracts:build
+cp apps/web/.env.example apps/web/.env.local
+pnpm --filter @linooks/web dev        # http://localhost:3000
+pnpm --filter @linooks/web test       # dil kuralları + sahte veri ↔ sözleşme
+```
+
+## Dil (i18n)
+
+- Öncelik: `?lang=ru` → `ln_locale` çerezi → alan adı (`.kg` → `ky`, diğerleri → `en`).
+- Adresler öneksizdir; `src/middleware.ts` içeride `app/[locale]/` yoluna yönlendirir.
+- Eski `w1..w1013` anahtarları değiştirilmez. Yeni metinler isimli anahtarla (`home.hero.title`)
+  aynı dosyalara ve `meta.json`'a eklenir. Dosyalar xlsx'ten yeniden üretilirse bu anahtarlar
+  korunmalıdır.
+- İstemci bileşenine yeni bir `w*` anahtarı gerekiyorsa `src/i18n/dictionary.ts` → `panelKeys`.
+- canonical/hreflang `src/components/seo-links.tsx` ile basılır (`metadata.alternates` kök yolda
+  `?lang=` kısmını siliyor).
+
+## Yayın notu
+
+Aynı adres, çereze ve alan adına göre farklı dilde döner. Önde bir CDN/proxy HTML önbelleklerse
+anahtara `Host` + `ln_locale` çerezi eklenmeli ya da HTML önbelleklenmemelidir.
+
+## Bilerek geçici olanlar
+
+| Konu | Durum |
+|---|---|
+| Veri | `src/mocks/` — tek kapı `src/lib/api.ts` |
+| Oturum | Yok; paneller korumasız ve "Demo data" etiketli |
+| Veli kapısı | Çarpma sorusu; API gelince veli şifresi (S-90) |
+| Mağaza/sosyal bağlantıları | `src/config/site.ts` içinde kapalı |
+| Kitap kapakları | Uydurma SVG ("Sample covers") |
+| Fiyatlar, gizlilik, şartlar | İskelet; onaylanmış metin/fiyat yok |

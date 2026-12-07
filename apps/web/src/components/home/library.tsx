@@ -19,7 +19,7 @@ export function Library({ books }: { books: BookSummary[] }) {
           <h2 className="mb-3 text-2xl font-black tracking-[-0.02em] sm:text-4xl">
             {t("home.library.title")}
           </h2>
-          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base">
+          <p className="mx-auto max-w-2xl text-sm leading-relaxed text-white/85 sm:text-base sm:leading-relaxed">
             {t("home.library.description")}
             <br />
             {t("home.library.lead")}{" "}
@@ -54,6 +54,9 @@ export function Library({ books }: { books: BookSummary[] }) {
             className="pointer-events-none absolute bottom-3 right-4 z-20 hidden h-auto w-44 md:block lg:-right-6 lg:w-56"
           />
           <ul
+            // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir alan klavyeyle erişilebilir olmalı (axe scrollable-region-focusable)
+            tabIndex={0}
+            aria-label={t("home.library.title")}
             aria-live="polite"
             className="lk-scroll flex snap-x items-end gap-4 overflow-x-auto px-3 pt-4 sm:gap-6 md:pr-52 lg:pr-72"
           >

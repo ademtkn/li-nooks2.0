@@ -36,7 +36,12 @@ export function Comparison({ t }: { t: Translate }) {
             className="pointer-events-none absolute -top-[8.8rem] right-4 z-20 h-auto w-36 sm:-top-[10.6rem] sm:w-52 lg:right-16"
           />
           <Card className="overflow-hidden">
-            <div className="overflow-x-auto">
+            <section
+              // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir alan klavyeyle erişilebilir olmalı (axe scrollable-region-focusable)
+              tabIndex={0}
+              aria-label={t("home.compare.title")}
+              className="overflow-x-auto focus-visible:-outline-offset-4"
+            >
               <table className="w-full min-w-[680px] text-left">
                 <caption className="sr-only">{t("home.compare.subtitle")}</caption>
                 <thead>
@@ -89,7 +94,7 @@ export function Comparison({ t }: { t: Translate }) {
                   ))}
                 </tbody>
               </table>
-            </div>
+            </section>
           </Card>
         </div>
       </div>

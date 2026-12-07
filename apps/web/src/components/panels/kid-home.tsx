@@ -89,7 +89,12 @@ export function KidHome() {
               {data.sections.map((section) => (
                 <section key={section.id} className="mt-10">
                   <h2 className="mb-4 text-2xl font-black">{section.title}</h2>
-                  <ul className="lk-scroll flex snap-x gap-5 overflow-x-auto pb-2">
+                  <ul
+                    // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir alan klavyeyle erişilebilir olmalı (axe scrollable-region-focusable)
+                    tabIndex={0}
+                    aria-label={section.title}
+                    className="lk-scroll flex snap-x gap-5 overflow-x-auto pb-2"
+                  >
                     {section.books.map((book) => (
                       <BookTile key={book.id} book={book} />
                     ))}

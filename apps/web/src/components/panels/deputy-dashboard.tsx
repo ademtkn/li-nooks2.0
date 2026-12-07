@@ -24,40 +24,47 @@ export function DeputyDashboard() {
             <Stat label={t("w192")} value={stats.totalKids} />
             <Stat label={t("w285")} value={stats.totalTeachers} />
             <Stat label={t("dashboard.booksRead")} value={stats.booksRead} />
-            <Stat label={t("w545")} value={stats.quizzesTaken} />
+            <Stat label={t("w188")} value={stats.quizzesTaken} />
           </dl>
           <Card>
             <CardHeader>
               <CardTitle>{t("w258")}</CardTitle>
             </CardHeader>
-            <CardContent className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left">
-                <caption className="sr-only">{t("w258")}</caption>
-                <thead>
-                  <tr className="border-b-2 border-ln-line text-sm">
-                    <th scope="col" className="py-2">
-                      {t("w258")}
-                    </th>
-                    <th scope="col">{t("w184")}</th>
-                    <th scope="col">{t("dashboard.booksRead")}</th>
-                    <th scope="col">{t("w545")}</th>
-                    <th scope="col">{t("deputy.avgScore")}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {stats.classes.map((room) => (
-                    <tr key={room.classId} className="border-b border-ln-line last:border-b-0">
-                      <th scope="row" className="py-3">
-                        {room.className}
+            <CardContent>
+              <section
+                // biome-ignore lint/a11y/noNoninteractiveTabindex: kaydırılabilir alan klavyeyle erişilebilir olmalı (axe scrollable-region-focusable)
+                tabIndex={0}
+                aria-label={t("w258")}
+                className="overflow-x-auto"
+              >
+                <table className="w-full min-w-[520px] text-left">
+                  <caption className="sr-only">{t("w258")}</caption>
+                  <thead>
+                    <tr className="border-b-2 border-ln-line text-sm">
+                      <th scope="col" className="py-2">
+                        {t("w258")}
                       </th>
-                      <td>{room.kidCount}</td>
-                      <td>{room.booksRead}</td>
-                      <td>{room.quizzesTaken}</td>
-                      <td>{room.avgQuizScore ?? "—"}</td>
+                      <th scope="col">{t("w184")}</th>
+                      <th scope="col">{t("dashboard.booksRead")}</th>
+                      <th scope="col">{t("w188")}</th>
+                      <th scope="col">{t("deputy.avgScore")}</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {stats.classes.map((room) => (
+                      <tr key={room.classId} className="border-b border-ln-line last:border-b-0">
+                        <th scope="row" className="py-3">
+                          {room.className}
+                        </th>
+                        <td>{room.kidCount}</td>
+                        <td>{room.booksRead}</td>
+                        <td>{room.quizzesTaken}</td>
+                        <td>{room.avgQuizScore ?? "—"}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </section>
             </CardContent>
           </Card>
         </div>

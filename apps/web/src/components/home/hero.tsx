@@ -9,11 +9,11 @@ export function Hero({ t }: { t: Translate }) {
     <section className="mx-auto px-4 pb-10 pt-24 sm:px-6 sm:pt-32 lg:pb-24 lg:pt-40 xl:max-w-[1200px]">
       <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
         <div className="space-y-6 text-center lg:text-left">
-          <h1 className="text-4xl font-black leading-[1.1] tracking-[-0.02em] sm:text-5xl lg:text-[2.6rem] xl:text-[3rem]">
+          <h1 className="text-4xl font-black leading-[1.1] tracking-[-0.02em] sm:text-5xl sm:leading-[1.1] lg:text-[2.6rem] xl:text-[3rem]">
             {t("home.hero.title")}
             <span className="block text-ln-gold">{t("home.hero.highlight")}</span>
           </h1>
-          <p className="mx-auto max-w-xl text-base leading-relaxed text-white/85 sm:text-lg lg:mx-0 lg:text-xl">
+          <p className="mx-auto max-w-xl text-base leading-relaxed text-white/85 sm:text-lg sm:leading-relaxed lg:leading-relaxed lg:mx-0 lg:text-xl">
             {t("home.hero.description")}
           </p>
           <div className="flex flex-col justify-center gap-4 pt-2 sm:flex-row lg:justify-start">

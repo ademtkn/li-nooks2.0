@@ -13,7 +13,7 @@ export default async function DeputyLoginPage({ params }: LocaleParams) {
   const locale = await readLocale(params);
   const t = getTranslator(locale);
   return (
-    <div className="ln-light grid min-h-screen bg-white text-slate-900 lg:grid-cols-2">
+    <div className="ln-light relative grid min-h-screen bg-white text-slate-900 lg:grid-cols-2">
       <SeoLinks locale={locale} path="/login-deputy" />
       <div className="flex flex-col p-6 sm:p-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -27,6 +27,7 @@ export default async function DeputyLoginPage({ params }: LocaleParams) {
             label={t("common.language")}
             tone="light"
             compact
+            className="lg:absolute lg:right-4 lg:top-4"
           />
         </div>
         <main id="main" className="m-auto w-full max-w-xs py-10 text-center">

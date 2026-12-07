@@ -106,7 +106,7 @@ export function DownloadSection({ t, books }: { t: Translate; books: BookSummary
                 height={96}
                 className="mx-auto mb-5 h-20 w-20 rounded-[22%] shadow-[0_6px_0_theme(colors.ln.card-edge),0_12px_20px_rgba(23,77,115,0.25)] sm:h-24 sm:w-24 lg:mx-0"
               />
-              <h2 className="text-3xl font-black leading-tight tracking-[-0.02em] text-ln-navy sm:text-4xl lg:text-5xl">
+              <h2 className="text-3xl font-black leading-tight tracking-[-0.02em] text-ln-navy sm:text-4xl sm:leading-tight lg:text-5xl lg:leading-tight">
                 {t("home.download.title")}
               </h2>
               <p className="mx-auto mt-4 max-w-md text-base font-bold text-ln-navy/80 sm:text-lg lg:mx-0">

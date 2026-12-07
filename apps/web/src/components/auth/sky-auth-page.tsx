@@ -35,16 +35,16 @@ export function SkyAuthPage({
       </header>
       <main
         id="main"
-        className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12 pt-24"
+        className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12 pt-32 sm:pt-36"
       >
         <div className="relative w-full max-w-[32rem]">
           <Mascot
             as={Image}
             pose="peek"
-            width={360}
-            sizes="180px"
+            width={500}
+            sizes="224px"
             priority
-            className="pointer-events-none absolute -top-[7.4rem] left-1/2 z-10 h-auto w-44 -translate-x-1/2"
+            className="pointer-events-none absolute -top-[7.6rem] left-1/2 z-20 h-auto w-44 -translate-x-1/2 sm:-top-[9.6rem] sm:w-56"
           />
           <Card>{children}</Card>
         </div>
