@@ -41,5 +41,6 @@ app/
 - Çocuk güvenliği: dış link/reklam/paylaşım yok; ödeme ve ayarlar Ebeveyn Kapısı arkasında.
 - API hazır olana kadar `src/mocks/`; tipler `@linooks/contracts`'tan.
 
-## Not (karar)
-Mağaza kimliği (bundle/package) `docs/09-SORULAR.md` Q1'e bağlı; `app.json` tek noktadan güncellenir.
+## Not (kararlar — docs/09)
+- Mağaza kimliği: **yeni** — `com.li-nooks.app` (iOS + Android); `app.json` tek değişim noktası.
+- Ödeme: mobil taraf **Apple IAP + Google Play Billing**; web tarafı FinansLine (Bakai Bank).

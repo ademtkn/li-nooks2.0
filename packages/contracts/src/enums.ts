@@ -40,8 +40,8 @@ export type SubscriptionStatus = z.infer<typeof SubscriptionStatus>;
 
 /** Ödeme sağlayıcı. */
 export const PaymentProvider = z.enum([
-  "stripe",
-  "freedompay",
+  "finansline", // web ödeme — Kırgızistan, uzlaşma: Bakai Bank
+  "stripe", // yedek: uluslararası genişleme
   "apple_iap",
   "google_play",
   "manual",

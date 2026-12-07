@@ -16,13 +16,14 @@ Roller: çocuk (mobil+web), veli, öğretmen, kurum, admin.
 | Paylaşılan UI | Maskot, butonlar, tasarım token'ları | `packages/ui` |
 | Monorepo | pnpm workspaces + Turborepo + Biome | kök |
 
-> Not: Mobil tercihi varsayılan olarak Expo/RN'dir (tek dil avantajı). Flutter'a dönülürse
-> yalnızca `apps/mobile` etkilenir — `packages/contracts` dil bağımsızdır, sözleşme değişmez.
+> Not: Mobil **kararı verildi: Expo / React Native** (tek dil avantajı — `docs/09`).
+> `packages/contracts` dil bağımsızdır; ileride Flutter'a dönülse bile sözleşme değişmez.
 
 ## Alan adları ve ortamlar
 
 - Üretim web: `https://www.li-nooks.com` + `https://www.li-nooks.kg` (aynı Next.js uygulaması)
-- Üretim API: `https://api.li-nooks.com` (önerilen; nihai karar DNS'te)
+- Üretim API: `https://api.li-nooks.com` (ana) + `https://api.li-nooks.kg` (takma ad)
+- Üretim admin: `https://admin.li-nooks.kg`
 - Ortamlar: `local` → `staging` → `prod` (her ortam ayrı DB/S3/anahtar)
 
 ## Monorepo haritası

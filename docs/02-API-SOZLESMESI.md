@@ -129,6 +129,10 @@ bu doküman hangi ucu kimin tükettiğini gösterir.
 | POST | `/subscriptions/redeem` | veli/kurum | `RedeemCodeRequest → Subscription` |
 | POST | `/webhooks/payment/{provider}` | sistem | `PaymentWebhookEvent` (imzalı) |
 
+> **Web ödeme sağlayıcısı:** FinansLine (uzlaşma: Bakai Bank). Checkout yönlendirme + webhook
+> teyidi modeli; entegrasyon detayları Hafta 7'de sağlayıcı dokümanlarına göre doldurulur.
+> Mobil taraf: Apple IAP + Google Play Billing (`/subscriptions/verify-iap`).
+
 ### Admin ve sistem
 | Yöntem | Uç | Rol | Sözleşme tipleri |
 |---|---|---|---|

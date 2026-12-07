@@ -1,9 +1,9 @@
-# 09 — Açık Sorular (lead yanıtlar)
+# 09 — Açık Sorular (KARARLANAN)
 
-| # | Soru | Durum |
+| # | Soru | Karar (7 Aralık 2026) |
 |---|---|---|
-| 1 | Mağaza kimliği: mevcut ID'ler (com.ferikids.app / id6446984874) korunacak mı, yeni mi açılacak? | İnsan sahibi karar verecek |
-| 2 | API alan adı `api.li-nooks.com` uygun mu? | İnsan sahibi karar verecek |
-| 3 | Admin alan adı `admin.li-nooks.com` uygun mu? | İnsan sahibi karar verecek |
-| 4 | Mobil: Expo/RN onayı (varsayılan) mı, Flutter mı? | İnsan sahibi karar verecek |
-| 5 | Web ödeme sağlayıcısı: Stripe (yurtdışı şirket) mi, Freedom Pay mi? | İnsan sahibi karar verecek |
+| 1 | Mağaza kimliği | ✅ Yeni: `com.li-nooks.app` (iOS + Android) — tek değişim noktası `apps/mobile/app.json` |
+| 2 | API alan adı | ✅ `api.li-nooks.com` (ana) + `api.li-nooks.kg` (takma ad) |
+| 3 | Admin alan adı | ✅ `admin.li-nooks.kg` |
+| 4 | Mobil teknoloji | ✅ Expo / React Native (tek dil TypeScript — 4 AI paralelliği için) |
+| 5 | Web ödeme | ✅ FinansLine (uzlaşma: Bakai Bank); mobil: Apple IAP + Google Play Billing |

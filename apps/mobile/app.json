@@ -8,11 +8,11 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.linooks.app",
+      "bundleIdentifier": "com.li-nooks.app",
       "requireFullScreen": true
     },
     "android": {
-      "package": "com.linooks.app"
+      "package": "com.li-nooks.app"
     },
     "plugins": [
       "expo-router",

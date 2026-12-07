@@ -35,14 +35,14 @@ export type Subscription = z.infer<typeof Subscription>;
 /** Web ödemesi başlatma (sağlayıcı oturumu döner). */
 export const CreateSubscriptionRequest = z.object({
   planId: Id,
-  provider: z.enum(["stripe", "freedompay"]),
+  provider: z.enum(["finansline"]),
   successUrl: z.string().url(),
   cancelUrl: z.string().url(),
 });
 export type CreateSubscriptionRequest = z.infer<typeof CreateSubscriptionRequest>;
 
 export const CheckoutSession = z.object({
-  provider: z.enum(["stripe", "freedompay"]),
+  provider: z.enum(["finansline"]),
   redirectUrl: z.string().url(),
 });
 export type CheckoutSession = z.infer<typeof CheckoutSession>;

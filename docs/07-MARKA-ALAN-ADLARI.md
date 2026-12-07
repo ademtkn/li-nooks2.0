@@ -5,8 +5,8 @@
 | Ortam | Alan adı |
 |---|---|
 | Web (üretim) | `https://www.li-nooks.com` ve `https://www.li-nooks.kg` |
-| API (üretim) | `https://api.li-nooks.com` (önerilen) |
-| Admin (üretim) | `https://admin.li-nooks.com` (önerilen; karar bekliyor) |
+| API (üretim) | `https://api.li-nooks.com` (ana) + `https://api.li-nooks.kg` (takma ad) |
+| Admin (üretim) | `https://admin.li-nooks.kg` |
 
 **Kurallar:**
 - İki web alan adı **aynı** Next.js uygulamasını sunar. `li-nooks.kg` için varsayılan dil `ky`,
@@ -32,9 +32,8 @@
 (HTML/yapı referans olarak kullanılabilir; varlıklar `apps/web/public/` altına kopyalanır).
 Yeni ekranlar aynı tasarım diliyle genişletilir — tasarım sistemi `packages/ui`'dan beslenir.
 
-## Mağaza kimlikleri (karar bekliyor)
+## Mağaza kimlikleri (KARAR: yeni kimlik)
 
-- Mevcut yayında: iOS `id6446984874` (Fêri: Stories & Reading), Android `com.ferikids.app`.
-- Seçenek A: mevcut ID'ler korunur (güncelleme olarak yayınlanır; puan/yorumlar korunur; isim Li-Nooks olarak güncellenir).
-- Seçenek B: yeni ID'ler (`com.linooks.app` vb.) açılır (temiz kimlik; geçmiş kaybolur).
-- Kod tarafı bu karardan bağımsızdır (`apps/mobile/app.json` içinde tek değişken).
+- **Karar:** Yeni kimlikler açılacak: iOS bundle id + Android package = **`com.li-nooks.app`**
+  (alternatif `kg.li-nooks.app` tek noktadan değiştirilebilir: `apps/mobile/app.json`).
+- Eski uygulama (com.ferikids.app / id6446984874) "Fêri" kimliğiyle kalır; Li-Nooks ayrı ürün olarak yayınlanır.

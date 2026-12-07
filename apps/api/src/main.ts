@@ -19,9 +19,11 @@ async function bootstrap() {
     .map((d) => d.trim())
     .filter(Boolean);
 
+  const adminDomain = process.env.ADMIN_DOMAIN ?? "https://admin.li-nooks.kg";
+
   await app.register(helmet, { contentSecurityPolicy: false });
   await app.register(cors, {
-    origin: [...webDomains, "http://localhost:3000", "http://localhost:8081"],
+    origin: [...webDomains, adminDomain, "http://localhost:3000", "http://localhost:8081"],
     credentials: true,
   });
 

@@ -76,7 +76,7 @@ Eski sistemin hataları tekrarlanmaz: **düz metin şifre yok, string-boolean yo
 | Tablo | Alanlar |
 |---|---|
 | `plans` | id, name, tier (`individual|class|school`), price (decimal), currency, duration_days, features JSONB, status |
-| `subscriptions` | id, subscriber_type (`parent|school`), subscriber_id, plan_id, status, started_at, expires_at, auto_renew, source (`stripe|freedompay|apple_iap|google_play|manual`), seats_used, seats_max |
+| `subscriptions` | id, subscriber_type (`parent|school`), subscriber_id, plan_id, status, started_at, expires_at, auto_renew, source (`finansline|apple_iap|google_play|manual`), seats_used, seats_max |
 | `payments` | id, subscription_id, provider, provider_ref, amount, currency, status, raw JSONB, created_at |
 | `coupons` | id, code (unique), plan_id, discount_percent, valid_until, max_redemptions, redemptions |
 | `freetrials` | id, user_id, plan_id, started_at, expires_at, status |
