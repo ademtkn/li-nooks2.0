@@ -1,0 +1,191 @@
+PAGECOUNT: 4
+
+===== PAGE 1 =====
+K!tap okuma programı:
+1- Uygulama:
+Flutter !le hazırlanacak,
+Öğrenc! g!r!şler!; !OS - Andro!d ve WEB browser üzer!nden g!r!ş yapılab!lecek şek!lde
+olacak
+Adm!n g!r!şler! web browser üzer!nden olacak.
+2- Öğrenc! G!r!ş!:
+Anasayfa bölümü;
+●
+Son okunan k!tap:
+●
+Okunan k!tapların sayısı: bu bölüme basılınca k!tapların l!stes! çıksın.
+●
+D!nlenen k!tapların sayısı: bu bölüme basılınca k!tapların l!stes! çıksın.
+●
+Yapılan sınavların sayısı : bu bölüme basılınca k!tapların l!stes! çıksın.
+●
+Read!ng Room : Bu bölümde okunacak k!taplar
+* levele göre,
+* konu göre,
+* popular books
+* öner! v!deo bölümü
+●
+Account bölümü: Bu bölüm kullanıcının ayar yapacağı bölüm.
+* ş!fre
+* kullanıcı adı
+* karakter değ!ş!kl!ğ!
+* background değ!ş!kl!ğ!
+* !let!ş!m b!lg!ler - değ!şt!rme
+●
+Message bölümü:
+* s!stemden gelen mesajları göreb!lme
+* adm!n / öğretmenden gelen mesajları göreb!lme
+●
+Puanlama
+Her okuduğu - d!nled!ğ! k!tapları, çözdüğü sorulara karşı co!n kazanması ve bu kazandığı co!nler!
+background ve karakter değ!ş!kl!ğ!nde (karakter! şek!llend!rmede) kullanab!lmel!.
+3- Öğretmen G!r!ş!:
+●
+Anasayfa:
+Öğretmen karşısına gelecek !lk ekranda;(anasayfa)
+–
+İstat"st"kler; Okunan K"taplar, Son Okuma Yapan Öğrenc"ler, Günlük Akt"v"teler
+(Okunan K"tap, Okuyan öğrenc"ler, D"nlemeler, Sayfalar, Qu"zler)
+Sınıf Performansları,
+Öğrenc" sıralaması (öğrenc" l"g" puana göre)
+–
+–
+●
+Account bölümü: Bu bölüm kullanıcının ayar yapacağı bölüm.
+* ş!fre
+
+===== PAGE 2 =====
+* kullanıcı adı
+* karakter değ!ş!kl!ğ!
+* background değ!ş!kl!ğ!
+* !let!ş!m b!lg!ler - değ!şt!rme
+●
+Message bölümü:
+* s!stemden gelen mesajları göreb!lme
+* adm!n gelen mesajları göreb!lme
+* öğrenc!lere mesaj göndereb!lme (toplu/b!reysel)
+●
+●
+Sınıf ve öğrenc! ayarları:
+–
+Toplu / b!reysel öğrenc! ekleme
+–
+Öğrenc! ş!fre / kullanıcı adı / b!lg!ler!n! değ!şt!rme
+–
+Öğrenc!ye okuyab!leceğ! k!tap sev!yes! bel!rleme
+–
+Öğrenc! ş!freler!n! toplu kart şekl!nde alab!lme
+Raporlama:
+–
+–
+–
+B!reysel ve genel rapor alma
+Günlük / Haftalık / Aylık / …. G!b! tar!h aralıklarına göre rapor alma.
+Bel!rl! kr!terlere göre rapor alma ( Okunan K!tap- Sev!ye-D!nleme-Qu!z..)
+–
+4- Kurum Adm!n G!r!ş!:
+●
+Anasayfa:
+Öğretmen karşısına gelecek !lk ekranda;(anasayfa)
+–
+İstat"st"kler; Okunan K"taplar, Son Okuma Yapan Öğrenc"ler, Günlük Akt"v"teler
+(Sınıflara göre Okunan K"tap, D"nlemeler, Sayfalar, Qu"zler)
+–
+Sınıf Performansları,
+–
+Sınıf sıralaması
+●
+Account bölümü: Bu bölüm kullanıcının ayar yapacağı bölüm.
+* ş!fre
+* kullanıcı adı
+* karakter değ!ş!kl!ğ!
+* background değ!ş!kl!ğ!
+* !let!ş!m b!lg!ler - değ!şt!rme
+●
+Sınıf ve Personel Ekleme:
+–
+toplu / b!reysel personel ekleme
+–
+Sınıf ekleme
+–
+Sınıflara kategor! atama (hang! d!llerde k!tap okuyacaklarını)
+–
+Sınıflara öğretmen atama
+●
+Message bölümü:
+
+===== PAGE 3 =====
+* s!stemden gelen mesajları göreb!lme
+* Öğretmenlere mesaj göndereb!lme (toplu/b!reysel)
+●
+Raporlama:
+–
+Sınıfların raporları alab!lme.
+5- Adm!n G!r!ş!:
+●
+Anasayfa:
+–
+İstat!st!kler; …
+●
+Kütüphane:
+K!tapların Yönet!m! olacak
+K!tap ekleme; Bu bölümde yen! k!tap ekleme olacak
+Yen! K!tap Ekle
+Genel B!lg!ler, Sayfalar, Ses Dosyaları, Qu!z
+1.
+Genel B!lg!lerde: K!tap Adı, K!tap Kapak Resmî, Hakkında, K!tabın D!l!, Yazar, Yayın Ev!,
+Basım Yılı, Kategor!, Konular, Sev!ye. K!tabın Akt!f veya Pas!f seçeneğ!
+2.
+3.
+4.
+Sayfalar: Sayfaların PDF, Jpg veya ePub (ePub olursa güzel olur)
+Ses Dosyaları; Sayfa sayfa yada nasıl yüklenmes! uygunsa öyle yapılsın.
+Qu!z: K!tap sonu sorular maks!mum 20 soru olsun. Soruların seçenekler! Şıklı veya Doğru
+yanlış olab!lecek şek!lde yapılsın.
+K!tap Yönet!m! (K!taplar)
+Bu bölümde eklenen k!tapların l!stes!, Sırasıyla l!stelenmes!.
+K!tap - Konu - İçer!k - Sev!ye - D!l…. G!b! başlıklar altında. Ve bu başlıkların altında F!ltre seçeneğ!
+olsun. Ayrıca arama Motoru olsun.
+K!tapların Düzenlenme seçeneğ! olsun. Bu düzenlemede tüm seçenekler olsun !çer!ğ!n
+değ!şt!r!lmes! (k!tap sayfaları, Ses dosyaları, Qu!zler… eklen!rken açılan ekranın tamamının
+düzelt!leb!lmes! yada k!tabın pas!f/akt!f veya s!l!neb!lmes!)
+●
+Kurumlar:
+–
+Kurumların Eklenmes!
+Bu bölümde Yen! kurum eklenmes!.
+Bu bölümde kurum eklenecek. Eklenen kurum !ç!n kaç sınıflık, hang! d!ller, hang!
+kategor!ler, ne kadar süre akt!f olab!leceğ! …. G!b! b!lg!ler yazılacak.
+Kurum adm!n! buradan eklenecek. Aynı zamanda eklenen düzenleneb!lecek. Pas!f/
+akt!f hale get!r!leb!lecek
+–
+Kurumların L!stes!:
+Eklenen kurumların l!stes!, sınıf sayılıları, öğrenc! sayıları, ülke, d!l/d!ller, kullanım süreler! - üyel!k
+deadl!ne… g!b! b!lg!ler!n olduğu b!r l!ste.
+Okul !s!mler!ne tıklandığında okulun detaylı b!lg!ler! olan sayfaya g!ts!n, b!lg!ler düzenleneb!ls!n.
+●
+Araçlar:
+Bu bölümde: Yazarlar, Yayın evler!, Kategor!ler, Konular, Sev!yeler, D!ller, Sınıflar, Duvar kağıtları,
+
+===== PAGE 4 =====
+Bu bölümde: Yazarlar, Yayın evler!, Kategor!ler, Konular, Sev!yeler, D!ller, Sınıflar, Duvar kağıtları,
+Karakterler, Karakterler!n Envanterler!, Puanlama Tanımı, Co!n Bölümü… G!b! Önceden
+tanımlanab!lecek kategor!ler!n eklend!ğ! düzenlend!ğ! bölüm olacak araçlar bölümü.
+●
+Wallet bu bölümde hesap yönet!m!. Hesapta bulunan gel!r
+●
+Message bölümü:
+* Kullanıcılara / kurumlara mesaj göndereb!lme
+●
+Raporlama:
+○
+○
+Kurumların, k!tapların, yazarların, konuların…. Raporlanab!lmes!.
+Bu raporlar genel veya detaylı olma seçeneğ!.
+S!te Üzer!nden Satın Alma:
+–
+S!te üzer!nde satın alma olanağı olacak.
+–
+Uygulama satınalma konusunda b!reysel üyel!k, b!r sınıflık üyel!k ve kurumsal üyel!ğe
+uygun olacak.
+–
+Satın alma meseles! detaylı konuşulacak…..

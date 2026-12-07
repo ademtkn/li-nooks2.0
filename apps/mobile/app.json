@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "Li-Nooks",
+    "slug": "li-nooks",
+    "scheme": "linooks",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.linooks.app",
+      "requireFullScreen": true
+    },
+    "android": {
+      "package": "com.linooks.app"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-audio"
+    ]
+  }
+}
