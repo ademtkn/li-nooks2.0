@@ -1,22 +1,36 @@
+import { resolve } from "node:path";
 import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
+import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from "@nestjs/core";
+import { ApiExceptionFilter } from "./common/filters/api-exception.filter";
+import { RateLimitGuard } from "./common/guards/rate-limit.guard";
+import { ZodResponseInterceptor } from "./common/validation/zod-response.interceptor";
+import { validateEnvironment } from "./config/environment";
+import { DatabaseModule } from "./database/database.module";
+import { InfrastructureModule } from "./infrastructure/infrastructure.module";
+import { AuthGuard } from "./modules/auth/auth.guard";
+import { AuthModule } from "./modules/auth/auth.module";
+import { RolesGuard } from "./modules/auth/roles.guard";
+import { HealthController } from "./modules/health/health.controller";
 
-/**
- * Kök modül. Her alan kendi modülünde (docs/04-GOREV-DAGILIMI.md):
- * auth, kids, schools, books, reading, quizzes, gamification,
- * assignments, messages, reports, subscriptions, admin, health.
- *
- * Modül yapısı (her biri):
- *   module.ts / controller.ts / service.ts / dto.ts / repo.ts
- * DTO'lar `@linooks/contracts` Zod şemalarından türetilir.
- */
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
-    // Hafta 1'den itibaren eklenir:
-    // AuthModule, KidsModule, BooksModule, ReadingModule, QuizzesModule,
-    // GamificationModule, SchoolsModule, AssignmentsModule, MessagesModule,
-    // ReportsModule, SubscriptionsModule, AdminModule, HealthModule
+    ConfigModule.forRoot({
+      isGlobal: true,
+      envFilePath: resolve(__dirname, "../.env"),
+      validate: validateEnvironment,
+    }),
+    DatabaseModule,
+    InfrastructureModule,
+    AuthModule,
+  ],
+  controllers: [HealthController],
+  providers: [
+    { provide: APP_FILTER, useClass: ApiExceptionFilter },
+    { provide: APP_INTERCEPTOR, useClass: ZodResponseInterceptor },
+    { provide: APP_GUARD, useClass: RateLimitGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: RolesGuard },
   ],
 })
 export class AppModule {}
