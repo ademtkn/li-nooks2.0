@@ -1,5 +1,6 @@
 # 10 — Backlog (MVP sonrası)
 
+- **FinansLine gerçek ödeme bağlantısı** (Bakai Bank uzlaşması) — MVP sonrası İLK iş
 - AI okuma koçu (Ello/Microsoft Reading Coach modeli)
 - AI kişiselleştirilmiş öneriler
 - Video bölümü derinliği + çalışma kağıtları (Vooks modeli)

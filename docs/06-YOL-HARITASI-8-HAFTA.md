@@ -10,7 +10,7 @@ Hedef: **MVP + rakip paritesinde çekirdek** — mağaza adayı uygulama + çal�
 | **4** | quizzes (değerlendirme + ödül) | Book Studio: adım 4-5 (quiz builder + yayınla) | Veli web yok — öğretmen girişi + sınıf listesi | Quiz akışı + coin/rozet animasyonları |
 | **5** | gamification (coin, mağaza, rozet, liderlik) | Araçlar (dil/seviye/yazar/kategori) + kurum ekranları | Öğretmen paneli: öğrenci yönetimi + ödev | Mağaza + profil + mesajlar + offline |
 | **6** | assignments + messages + reports | Planlar/kuponlar + wallet + rapor ekranları | Kurum paneli + rapor sayfaları | Veli alanı (profiller, PIN, takip) + ses kaydı akışı |
-| **7** | subscriptions + webhook'lar + güvenlik sertleştirme | Ödeme ekranları (web) + son rötuş | Gizlilik/şartlar sayfaları + i18n (KY/RU/EN) + responsive | Tablet uyarlamaları + erişilebilirlik + e2e testler |
+| **7** | subscriptions (mock) + webhook iskeleti + güvenlik sertleştirme | Ödeme ekranları (arayüz, mock) + son rötuş | Gizlilik/şartlar sayfaları + i18n (KY/RU/EN) + responsive | Tablet uyarlamaları + erişilebilirlik + e2e testler |
 | **8** | Yük testi + audit + düzeltmeler | UAT düzeltmeleri | UAT düzeltmeleri + SEO | Entegrasyon + mağaza sürüm adayları (iOS/Android) + veri taşıma |
 
 ## Haftalık kilometre taşları
@@ -23,5 +23,6 @@ Hedef: **MVP + rakip paritesinde çekirdek** — mağaza adayı uygulama + çal�
 
 ## Kapsam dışı (2 aya sığmayan — sonraya)
 
-AI okuma koçu, 300+ kitap içerik üretimi, video bölümü derinliği, devlet iş birlikleri.
+AI okuma koçu, 300+ kitap içerik üretimi, video bölümü derinliği, devlet iş birlikleri,
+**FinansLine gerçek ödeme bağlantısı (MVP sonrası — Bakai Bank uzlaşması)**.
 Bunlar MVP sonrası backlog'a taşınır (`docs/10-BACKLOG.md`).
