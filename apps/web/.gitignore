@@ -1,2 +1,5 @@
 next-env.d.ts
 *.tsbuildinfo
+
+# yerel PR taslağı ve rapor (repoya girmez)
+.pr/
