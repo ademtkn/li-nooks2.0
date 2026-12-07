@@ -231,9 +231,18 @@ importers:
       '@types/react':
         specifier: ^19.0.0
         version: 19.0.14
+      autoprefixer:
+        specifier: ^10.4.20
+        version: 10.7.1(postcss@8.5.34)
+      postcss:
+        specifier: ^8.4.49
+        version: 8.5.34
       tailwindcss:
         specifier: ^3.4.15
         version: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
+      tsx:
+        specifier: ^4.19.2
+        version: 4.23.15
       typescript:
         specifier: ^5.7.2
         version: 5.9.3
@@ -262,7 +271,28 @@ importers:
       '@linooks/contracts':
         specifier: workspace:*
         version: link:../contracts
+      '@radix-ui/react-slot':
+        specifier: ^1.5.2
+        version: 1.5.2(@types/react@19.0.14)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      class-variance-authority:
+        specifier: ^0.7.1
+        version: 0.7.1
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+      tailwind-merge:
+        specifier: ^3.7.3
+        version: 3.7.3
     devDependencies:
+      '@types/react':
+        specifier: ^19.0.0
+        version: 19.0.14
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      tailwindcss:
+        specifier: ^3.4.15
+        version: 3.4.19(tsx@4.23.15)(yaml@2.9.1)
       typescript:
         specifier: ^5.7.2
         version: 5.9.3

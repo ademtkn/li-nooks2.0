@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--lk-sky-top);
+}
+
+:focus-visible {
+  outline: 3px solid var(--lk-gold);
+  outline-offset: 2px;
+}
+
+/* Açık yüzeylerde altın halka kontrastı düşük kalır. */
+.lk-card :focus-visible,
+.ln-light :focus-visible {
+  outline-color: var(--lk-navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
