@@ -26,8 +26,8 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             <Image
               src="/li-nooks-logo-white.png"
               alt="Linooks"
-              width={220}
-              height={60}
+              width={701}
+              height={191}
               className="h-11 w-auto"
             />
             <p className="mt-4 max-w-xs text-sm text-white/85">{t("home.download.subtitle")}</p>

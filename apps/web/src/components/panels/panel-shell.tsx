@@ -30,8 +30,9 @@ export function PanelShell({
             <Image
               src="/li-nooks-logo.png"
               alt="Linooks"
-              width={124}
-              height={36}
+              priority
+              width={701}
+              height={191}
               className="h-9 w-auto"
             />
             <nav className="flex flex-wrap gap-1 text-sm font-extrabold">

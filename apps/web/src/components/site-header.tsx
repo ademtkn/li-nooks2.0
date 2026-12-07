@@ -14,8 +14,8 @@ export function SiteHeader({ locale, path }: { locale: Locale; path: string }) {
           <Image
             src="/li-nooks-logo-white.png"
             alt="Linooks"
-            width={180}
-            height={49}
+            width={701}
+            height={191}
             priority
             className="h-8 w-auto sm:h-11"
           />

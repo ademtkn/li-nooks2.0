@@ -23,8 +23,8 @@ function PhoneMockup({ books, title }: { books: BookSummary[]; title: string }) 
             <Image
               src="/li-nooks-logo-white.png"
               alt=""
-              width={110}
-              height={30}
+              width={701}
+              height={191}
               className="h-6 w-auto"
             />
             <div className="flex items-center gap-2">

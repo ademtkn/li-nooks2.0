@@ -44,8 +44,9 @@ export function KidHome() {
         <Image
           src="/li-nooks-logo-white.png"
           alt="Linooks"
-          width={147}
-          height={40}
+          priority
+          width={701}
+          height={191}
           className="h-10 w-auto"
         />
         <Button asChild variant="white">

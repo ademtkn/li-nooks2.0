@@ -26,8 +26,9 @@ export function LoginCard({ footer }: { footer: ReactNode }) {
       <Image
         src="/li-nooks-logo.png"
         alt="Linooks"
-        width={134}
-        height={39}
+        priority
+        width={701}
+        height={191}
         className="mx-auto mb-5 h-10 w-auto"
       />
       <h1 className="text-3xl font-black tracking-[-0.02em]">{t("w995")}</h1>
