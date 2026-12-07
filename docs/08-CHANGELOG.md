@@ -6,3 +6,4 @@
 | 2026-12-07 | 0.1.1 | Kararlar: mağaza kimliği com.li-nooks.app · API api.li-nooks.com(+.kg) · admin.li-nooks.kg · mobil Expo/RN · ödeme FinansLine (Bakai Bank) | İnsan sahibi |
 | 2026-12-07 | 0.1.2 | FinansLine bağlantısı en sona ertelendi (MVP sonrası); geliştirme mock ile | İnsan sahibi |
 | 2026-12-07 | 0.2.0 | Yeni girdiler: Google/Apple/E-posta girişi · freemium (Free→Premium) yükseltme akışı · maskot (4 PNG) + 3 ücretsiz/13 premium avatar + ikon · mobil ky/ru JSON + web xlsx→JSON (1013 anahtar) | İnsan sahibi |
+| 2026-12-08 | 0.2.1 | Hafta 1 birleştirildi: Grok admin shell · Codex auth (128 test) · Claude web portu+i18n+ui. Web+ui Codex'e devredildi (Claude limit). Kalite kapısı: typecheck ×3 + 128 test yeşil | Lead |

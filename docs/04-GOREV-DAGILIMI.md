@@ -4,9 +4,9 @@
 
 | AI | Sahibi olduğu dizin | Görev | "Bitti" tanımı |
 |---|---|---|---|
-| **Codex** | `apps/api` | NestJS API, DB migration'ları, kimlik/roller, iş kuralları (coin, quiz, abonelik), kuyruklar, testler | Tüm uçlar sözleşmeye uygun + testler geçiyor + OpenAPI'den otomatik döküm çalışıyor |
+| **Codex** | `apps/api` + **`apps/web` + `packages/ui` (devraldı)** | NestJS API, DB migration'ları, kimlik/roller, iş kuralları (coin, quiz, abonelik), kuyruklar, testler; **Claude limitine takıldığı için web + ui görevleri de Codex'te (docs/14)** | Tüm uçlar sözleşmeye uygun + testler geçiyor; web: ana site + paneller tam |
 | **Grok** | `apps/admin` | Book Studio (5 adımlı sihirbaz), araçlar (dil/seviye/yazar/kategori), kurum/plan/kupon yönetimi, wallet ekranı | İçerik ekibi kitap yükleyebiliyor; tüm admin ekranları API'ye bağlı |
-| **Claude Code** | `apps/web` + `packages/ui` | Ana site (mevcut tasarım + baykuş maskot korunur), öğrenci web (okuyucu dahil), öğretmen + kurum panelleri, paylaşılan UI bileşenleri | www.li-nooks.com + www.li-nooks.kg aynı uygulamada çalışıyor; 3 panel tam |
+| **Claude Code** | ~~`apps/web` + `packages/ui`~~ → **devir: Codex** | Hafta 1 web işleri tamamlandı (ana site portu, i18n, ui paketi) — limit nedeniyle durdu | Hafta 1 çıktıları main'de |
 | **DeepSeek Harness (lead)** | `apps/mobile` + `packages/contracts` | Mobil (Expo: öğrenci + veli, tablet uyumlu), Zod sözleşmeleri, entegrasyon, güvenlik/QA, son birleştirme | Uygulama mağaza adayı durumda; tüm ekranlar sözleşmeyle uyumlu |
 
 ## Alt-ekip kuralı

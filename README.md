@@ -4,9 +4,9 @@
 
 | AI | Dizin | Görev |
 |---|---|---|
-| Codex | `apps/api` | NestJS API |
+| Codex | `apps/api` + `apps/web` + `packages/ui` | NestJS API + Web (Claude'dan devraldı, docs/14) |
 | Grok | `apps/admin` | Book Studio + yönetim |
-| Claude Code | `apps/web` + `packages/ui` | Web + paylaşılan UI |
+| Claude Code | — (Hafta 1 bitti; limit) | Web işleri tamamlandı |
 | DeepSeek Harness | `apps/mobile` + `packages/contracts` | Mobil + sözleşme + entegrasyon (lead) |
 
 ## Hızlı başlangıç
