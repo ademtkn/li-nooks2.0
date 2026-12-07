@@ -1,0 +1,297 @@
+/*
+ * Li-Nooks marka sınıfları — canlı li-nooks.com'dan taşındı.
+ * Renkler `linooksPreset`'in ürettiği `--lk-*` değişkenlerinden okunur.
+ * Tailwind yardımcıları bu sınıfları ezebilsin diye uygulamanın globals.css'inden
+ * ÖNCE import edin.
+ */
+
+.lk-page {
+  color: #fff;
+  background: linear-gradient(
+    to bottom,
+    var(--lk-sky-top),
+    var(--lk-sky-mid) 50%,
+    var(--lk-sky-bottom)
+  );
+  min-height: 100vh;
+  font-weight: 600;
+  position: relative;
+  overflow-x: clip;
+}
+
+/* ---- Gökyüzü ---- */
+.lk-sky {
+  z-index: 0;
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+}
+.lk-sky-shimmer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(#78aaff38, #5a78ff14, #b4c8ff2e);
+  animation: lk-shimmer 8s ease-in-out infinite;
+}
+.lk-star {
+  position: absolute;
+  opacity: 0;
+  color: #fff;
+  animation: lk-twinkle var(--dur, 7s) ease-in-out var(--delay, 0s) 1 both;
+  will-change: opacity, transform;
+}
+.lk-star svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.lk-cloud {
+  position: absolute;
+  left: 0;
+  color: var(--lk-periwinkle);
+  opacity: 0;
+  animation: lk-drift-ltr var(--dur, 32s) linear var(--delay, 0s) infinite;
+  will-change: transform, opacity;
+}
+.lk-cloud.rtl {
+  animation-name: lk-drift-rtl;
+}
+.lk-cloud svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.lk-sky.paused * {
+  animation-play-state: paused;
+}
+
+@keyframes lk-twinkle {
+  0% {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+  25% {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  75% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+@keyframes lk-drift-ltr {
+  0% {
+    opacity: 0;
+    transform: translate(-35vw);
+  }
+  12%,
+  88% {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 0;
+    transform: translate(110vw);
+  }
+}
+@keyframes lk-drift-rtl {
+  0% {
+    opacity: 0;
+    transform: translate(110vw);
+  }
+  12%,
+  88% {
+    opacity: 0.28;
+  }
+  to {
+    opacity: 0;
+    transform: translate(-35vw);
+  }
+}
+@keyframes lk-shimmer {
+  0%,
+  to {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@keyframes lk-float {
+  0%,
+  to {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+@keyframes lk-pulse {
+  0%,
+  to {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+@keyframes lk-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.lk-float {
+  animation: lk-float 5s ease-in-out infinite;
+}
+.lk-pulse {
+  animation: lk-pulse 0.9s ease-in-out infinite alternate;
+}
+.lk-rise {
+  animation: lk-rise 0.5s ease-out both;
+}
+
+/* ---- Düğmeler ---- */
+.lk-btn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.6rem;
+  border: 2px solid var(--b);
+  border-radius: 999px;
+  background: var(--f);
+  color: var(--t, #fff);
+  box-shadow: 0 5px 0 var(--d);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 80ms, box-shadow 80ms, background-color 80ms;
+}
+.lk-btn:hover {
+  background: var(--h, var(--f));
+}
+.lk-btn:active {
+  background: var(--d);
+  box-shadow: 0 2px 0 var(--d);
+  transform: translateY(3px);
+}
+.lk-btn:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 3px;
+}
+/* Beyaz yüzeyde beyaz odak halkası görünmez. */
+.lk-card .lk-btn:focus-visible {
+  outline-color: var(--lk-navy);
+}
+.lk-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+.lk-btn-navy {
+  --f: var(--lk-navy);
+  --d: var(--lk-navy-mid);
+  --b: var(--lk-navy-dark);
+  --h: var(--lk-navy-hover);
+}
+.lk-btn-gold {
+  --f: var(--lk-gold);
+  --d: var(--lk-gold-dark);
+  --b: var(--lk-gold-border);
+  --t: var(--lk-navy-dark);
+  --h: var(--lk-gold-hover);
+}
+.lk-btn-sky {
+  --f: var(--lk-blue-strong);
+  --d: var(--lk-blue-strong-dark);
+  --b: var(--lk-blue-strong-dark);
+  --h: var(--lk-blue-strong);
+}
+.lk-btn-white {
+  --f: #fff;
+  --d: var(--lk-card-edge);
+  --b: var(--lk-navy);
+  --t: var(--lk-navy);
+  --h: var(--lk-tint);
+}
+.lk-btn-sm {
+  min-height: 40px;
+  padding: 0.45rem 1.1rem;
+  font-size: 0.9rem;
+  box-shadow: 0 4px 0 var(--d);
+}
+
+/* ---- Yüzeyler ---- */
+.lk-card {
+  position: relative;
+  color: var(--lk-navy);
+  background: #fff;
+  border-style: solid;
+  border-width: 1px 4px 4px 1px;
+  border-color: var(--lk-line) var(--lk-card-edge) var(--lk-card-edge) var(--lk-line);
+  border-radius: 22px;
+}
+.lk-card::before {
+  content: "";
+  position: absolute;
+  inset: 8px -8px -8px 8px;
+  z-index: -1;
+  background: #ffffff29;
+  border-radius: 22px;
+}
+.lk-plank {
+  height: 22px;
+  border-radius: 8px;
+  background: linear-gradient(var(--lk-wood-light), var(--lk-wood));
+  box-shadow: 0 6px var(--lk-wood-dark), 0 14px 18px #080e4659;
+}
+.lk-scroll {
+  scrollbar-width: none;
+}
+.lk-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 399px) {
+  .lk-hide-xs {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-star {
+    opacity: 0.8;
+    animation: none;
+  }
+  .lk-cloud {
+    opacity: 0.2;
+    transform: none;
+    animation: none;
+  }
+  .lk-float,
+  .lk-pulse,
+  .lk-rise,
+  .lk-sky-shimmer {
+    animation: none;
+  }
+  .lk-sky-shimmer {
+    opacity: 0.5;
+  }
+  .lk-btn {
+    transition: none;
+  }
+}

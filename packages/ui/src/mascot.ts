@@ -2,8 +2,9 @@
  * Baykuş maskot varlık kaydı — GERÇEK dosyalar (Linooks Mascot.zip, 4 PNG).
  * Web kopyası: apps/web/public/home/mascot/ · Tek kaynak: assets/mascot/
  *
- * NOT: 4 görselden hangisinin hangi poza karşılık geldiği tasarım ekibiyle
- * kesinleştirilecektir (TODO). Şimdilik ana maskot + 3 varyant eşlenmiştir.
+ * Poz eşlemesi görseller tek tek karşılaştırılarak doğrulandı (canlı sitedeki
+ * owl-wave/books/tablet/peek ile aynı çizimler). Yeni 5 poz üretilene kadar
+ * en yakın mevcut poz kullanılır.
  */
 export type MascotPose =
   | "main"
@@ -19,19 +20,22 @@ export type MascotPose =
 
 export const mascotFile: Record<MascotPose, string> = {
   main: "Linooks Maskot.png",
-  wave: "LN_1.png", // TODO: poz eşlemesi tasarım ekibi onayına bağlı
-  books: "LN2.png",
+  wave: "Linooks Maskot.png",
+  books: "LN_1.png",
   tablet: "Ln3.png",
-  peek: "LN_1.png",
-  celebrate: "LN_1.png", // geçici — yeni poz üretilene kadar
-  read: "LN2.png", // geçici
-  sleep: "Ln3.png", // geçici
+  peek: "LN2.png",
+  celebrate: "Linooks Maskot.png", // geçici — yeni poz üretilene kadar
+  read: "Ln3.png", // geçici
+  sleep: "LN2.png", // geçici
   sad: "LN2.png", // geçici
-  search: "Ln3.png", // geçici
+  search: "LN_1.png", // geçici
 };
 
-export const mascotPath = (pose: MascotPose): string =>
-  `/home/mascot/${mascotFile[pose]}`;
+/** Kaynak PNG'nin piksel boyutu (en-boy oranı için). */
+export const mascotSize = (pose: MascotPose): { width: number; height: number } =>
+  mascotFile[pose] === "LN2.png" ? { width: 1448, height: 1086 } : { width: 1254, height: 1254 };
+
+export const mascotPath = (pose: MascotPose): string => `/home/mascot/${mascotFile[pose]}`;
 
 /** Ekran → önerilen poz eşlemesi (mobil şartname §2.4 ile aynı) */
 export const mascotFor = {
