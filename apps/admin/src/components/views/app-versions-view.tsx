@@ -12,7 +12,7 @@ export function AppVersionsView() {
   return (
     <div className="space-y-4">
       <PageHeader title="Uygulama sürümleri" description="iOS ve Android minimum / güncel sürüm." />
-      <LaterNote>PUT /admin/app-versions formu sonraki haftalarda açılır.</LaterNote>
+      <LaterNote>Örnek sürüm kayıtları gösterilir. Sürüm düzenleme henüz bağlı değil.</LaterNote>
       <DataTable
         rows={rows}
         rowKey={(row) => row.id}

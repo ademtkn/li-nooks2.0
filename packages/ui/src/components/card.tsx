@@ -1,8 +1,14 @@
 import type { ComponentProps } from "react";
 import { cn } from "../lib/cn";
 
-export function Card({ className, ...props }: ComponentProps<"div">) {
-  return <div className={cn("lk-card", className)} {...props} />;
+export function Card({
+  className,
+  variant = "default",
+  ...props
+}: ComponentProps<"div"> & { variant?: "default" | "muted" }) {
+  return (
+    <div className={cn("lk-card", variant === "muted" && "lk-card-muted", className)} {...props} />
+  );
 }
 
 export function CardHeader({ className, ...props }: ComponentProps<"div">) {
@@ -16,7 +22,7 @@ export function CardTitle({
   ...props
 }: ComponentProps<"h2"> & { as?: "h1" | "h2" | "h3" }) {
   return (
-    <Heading className={cn("text-lg font-black text-ln-navy", className)} {...props}>
+    <Heading className={cn("lk-card-title text-lg font-black", className)} {...props}>
       {children}
     </Heading>
   );

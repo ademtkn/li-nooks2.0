@@ -44,7 +44,7 @@ export function LoginCard({ footer }: { footer: ReactNode }) {
               aria-pressed={account === id}
               onClick={() => setAccount(id)}
               className={cn(
-                "min-h-11 rounded-pill px-2 font-extrabold",
+                "min-h-touch rounded-xl px-2 font-extrabold",
                 account === id ? "bg-ln-navy text-white" : "text-ln-navy hover:bg-white",
               )}
             >

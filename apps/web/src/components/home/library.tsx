@@ -5,6 +5,7 @@ import { useI18n } from "@/i18n/client";
 import { ageGroups } from "@linooks/ui";
 import { Button, Mascot } from "@linooks/ui/components";
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
 
 export function Library({ books }: { books: LandingBook[] }) {
@@ -13,9 +14,9 @@ export function Library({ books }: { books: LandingBook[] }) {
   const visible = books.filter((book) => book.ageRating === age);
 
   return (
-    <section className="relative z-10 py-12 sm:py-20">
+    <section className="v2-library relative z-10 py-12 sm:py-20">
       <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="relative mb-8 text-center sm:mb-10">
+        <div className="v2-section-heading relative mb-8 text-center sm:mb-10">
           <h2 className="mb-3 text-2xl font-black tracking-[-0.02em] sm:text-4xl">
             {t("home.library.title")}
           </h2>
@@ -77,10 +78,13 @@ export function Library({ books }: { books: LandingBook[] }) {
               </li>
             ))}
           </ul>
-          <div className="lk-plank relative z-10 -mt-3" />
+          <div className="v2-shelf-line" />
         </div>
         <p className="mt-5 text-center text-xs font-bold text-white/75">
           {t("home.library.sample")}
+          <Link className="v2-text-link" href="/kid/home">
+            {t("design.library.browse")} <span aria-hidden="true">↗</span>
+          </Link>
         </p>
       </div>
     </section>

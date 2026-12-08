@@ -8,7 +8,7 @@ import type {
   DailyActivity,
   TeacherDashboardStats,
 } from "@linooks/contracts";
-import { Card, CardContent, CardHeader, CardTitle, cn } from "@linooks/ui/components";
+import { Card, CardContent, CardHeader, CardTitle, Select, cn } from "@linooks/ui/components";
 import { useId, useState } from "react";
 import { recentDailyActivity } from "./dashboard-data";
 import {
@@ -36,25 +36,22 @@ export function TeacherDailyActivity({ daily: source }: { daily: DailyActivity[]
     <Card>
       <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
-          <CardTitle>{t("dashboard.dailyActivity")}</CardTitle>
+          <CardTitle className="font-semibold">{t("dashboard.dailyActivity")}</CardTitle>
           <p id={`${periodId}-note`} className="max-w-xl text-sm text-ln-navy/80">
             {t("dashboard.periodNote")}
           </p>
         </div>
         <div className="flex shrink-0 flex-col gap-1">
-          <label htmlFor={periodId} className="text-sm font-bold">
-            {t("dashboard.period")}
-          </label>
-          <select
+          <Select
+            label={t("dashboard.period")}
             id={periodId}
             value={days}
             onChange={(event) => setDays(Number(event.target.value))}
             aria-describedby={`${periodId}-note`}
-            className="min-h-12 rounded-card border border-ln-card-edge bg-white px-3 font-bold"
           >
             <option value={7}>{t("dashboard.lastDays", { days: 7 })}</option>
             <option value={14}>{t("dashboard.lastDays", { days: 14 })}</option>
-          </select>
+          </Select>
         </div>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -129,7 +126,7 @@ export function TeacherDetailTables({
     <>
       <Card>
         <CardHeader>
-          <CardTitle>{t("w157")}</CardTitle>
+          <CardTitle className="font-semibold">{t("w157")}</CardTitle>
         </CardHeader>
         <CardContent>
           {stats.recentReaders.length === 0 ? (
@@ -165,7 +162,7 @@ export function TeacherDetailTables({
       </Card>
       <Card>
         <CardHeader>
-          <CardTitle>{t("w162")}</CardTitle>
+          <CardTitle className="font-semibold">{t("w162")}</CardTitle>
         </CardHeader>
         <CardContent>
           {assignments.length === 0 ? (

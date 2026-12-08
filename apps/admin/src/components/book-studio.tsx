@@ -2,12 +2,17 @@
 
 import { PageHeader } from "@/components/page-header";
 import { SignedDropzone } from "@/components/signed-dropzone";
+import { StudioAudio } from "@/components/studio-audio";
 import { StudioPages } from "@/components/studio-pages";
+import { StudioPublish } from "@/components/studio-publish";
+import { StudioQuiz } from "@/components/studio-quiz";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
+  type PageAudio,
   type StudioForm,
   collectErrors,
+  collectQuizErrors,
   emptyForm,
   formFromBook,
   toLibraryBook,
@@ -23,6 +28,7 @@ import {
   readDraft,
   writeDraft,
 } from "@/lib/studio-draft";
+import { publicationBlockers } from "@/lib/studio-preflight";
 import { authors, categories, languages, levels, publishers, topics } from "@/mocks/fixtures";
 import type { UploadTicket } from "@/mocks/uploads";
 import type { Category, Locale } from "@linooks/contracts";
@@ -30,12 +36,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
-const STEPS: { id: StudioStep; title: string; hint: string; locked: boolean }[] = [
-  { id: 1, title: "Genel Bilgiler", hint: "Zorunlu alanlar", locked: false },
-  { id: 2, title: "Sayfalar", hint: "Sıra ve metin", locked: false },
-  { id: 3, title: "Ses", hint: "Hafta 3'te geliyor", locked: true },
-  { id: 4, title: "Quiz", hint: "Hafta 3'te geliyor", locked: true },
-  { id: 5, title: "Yayınla", hint: "Hafta 3'te geliyor", locked: true },
+const STEPS: { id: StudioStep; title: string; hint: string }[] = [
+  { id: 1, title: "Genel Bilgiler", hint: "Zorunlu alanlar" },
+  { id: 2, title: "Sayfalar", hint: "Sıra ve metin" },
+  { id: 3, title: "Ses", hint: "Yükle veya TTS" },
+  { id: 4, title: "Quiz", hint: "En fazla 20 soru" },
+  { id: 5, title: "Yayınla", hint: "Kontrol ve kayıt" },
 ];
 
 const LOCALES: { id: Locale; label: string }[] = [
@@ -65,7 +71,16 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
   const [topicDraft, setTopicDraft] = useState("");
   const [coverPreview, setCoverPreview] = useState<string | null>(book?.coverUrl ?? null);
   const [previews, setPreviews] = useState<Record<string, string>>({});
+  const [audioUrls, setAudioUrls] = useState<Record<string, string>>({});
+  const [quizAlert, setQuizAlert] = useState(false);
   const loadedFor = useRef<number | "new" | null>(null);
+  const stepContent = useRef<HTMLElement>(null);
+  const previousStep = useRef<StudioStep>(step);
+
+  useEffect(() => {
+    if (previousStep.current !== step) stepContent.current?.focus();
+    previousStep.current = step;
+  }, [step]);
 
   useEffect(() => {
     if (!library.ready) return;
@@ -103,35 +118,126 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
   }
 
   function go(next: StudioStep) {
-    if (step === 1 && next === 2) {
+    if (step === 1 && next > 1) {
       const nextErrors = collectErrors(form);
       if (Object.keys(nextErrors).length > 0) {
         setErrors(nextErrors);
-        setNotice("Adım 2 için kırmızı alanları düzeltin.");
+        setNotice("Adım 1'deki kırmızı alanları düzeltin.");
+        return;
+      }
+    }
+    if (next === 5 && step !== 5 && form.quiz.questions.length > 0) {
+      const quizErrors = collectQuizErrors(form.quiz, book?.id ?? assignedId ?? 1);
+      if (Object.keys(quizErrors).length > 0) {
+        setQuizAlert(true);
+        setStep(4);
+        remember(4, "Quiz hatalarını düzeltin.");
         return;
       }
     }
     setErrors({});
+    setQuizAlert(false);
     setStep(next);
     remember(next, "Taslak kaydedildi.");
   }
 
-  function saveCatalog() {
+  function saveCatalog(message = "Taslak kaydedildi.", selectedStatus = false) {
     const id =
       book?.id ?? assignedId ?? library.books.reduce((max, item) => Math.max(max, item.id), 0) + 1;
-    writeDraft(draftKey(book?.id), snapshot(step, form));
+    const nextForm = selectedStatus ? form : { ...form, status: "draft" as const };
+    const wrote = writeDraft(
+      draftKey(book?.id ?? assignedId ?? undefined),
+      snapshot(step, nextForm),
+    );
+    const bookErrors = collectErrors(nextForm);
+    const quizErrors = collectQuizErrors(nextForm.quiz, id);
+    if (nextForm.status === "published") {
+      const blockers = publicationBlockers(nextForm, id);
+      if (blockers.length > 0) {
+        setNotice(blockers[0].detail);
+        setErrors(bookErrors);
+        setQuizAlert(true);
+        return;
+      }
+    }
+    if (Object.keys(bookErrors).length > 0 || Object.keys(quizErrors).length > 0) {
+      setErrors(bookErrors);
+      setQuizAlert(true);
+      setNotice(
+        wrote
+          ? "Taslak bu tarayıcıya yazıldı. Kırmızı alanları düzeltin."
+          : "Taslak sığmadı. Bu tarayıcının kaydı dolu.",
+      );
+      return;
+    }
     const previous = book ?? library.books.find((item) => item.id === id) ?? null;
-    const next = toLibraryBook(form, id, previous);
+    const next = toLibraryBook(nextForm, id, previous);
     if (!next) {
       setErrors(collectErrors(form));
+      setQuizAlert(true);
       setNotice("Taslak bu tarayıcıya yazıldı. Listeye almak için kırmızı alanları düzeltin.");
       return;
     }
     library.upsert(next);
-    writeDraft(draftKey(next.id), snapshot(step, form));
+    writeDraft(draftKey(next.id), snapshot(step, nextForm));
+    setForm(nextForm);
     setAssignedId(next.id);
-    setNotice("Taslak kaydedildi.");
-    if (!book) router.replace(`/books/${next.id}/edit`);
+    setErrors({});
+    setQuizAlert(false);
+    setNotice(message);
+    if (!book) {
+      try {
+        localStorage.removeItem(draftKey());
+      } catch {
+        /* The editor still works without storage. */
+      }
+      router.replace(`/books/${next.id}/edit`);
+    }
+  }
+
+  function setAudioUrl(pageId: string, url: string) {
+    setAudioUrls((current) => {
+      const previous = current[pageId];
+      if (previous && previous !== url && previous.startsWith("blob:")) {
+        URL.revokeObjectURL(previous);
+      }
+      if (!url) {
+        if (!previous) return current;
+        const next = { ...current };
+        delete next[pageId];
+        return next;
+      }
+      return { ...current, [pageId]: url };
+    });
+  }
+
+  function setPageAudio(pageId: string, audio: PageAudio) {
+    setForm((current) => ({
+      ...current,
+      pages: current.pages.map((page) => (page.id === pageId ? { ...page, audio } : page)),
+    }));
+  }
+
+  function finishTts(pageId: string, assetKey: string) {
+    setForm((current) => ({
+      ...current,
+      pages: current.pages.map((page) =>
+        page.id === pageId && page.audio?.assetKey === assetKey && page.audio.ttsStatus === "queued"
+          ? { ...page, audio: { ...page.audio, ttsStatus: "ready" } }
+          : page,
+      ),
+    }));
+  }
+
+  function setAudioDuration(pageId: string, assetKey: string, durationLabel: string) {
+    setForm((current) => ({
+      ...current,
+      pages: current.pages.map((page) =>
+        page.id === pageId && page.audio?.assetKey === assetKey
+          ? { ...page, audio: { ...page.audio, durationLabel } }
+          : page,
+      ),
+    }));
   }
 
   function patch(partial: Partial<StudioForm>, ...clear: string[]) {
@@ -214,8 +320,8 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
         title={book ? book.title : "Book Studio"}
         description={
           book
-            ? "Düzenleme. Adım 1 ve 2 kayda geçer. Adım 3–5 kilitli."
-            : "Yeni kitap. Adım 1 ve 2 kayda geçer. Adım 3–5 kilitli."
+            ? "Kitabınızı beş adımda düzenleyin. Demo taslağı bu tarayıcıda saklanır."
+            : "Kitabınızı beş adımda hazırlayın. Demo taslağı bu tarayıcıda saklanır."
         }
         actions={
           <>
@@ -226,30 +332,46 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
           </>
         }
       />
-      <ol className="grid gap-2 sm:grid-cols-5">
-        {STEPS.map((item) => {
-          const current = step === item.id;
-          return (
-            <li key={item.id}>
-              <button
-                type="button"
-                aria-current={current ? "step" : undefined}
-                onClick={() => go(item.id)}
-                className={cn(
-                  "h-full w-full rounded-md border px-3 py-2 text-left",
-                  current ? "border-brand-accent bg-white" : "border-slate-200 bg-white/70",
-                )}
-              >
-                <span className="block text-xs text-slate-500">Adım {item.id}</span>
-                <span className="block text-sm font-medium">{item.title}</span>
-                <span className="block text-xs text-slate-500">{item.hint}</span>
-              </button>
-            </li>
-          );
-        })}
-      </ol>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between text-xs text-slate-500">
+          <p className="font-medium">KİTAP OLUŞTURMA</p>
+          <p>
+            Adım {step} / {STEPS.length}
+          </p>
+        </div>
+        <ol className="admin-studio-steps" aria-label="Book Studio adımları">
+          {STEPS.map((item) => {
+            const current = step === item.id;
+            return (
+              <li key={item.id}>
+                <button
+                  type="button"
+                  aria-current={current ? "step" : undefined}
+                  onClick={() => go(item.id)}
+                  className={cn("admin-step")}
+                >
+                  <span className="block text-xs text-slate-500">Adım {item.id}</span>
+                  <span className="block text-sm font-medium">{item.title}</span>
+                  <span className="block text-xs text-slate-500">{item.hint}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <progress
+          className="admin-progress"
+          value={step}
+          max={STEPS.length}
+          aria-label="Studio adım ilerlemesi"
+        />
+      </div>
 
-      <section className="rounded-card border border-slate-200 bg-white p-5">
+      <section
+        ref={stepContent}
+        tabIndex={-1}
+        aria-label={STEPS[step - 1].title}
+        className="admin-card min-w-0 p-5 sm:p-8"
+      >
         {step === 1 ? (
           <GeneralStep
             form={form}
@@ -282,39 +404,52 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
               previews={previews}
               onPages={(pages) => patch({ pages })}
               onPreview={(id, url) => setPreviews((current) => ({ ...current, [id]: url }))}
-              onForget={(id) =>
+              onForget={(id) => {
                 setPreviews((current) => {
                   const next = { ...current };
                   const url = next[id];
                   if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
                   delete next[id];
                   return next;
-                })
-              }
+                });
+                setAudioUrl(id, "");
+              }}
             />
           </div>
         ) : null}
         {step === 3 ? (
-          <LockedStep
-            title="Ses"
-            body="Ses dosyası ve TTS kuyruğu bu adımda açılacak. Sayfa metinleri adım 2'de duruyor."
+          <StudioAudio
+            pages={form.pages}
+            audioUrls={audioUrls}
+            onAudio={setPageAudio}
+            onFinish={finishTts}
+            onDuration={setAudioDuration}
+            onAudioUrl={setAudioUrl}
           />
         ) : null}
         {step === 4 ? (
-          <LockedStep
-            title="Quiz"
-            body="Quiz oluşturucu en fazla 20 soru ile bu adımda açılacak."
+          <StudioQuiz
+            quiz={form.quiz}
+            bookId={book?.id ?? assignedId ?? 1}
+            showErrors={quizAlert}
+            onQuiz={(quiz) => patch({ quiz })}
           />
         ) : null}
         {step === 5 ? (
-          <LockedStep
-            title="Yayınla"
-            body="Yayın kontrolü bu adımda açılacak. Taslağı şimdilik kaydedebilir veya listeden yayınlayabilirsiniz."
+          <StudioPublish
+            form={form}
+            bookId={book?.id ?? assignedId ?? 1}
+            bookErrors={errors}
+            onStatus={(status) => patch({ status })}
+            onPublishAt={(publishAt) => patch({ publishAt })}
+            onPublish={() =>
+              saveCatalog("Demo katalog kaydı güncellendi. Canlı yayın yapılmadı.", true)
+            }
           />
         ) : null}
       </section>
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="admin-card sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-4 shadow-lg sm:px-6">
         <Button
           type="button"
           variant="outline"
@@ -630,18 +765,17 @@ function GeneralStep({
         <div className="space-y-2">
           <SignedDropzone
             label={form.cover ? form.cover.fileName : "Kapak görseli"}
-            hint="Dosya tarayıcıda kalır. Mock, S3'e imzalı PUT adresi döner ve göndermez."
+            hint="Dosya yerel önizlemeye eklenir; bu demoda sunucuya gönderilmez."
             accept="image/*"
             onSigned={onCover}
           />
           <p className="text-xs text-slate-500">
-            Önizleme 3:4 çerçevede gösterilir. Otomatik kırpma Hafta 3'te kayda işlenecek; dosyanın
-            kendisi şimdilik kırpılmaz.
+            Önizleme 3:4 çerçevede gösterilir. Otomatik kırpma sonraki sürümde kayda işlenecek;
+            dosyanın kendisi şimdilik kırpılmaz.
           </p>
           {form.cover ? (
             <p className="break-all text-xs text-slate-500">
-              {form.cover.queued ? "Kuyruk (mock)" : "İmzalı PUT hazır, gönderilmedi"} ·{" "}
-              {form.cover.assetKey}
+              {form.cover.queued ? "Dosya demo kuyruğunda bekliyor." : "Yerel önizleme hazır."}
             </p>
           ) : null}
         </div>
@@ -655,16 +789,6 @@ function GeneralStep({
           )}
         </div>
       </div>
-    </div>
-  );
-}
-
-function LockedStep({ title, body }: { title: string; body: string }) {
-  return (
-    <div className="space-y-2">
-      <Badge tone="warn">Hafta 3'te geliyor</Badge>
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <p className="max-w-xl text-sm text-slate-600">{body}</p>
     </div>
   );
 }

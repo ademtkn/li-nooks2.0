@@ -15,7 +15,9 @@ export function ReportsView() {
         title="Raporlar"
         description={`${result.title} · ${result.period.from} – ${result.period.to}`}
       />
-      <LaterNote>ReportRequest sorgusu Hafta 6'da bağlanır. Bu tablo sabit mock.</LaterNote>
+      <LaterNote>
+        Bu tablo örnek rapor verilerini gösterir; canlı raporlama henüz bağlı değil.
+      </LaterNote>
       <DataTable
         rows={result.rows}
         rowKey={(row) => row.label}

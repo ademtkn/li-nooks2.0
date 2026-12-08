@@ -39,7 +39,7 @@ export function LanguageSwitcher({
             lang={code}
             aria-current={active ? "true" : undefined}
             className={cn(
-              "rounded-pill px-2.5 py-1.5 text-xs font-extrabold transition-colors",
+              "inline-flex min-h-12 min-w-12 items-center justify-center rounded-pill px-2.5 py-1.5 text-xs font-extrabold transition-colors",
               !compact && "md:px-4 md:text-sm",
               tone === "dark" &&
                 (active ? "bg-white text-ln-navy" : "text-white/90 hover:bg-white/15"),

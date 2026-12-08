@@ -17,7 +17,9 @@ export function SchoolsView() {
         title="Kurumlar"
         description="Okullar, diller ve abonelik bitişi. Detay salt okunur."
       />
-      <LaterNote>Sınıf ve öğretmen düzenleme Hafta 5.</LaterNote>
+      <LaterNote>
+        Örnek kurum kayıtları gösterilir. Sınıf ve öğretmen düzenleme henüz bağlı değil.
+      </LaterNote>
       <DataTable
         rows={rows}
         rowKey={(row) => row.id}

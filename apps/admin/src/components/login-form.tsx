@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { safeNextPath } from "@/lib/safe-next";
 import { writeSessionCookie } from "@/lib/session";
 import { checkCredentials, checkOtp, mockCredentials } from "@/mocks/auth";
+import { ThemeToggle } from "@linooks/ui/components";
 import { type FormEvent, useState } from "react";
 
 export function LoginForm({ nextPath }: { nextPath?: string }) {
@@ -21,6 +22,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
   function onCredentials(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = checkCredentials({ username, password });
+    setPassword("");
     if (!result.ok) {
       setError(result.message);
       return;
@@ -51,23 +53,31 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           </div>
         </div>
         <div className="max-w-sm space-y-3">
-          <h1 className="text-3xl font-semibold tracking-tight">
-            Kitap stüdyosu ve kurum yönetimi
+          <h1 className="text-4xl font-semibold tracking-[-0.04em] leading-tight">
+            Her kitabın arkasında iyi bir ekip var.
           </h1>
           <p className="text-sm leading-6 text-white/70">
-            Sayfa, ses ve quiz yerleşimi için sade bir panel. Çocuk arayüzü bu ekranda yok.
+            İçeriği hazırlayın, sayfaları düzenleyin ve kurumlarınızı tek bir sakin çalışma
+            alanından yönetin.
           </p>
         </div>
-        <p className="text-xs text-white/40">Yerel mock · API bağlanınca aynı ekran kalır</p>
+        <p className="text-xs text-white/70">
+          Demo yönetim alanı · Gerçek hesap girişi henüz bağlı değil
+        </p>
       </section>
-      <section className="flex items-center justify-center px-4 py-12">
+      <section className="relative flex items-center justify-center px-4 py-20 sm:px-8">
+        <div className="absolute right-6 top-6">
+          <ThemeToggle lightLabel="Açık görünüme geç" darkLabel="Koyu görünüme geç" />
+        </div>
         <Card className="w-full max-w-md">
           <CardHeader>
             <div className="mb-2 flex items-center gap-2 lg:hidden">
               <BrandMark className="h-7 w-7" />
               <span className="text-sm font-semibold">Li-Nooks Admin</span>
             </div>
-            <CardTitle>{phase === "credentials" ? "Yönetici girişi" : "Doğrulama kodu"}</CardTitle>
+            <CardTitle className="text-2xl tracking-tight">
+              {phase === "credentials" ? "Hoş geldiniz" : "Doğrulama kodu"}
+            </CardTitle>
             <p className="text-sm text-slate-500">
               {phase === "credentials"
                 ? "Yönetici hesabı ile devam edin."
@@ -76,7 +86,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
           </CardHeader>
           <CardContent>
             {phase === "credentials" ? (
-              <form className="space-y-4" onSubmit={onCredentials} noValidate>
+              <form method="post" className="space-y-4" onSubmit={onCredentials} noValidate>
                 <div className="space-y-1.5">
                   <Label htmlFor="username">Kullanıcı adı</Label>
                   <Input
@@ -108,7 +118,7 @@ export function LoginForm({ nextPath }: { nextPath?: string }) {
                 </Button>
               </form>
             ) : (
-              <form className="space-y-4" onSubmit={onOtp} noValidate>
+              <form method="post" className="space-y-4" onSubmit={onOtp} noValidate>
                 <div className="space-y-1.5">
                   <Label htmlFor="otp">6 haneli kod</Label>
                   <Input

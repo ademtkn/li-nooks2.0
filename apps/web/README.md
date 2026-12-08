@@ -5,7 +5,7 @@ Claude Code'un Hafta 1 ana site, i18n ve paylaşılan UI çıktıları Codex'e d
 sorumluluğunu sürdürüyor. `packages/contracts` yalnızca lead tarafından değiştirilir.
 
 ## Görev
-1. **Ana site:** mevcut https://li-nooks.com tasarımının birebir portu (stil + baykuş maskot).
+1. **Ana site:** v2 lacivert/mint/sarı tasarım; mevcut marka, gerçek baykuş ve içerik varlıkları korunur.
    Varlıklar `public/` altına kopyalanır; kaynak liste: `docs/07-MARKA-ALAN-ADLARI.md`.
 2. **Öğrenci web:** giriş → anasayfa → keşfet → okuyucu → quiz (ekran şartnamesi:
    `planlama/Li-Nooks_Mobil_Ekran_Tasarimi.md` S-serisi ekranlarla birebir uyumlu).
@@ -26,8 +26,9 @@ sorumluluğunu sürdürüyor. `packages/contracts` yalnızca lead tarafından de
   ücretsiz okumaya dönülür; ödeme alınmaz ve Premium erişimi açılmaz.
 - `/` ana site; `/privacy` ve `/terms` henüz onaylanmış hukuki metin içermeyen iskeletlerdir.
 
-`/kid/explore` ve `/kid/quiz/[id]` sonraki hafta hedefleridir; bu devirde tamamlanmış özellikler
-olarak sunulmaz. Geçersiz kitap kimlikleri kitap bulunamadı ekranına gider.
+`/kid/quiz/[id]`: giriş → 4 şık/doğru-yanlış → ikon+metin geri bildirimi → skor/yıldız/demo coin/rozet.
+Quiz yalnız mock kitabın `hasQuiz` metadata'sı doğruysa açılır. Geçersiz kitap/quiz kimlikleri
+bulunamadı ekranına gider. `/kid/explore` bu kapsamın dışında kalır.
 
 ## Giriş ve Free önizlemesi
 
@@ -101,8 +102,21 @@ anahtara `Host` + `ln_locale` çerezi eklenmeli ya da HTML önbelleklenmemelidir
 | OAuth/kayıt | Demo; gerçek Google/Apple doğrulaması, callback ve e-posta kaydı bağlı değil |
 | Oturum/rol | Gerçek oturum ve üretim rota/rol guard'ları bekliyor; paneller demo olarak açık |
 | Veli kapısı | Demo çarpma sorusu; gerçek veli doğrulaması (S-90) bekliyor |
-| Okuyucu | Dört sayfalık ortak örnek hikâye; ses, quiz ve sunucu ilerleme kaydı henüz yok |
+| Okuyucu | Dört sayfalık örnek hikâye, dokunma/klavye ve quiz geçişi; ses ve sunucu ilerlemesi bağlı değil |
 | Plan/ödeme | Mock önizleme; gerçek checkout, ücretlendirme ve Premium yetkilendirmesi yok |
 | Mağaza/sosyal bağlantıları | `src/config/site.ts` içinde kapalı |
 | Kitap kapakları | Ana sayfada mevcut siteden 7 yerel kapak; öğrenci demosunda özgün sentetik SVG kapaklar |
 | Fiyatlar, gizlilik, şartlar | Onaylanmış fiyat veya hukuki metin yok; fiyat uydurulmaz, kontrattaki pozitif yer tutucu arayüzde gösterilmez |
+
+## Tasarım v2 ve inceleme
+
+Ortak token/bileşen kaynağı `@linooks/ui`; açık/koyu semantik yüzeyler, 8pt grid,
+120–240ms hareket, görünür odak ve reduced-motion desteği vardır. Çocuk alanı koyu ve
+büyük dokunma hedefli; öğretmen/kurum çalışma alanı sakin açık yüzey ve lacivert rail kullanır.
+`/design-system` no-index bileşen referansıdır; modal, klavye sekmeleri, form hataları, tablo
+ve tema seçimi burada incelenebilir. Çocuk navigasyonunda bulunmaz.
+
+Önce/sonra kanıtları `qa/screenshots/design-v2/` altında, son test raporu
+`qa/design-v2-report.md` içindedir. Mobil kod yazılmadı; lead'in `docs/18a-MOBIL-TASARIM-SARTI.md`
+hedefine taşıyacağı bütün S/P/Q ekran şartı `design/18a-MOBIL-TASARIM-SARTI.md` olarak teslim edilir.
+Mevcut 1013 w anahtarı, üç dil ve canonical/hreflang korunur.

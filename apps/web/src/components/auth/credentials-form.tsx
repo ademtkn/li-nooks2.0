@@ -98,7 +98,7 @@ export function CredentialsForm({ variant }: { variant: Variant }) {
           trailing={
             <button
               type="button"
-              className="grid h-11 w-11 place-items-center rounded-full text-slate-600"
+              className="grid h-12 w-12 place-items-center rounded-full text-slate-600"
               aria-label={showPassword ? t("w1001") : t("w1002")}
               aria-pressed={showPassword}
               onClick={() => setShowPassword((value) => !value)}

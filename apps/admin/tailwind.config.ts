@@ -1,8 +1,10 @@
 import { brand, radius } from "@linooks/ui";
+import { linooksPreset } from "@linooks/ui/tailwind-preset";
 import type { Config } from "tailwindcss";
 
 const config: Config = {
-  content: ["./src/**/*.{ts,tsx}"],
+  presets: [linooksPreset],
+  content: ["./src/**/*.{ts,tsx}", "../../packages/ui/src/**/*.{ts,tsx}"],
   theme: {
     extend: {
       colors: {

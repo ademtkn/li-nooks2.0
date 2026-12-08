@@ -15,7 +15,9 @@ export function HomeSectionsView() {
         title="Ana sayfa bölümleri"
         description="Mobil ve web ana sayfasındaki kitap rafları."
       />
-      <LaterNote>Sıra düzenleme PUT /admin/home-sections ile Hafta 5.</LaterNote>
+      <LaterNote>
+        Örnek ana sayfa düzeni gösterilir. Sıralama düzenlemesi henüz bağlı değil.
+      </LaterNote>
       <DataTable
         rows={rows}
         rowKey={(row) => row.id}

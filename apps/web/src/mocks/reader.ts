@@ -36,7 +36,7 @@ export function demoSummary(book: BookSummary): BookSummary {
     readMinutes: 3,
     hasAudio: false,
     hasParentVoice: false,
-    hasQuiz: false,
+    hasQuiz: book.hasQuiz,
   };
 }
 
@@ -63,7 +63,7 @@ export function mockReaderBook(id: number): BookDetail | null {
     year: null,
     categories: [],
     topics: [],
-    quiz: null,
+    quiz: book.hasQuiz ? { id: book.id * 100 + 99, questionCount: 3 } : null,
     seriesTitle: null,
   };
 }

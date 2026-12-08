@@ -2,38 +2,43 @@
 
 import { useI18n } from "@/i18n/client";
 import { localeNames } from "@/i18n/config";
+import { quizText } from "@/lib/quiz-copy";
 import type { BookDetail } from "@linooks/contracts";
-import { Button, Card } from "@linooks/ui/components";
+import { Badge, Button, Card } from "@linooks/ui/components";
 import Link from "next/link";
+import { StoryIcon } from "./kid-icons";
 import { KidShell } from "./kid-shell";
 
 export function BookDetailScreen({ book }: { book: BookDetail }) {
   const { t, locale } = useI18n();
   return (
     <KidShell path={`/kid/book/${book.id}`}>
-      <div className="mx-auto grid max-w-4xl gap-7 py-3 sm:py-7 md:grid-cols-[240px_1fr] md:items-start md:gap-10">
-        <div className="mx-auto w-44 sm:w-52 md:w-full">
+      <div className="mx-auto grid max-w-5xl gap-8 py-3 sm:py-7 md:grid-cols-[280px_1fr] md:items-start md:gap-12">
+        <div className="mx-auto w-48 rounded-[32px] border border-[var(--lk-border)] bg-[var(--lk-surface)] p-4 sm:w-60 md:w-full">
           <img
             src={book.coverUrl}
             alt=""
             width={300}
             height={400}
-            className="aspect-[3/4] w-full rounded-card object-cover shadow-2xl"
+            className="aspect-[3/4] w-full rounded-[20px] object-cover"
           />
         </div>
         <div>
-          <p className="mb-3 text-sm font-extrabold text-ln-gold">{t("kidFlow.fourPages")}</p>
-          <h1 lang={book.languageCode} className="text-3xl font-black sm:text-4xl">
+          <Badge tone="info">
+            <StoryIcon kind="book" className="h-4 w-4" />
+            {t("kidFlow.level", { level: book.levelCode })}
+          </Badge>
+          <h1
+            lang={book.languageCode}
+            className="mt-4 text-4xl font-black leading-tight sm:text-5xl"
+          >
             {book.title}
           </h1>
           <div className="mt-5 flex flex-wrap gap-2 text-sm font-extrabold">
-            <span className="rounded-pill bg-white/10 px-4 py-2">
+            <span className="rounded-pill bg-[var(--lk-surface)] px-4 py-2 text-[var(--lk-muted)]">
               {t("kidFlow.minutes", { minutes: book.readMinutes })}
             </span>
-            <span className="rounded-pill bg-white/10 px-4 py-2">
-              {t("kidFlow.level", { level: book.levelCode })}
-            </span>
-            <span className="rounded-pill bg-white/10 px-4 py-2">
+            <span className="rounded-pill bg-[var(--lk-surface)] px-4 py-2 text-[var(--lk-muted)]">
               {t("kidFlow.language")}:{" "}
               <span lang={book.languageCode}>{localeNames[book.languageCode]}</span>
             </span>
@@ -44,13 +49,31 @@ export function BookDetailScreen({ book }: { book: BookDetail }) {
             size="lg"
             className="mt-7 w-full whitespace-normal sm:w-auto"
           >
-            <Link href={`/kid/reader/${book.id}`}>{t("kidFlow.readBook")}</Link>
+            <Link href={`/kid/reader/${book.id}`}>
+              {t("kidFlow.readBook")}
+              <StoryIcon kind="arrow" className="h-5 w-5" />
+            </Link>
           </Button>
           <Card className="mt-8 p-5 sm:p-6">
             <h2 className="text-xl font-black">{t("kidFlow.about")}</h2>
             <p className="mt-3 text-base leading-relaxed">{book.description?.[locale]}</p>
           </Card>
-          <p className="mt-5 text-sm leading-relaxed text-white/85">{t("kidFlow.previewNotice")}</p>
+          {book.hasQuiz && (
+            <Card className="mt-4 flex flex-wrap items-center gap-4 p-5">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[var(--lk-surface-muted)] text-[var(--lk-accent)]">
+                <StoryIcon kind="spark" className="h-6 w-6" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h2 className="font-extrabold">{quizText(locale, "quizLabel")}</h2>
+                <p className="mt-1 text-sm text-[var(--lk-muted)]">
+                  {quizText(locale, "questionTotal", { count: book.quiz?.questionCount ?? 0 })}
+                </p>
+              </div>
+              <Button asChild variant="outline" size="sm" className="min-h-touch whitespace-normal">
+                <Link href={`/kid/quiz/${book.id}`}>{quizText(locale, "goQuiz")}</Link>
+              </Button>
+            </Card>
+          )}
         </div>
       </div>
     </KidShell>

@@ -72,6 +72,7 @@ export function StudioPages({
           text: "",
           assetKey: ticket.assetKey,
           queued: ticket.queued,
+          audio: null,
         };
       });
       const next = [...pages, ...added];
@@ -128,8 +129,8 @@ export function StudioPages({
             {busy ? "Dosyalar hazırlanıyor…" : "ZIP veya görselleri bırakın"}
           </span>
           <span className="max-w-md text-xs text-slate-500">
-            Dosya adına göre sıralanır. Baytlar gitmez; her görsel için mock imzalı PUT adresi
-            alınır. 8 MB üstü kuyruğa yazılır.
+            Görseller dosya adına göre sıralanır ve tarayıcıda kalır. 8 MB üzerindeki dosyalar demo
+            kuyruğunda bekler.
           </span>
           <input
             ref={inputRef}
@@ -170,8 +171,8 @@ export function StudioPages({
               event.target.value = "";
               setConvertNote(
                 file
-                  ? `«${file.name}» işlenmedi. Dönüşüm Hafta 3'te açılır.`
-                  : "Dönüşüm Hafta 3'te açılır.",
+                  ? `«${file.name}» işlenmedi. EPUB/PDF dönüşümü sonraki sürümde açılır.`
+                  : "EPUB/PDF dönüşümü sonraki sürümde açılır.",
               );
             }}
           />

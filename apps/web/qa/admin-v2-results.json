@@ -1,0 +1,30 @@
+{
+  "flow": "passed",
+  "responsiveVisits": 57,
+  "routes": [
+    "/",
+    "/books",
+    "/books/new",
+    "/tools/languages",
+    "/tools/levels",
+    "/tools/categories",
+    "/tools/authors",
+    "/tools/publishers",
+    "/tools/topics",
+    "/tools/store-items",
+    "/schools",
+    "/plans",
+    "/coupons",
+    "/coin-settings",
+    "/wallet",
+    "/reports",
+    "/messages",
+    "/app-versions",
+    "/home-sections"
+  ],
+  "widths": [
+    390,
+    768,
+    1440
+  ]
+}

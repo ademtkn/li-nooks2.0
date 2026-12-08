@@ -15,7 +15,7 @@ export function ContentPage({
   children: ReactNode;
 }) {
   return (
-    <div className="lk-page flex flex-col">
+    <div className="lk-page v2-marketing flex flex-col">
       <SeoLinks locale={locale} path={path} />
       <Sky />
       <SiteHeader locale={locale} path={path} />

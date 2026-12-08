@@ -1,7 +1,7 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 export function ConfirmDialog({
   open,
@@ -21,6 +21,7 @@ export function ConfirmDialog({
   onClose: () => void;
 }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
 
   useEffect(() => {
     const node = dialogRef.current;
@@ -32,14 +33,14 @@ export function ConfirmDialog({
   return (
     <dialog
       ref={dialogRef}
-      className="w-full max-w-md rounded-card border-0 bg-white p-5 shadow-lg backdrop:bg-brand-dark/40"
-      aria-labelledby="confirm-title"
+      className="admin-card max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto border-0 p-6 shadow-xl backdrop:bg-[#10182b]/60"
+      aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
         onClose();
       }}
     >
-      <h2 id="confirm-title" className="text-lg font-semibold text-brand-text">
+      <h2 id={titleId} className="text-lg font-semibold text-brand-text">
         {title}
       </h2>
       <p className="mt-2 text-sm text-slate-600">{body}</p>

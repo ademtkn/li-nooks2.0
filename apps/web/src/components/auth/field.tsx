@@ -42,7 +42,7 @@ export function Field({
             "min-h-touch w-full text-base text-ln-navy-dark placeholder:text-slate-500",
             plain
               ? "rounded-lg border border-slate-400 bg-white px-3"
-              : "rounded-2xl border-2 border-ln-card-edge bg-ln-tint px-4",
+              : "rounded-xl border border-[var(--lk-control-border)] bg-white px-4",
             icon && "pl-12",
             trailing && "pr-14",
             className,

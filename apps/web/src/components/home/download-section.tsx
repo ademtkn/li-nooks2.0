@@ -86,17 +86,11 @@ export function DownloadSection({ t, books }: { t: Translate; books: LandingBook
   return (
     <section
       id="download-section"
-      className="relative z-10 scroll-mt-20 px-4 pt-28 sm:px-6 sm:pt-40 lg:px-8"
+      className="v2-download relative z-10 scroll-mt-20 px-4 pt-16 sm:px-6 sm:pt-24 lg:px-8"
     >
       <div className="relative mx-auto max-w-6xl">
-        <Mascot
-          as={Image}
-          pose="peek"
-          width={500}
-          sizes="256px"
-          className="pointer-events-none absolute -top-[7.6rem] right-6 z-20 h-auto w-44 sm:-top-[10.4rem] sm:right-16 sm:w-64"
-        />
-        <Card>
+        <Mascot as={Image} pose="peek" width={500} sizes="256px" className="hidden" />
+        <Card className="ln-light">
           <div className="grid items-center gap-12 p-6 pb-20 sm:p-10 sm:pb-20 lg:grid-cols-[1.05fr_1fr] lg:gap-8 lg:p-14">
             <div className="text-center lg:text-left">
               <Image

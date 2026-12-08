@@ -1,7 +1,26 @@
+import { demoCover } from "@/lib/book-cover";
 import { nowOffset } from "@/lib/format";
 import type { LibraryBook } from "@/lib/library-types";
 import { authors, categories, languages, levels, topics } from "@/mocks/fixtures";
-import { BookDetail, type BookStatus, BookUpsertRequest, Category } from "@linooks/contracts";
+import {
+  BookDetail,
+  type BookStatus,
+  BookUpsertRequest,
+  Category,
+  type QuestionType,
+  QuizUpsertRequest,
+} from "@linooks/contracts";
+
+export const QUIZ_QUESTION_MAX = 20;
+
+export type PageAudio = {
+  fileName: string;
+  assetKey: string;
+  queued: boolean;
+  durationLabel: string;
+  source: "upload" | "tts";
+  ttsStatus: "idle" | "queued" | "ready";
+};
 
 export type StudioPage = {
   id: string;
@@ -9,6 +28,23 @@ export type StudioPage = {
   text: string;
   assetKey: string;
   queued: boolean;
+  audio: PageAudio | null;
+};
+
+export type StudioChoice = { id: string; text: string; isCorrect: boolean };
+
+export type StudioQuestion = {
+  id: string;
+  type: QuestionType;
+  text: string;
+  choices: StudioChoice[];
+};
+
+export type StudioQuiz = {
+  title: string;
+  points: string;
+  passingScore: string;
+  questions: StudioQuestion[];
 };
 
 export type CoverDraft = {
@@ -33,6 +69,8 @@ export type StudioForm = {
   status: BookStatus;
   cover: CoverDraft | null;
   pages: StudioPage[];
+  quiz: StudioQuiz;
+  publishAt: string;
   extraCategories: Category[];
   extraTopics: ExtraTopic[];
 };
@@ -52,9 +90,15 @@ export function emptyForm(): StudioForm {
     status: "draft",
     cover: null,
     pages: [],
+    quiz: emptyQuiz(),
+    publishAt: "",
     extraCategories: [],
     extraTopics: [],
   };
+}
+
+export function emptyQuiz(): StudioQuiz {
+  return { title: "", points: "10", passingScore: "60", questions: [] };
 }
 
 const fieldMessage: Record<string, string> = {
@@ -139,6 +183,8 @@ export function formFromBook(book: LibraryBook): StudioForm {
       ? { fileName: "Kayıtlı kapak", assetKey: book.coverAssetKey, queued: false }
       : null,
     pages: [],
+    quiz: emptyQuiz(),
+    publishAt: "",
     extraCategories,
     extraTopics,
   };
@@ -150,6 +196,7 @@ export function toLibraryBook(
   previous: LibraryBook | null,
 ): LibraryBook | null {
   if (Object.keys(collectErrors(form)).length > 0) return null;
+  if (Object.keys(collectQuizErrors(form.quiz, id)).length > 0) return null;
   const payload = BookUpsertRequest.parse(buildPayload(form));
   const language = languages.find((item) => item.id === payload.languageId);
   const level = levels.find((item) => item.id === payload.levelId);
@@ -173,7 +220,13 @@ export function toLibraryBook(
       ? null
       : (authors.find((item) => item.id === payload.authorId) ?? previous?.author ?? null);
   const pageCount = form.pages.length > 0 ? form.pages.length : (previous?.pageCount ?? 1);
-  const coverUrl = previous?.coverUrl ?? "https://cdn.li-nooks.kg/mock/covers/draft-cover.jpg";
+  const coverUrl = previous?.coverUrl || demoCover(payload.title);
+  const hasAudio =
+    form.pages.length === 0 ? (previous?.hasAudio ?? false) : form.pages.some(pageHasReadyAudio);
+  const questionCount = form.quiz.questions.length;
+  const hasQuiz = questionCount > 0 ? true : (previous?.hasQuiz ?? false);
+  const quiz =
+    questionCount > 0 ? { id: previous?.quiz?.id ?? id, questionCount } : (previous?.quiz ?? null);
   const detail = BookDetail.parse({
     id,
     title: payload.title,
@@ -184,9 +237,9 @@ export function toLibraryBook(
     readMinutes: previous?.readMinutes ?? Math.max(pageCount, 1),
     pageCount,
     rating: previous?.rating ?? 0,
-    hasAudio: previous?.hasAudio ?? false,
+    hasAudio,
     hasParentVoice: previous?.hasParentVoice ?? false,
-    hasQuiz: previous?.hasQuiz ?? false,
+    hasQuiz,
     status: payload.status,
     description: payload.description,
     author,
@@ -194,7 +247,7 @@ export function toLibraryBook(
     year: payload.year,
     categories: chosen,
     topics: topicTitles,
-    quiz: previous?.quiz ?? null,
+    quiz,
     seriesTitle: previous?.seriesTitle ?? null,
   });
   return {
@@ -206,5 +259,166 @@ export function toLibraryBook(
     topicIds: payload.topicIds,
     authorId: payload.authorId,
     coverAssetKey: payload.coverAssetKey,
+  };
+}
+
+function pageHasReadyAudio(page: StudioPage) {
+  const audio = page.audio;
+  if (!audio) return false;
+  if (audio.source === "tts") return audio.ttsStatus === "ready";
+  return true;
+}
+
+export function createQuestion(type: QuestionType): StudioQuestion {
+  const id = `q-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`;
+  if (type === "true_false") {
+    return {
+      id,
+      type,
+      text: "",
+      choices: [
+        { id: `${id}-t`, text: "Doğru", isCorrect: true },
+        { id: `${id}-f`, text: "Yanlış", isCorrect: false },
+      ],
+    };
+  }
+  return {
+    id,
+    type: "multiple_choice",
+    text: "",
+    choices: [0, 1, 2, 3].map((index) => ({
+      id: `${id}-c${index}`,
+      text: "",
+      isCorrect: index === 0,
+    })),
+  };
+}
+
+function parseIntField(value: string) {
+  const text = value.trim();
+  if (!/^\d+$/.test(text)) return null;
+  const number = Number(text);
+  if (!Number.isSafeInteger(number)) return null;
+  return number;
+}
+
+function quizIssueKey(path: PropertyKey[]) {
+  const head = path[0];
+  if (head === "title" || head === "points" || head === "passingScore") return String(head);
+  if (head !== "questions") return "quiz";
+  if (typeof path[1] !== "number") return "questions";
+  const index = path[1];
+  if (path[2] === "text") return `q-${index}-text`;
+  if (path[2] === "choices" && typeof path[3] === "number") return `q-${index}-c-${path[3]}`;
+  if (path[2] === "choices") return `q-${index}-choices`;
+  return `q-${index}`;
+}
+
+function quizMessage(key: string) {
+  if (key === "title") return "Quiz başlığı 1–120 karakter olmalı.";
+  if (key === "points") return "Puan 0 veya daha büyük bir tam sayı olmalı.";
+  if (key === "passingScore") return "Geçme notu 0–100 arasında bir tam sayı olmalı.";
+  if (key === "questions") return "En az 1, en fazla 20 soru olmalı.";
+  if (key.endsWith("-text")) return "Soru 1–500 karakter olmalı.";
+  if (key.includes("-c-")) return "Şık 1–300 karakter olmalı.";
+  if (key.endsWith("-choices")) return "Her soruda 2–4 şık olmalı.";
+  if (key.endsWith("-correct")) return "Tam bir doğru cevap işaretleyin.";
+  return "Quiz alanı geçersiz.";
+}
+
+export function collectQuizErrors(quiz: StudioQuiz, bookId: number) {
+  if (quiz.questions.length === 0) return {};
+  const errors: Record<string, string> = {};
+  const points = parseIntField(quiz.points);
+  const passing = parseIntField(quiz.passingScore);
+  if (points == null) errors.points = quizMessage("points");
+  if (passing == null || passing > 100) errors.passingScore = quizMessage("passingScore");
+  if (quiz.questions.length > QUIZ_QUESTION_MAX) {
+    errors.questions = "En fazla 20 soru eklenebilir.";
+  }
+  quiz.questions.forEach((question, index) => {
+    const correct = question.choices.filter((choice) => choice.isCorrect).length;
+    if (correct !== 1) errors[`q-${index}-correct`] = quizMessage("q-correct");
+  });
+  const parsed = QuizUpsertRequest.safeParse({
+    bookId: bookId > 0 ? bookId : 1,
+    title: quiz.title.trim(),
+    points: points ?? 0,
+    passingScore: passing != null && passing <= 100 ? passing : 0,
+    questions: quiz.questions.map((question) => ({
+      type: question.type,
+      text: question.text.trim(),
+      imageUrl: null,
+      choices: question.choices.map((choice) => ({
+        text: choice.text.trim(),
+        isCorrect: choice.isCorrect,
+      })),
+    })),
+  });
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) {
+      const key = quizIssueKey(issue.path);
+      if (!errors[key]) errors[key] = quizMessage(key);
+    }
+  }
+  return errors;
+}
+
+function isAudio(value: unknown): value is PageAudio {
+  if (!value || typeof value !== "object") return false;
+  const audio = value as PageAudio;
+  return (
+    typeof audio.fileName === "string" &&
+    typeof audio.assetKey === "string" &&
+    typeof audio.queued === "boolean" &&
+    typeof audio.durationLabel === "string" &&
+    (audio.source === "upload" || audio.source === "tts") &&
+    (audio.ttsStatus === "idle" || audio.ttsStatus === "queued" || audio.ttsStatus === "ready")
+  );
+}
+
+/** Draft reload must not leave a TTS job spinning. The user can generate again. */
+export function normalizeAudio(value: unknown): PageAudio | null {
+  if (!isAudio(value)) return null;
+  if (value.source === "tts" && value.ttsStatus === "queued") {
+    return { ...value, ttsStatus: "idle" };
+  }
+  return value;
+}
+
+function isChoice(value: unknown): value is StudioChoice {
+  if (!value || typeof value !== "object") return false;
+  const choice = value as StudioChoice;
+  return (
+    typeof choice.id === "string" &&
+    typeof choice.text === "string" &&
+    typeof choice.isCorrect === "boolean"
+  );
+}
+
+function isQuestion(value: unknown): value is StudioQuestion {
+  if (!value || typeof value !== "object") return false;
+  const question = value as StudioQuestion;
+  return (
+    typeof question.id === "string" &&
+    (question.type === "multiple_choice" || question.type === "true_false") &&
+    typeof question.text === "string" &&
+    Array.isArray(question.choices) &&
+    question.choices.every(isChoice)
+  );
+}
+
+export function normalizeQuiz(value: unknown): StudioQuiz | null {
+  if (!value || typeof value !== "object") return null;
+  const quiz = value as Partial<StudioQuiz>;
+  if (typeof quiz.title !== "string") return null;
+  if (typeof quiz.points !== "string") return null;
+  if (typeof quiz.passingScore !== "string") return null;
+  if (!Array.isArray(quiz.questions)) return null;
+  return {
+    title: quiz.title,
+    points: quiz.points,
+    passingScore: quiz.passingScore,
+    questions: quiz.questions.filter(isQuestion).slice(0, QUIZ_QUESTION_MAX),
   };
 }

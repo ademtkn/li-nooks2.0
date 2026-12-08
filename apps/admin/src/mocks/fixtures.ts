@@ -523,12 +523,23 @@ export function schoolDetail(id: number): SchoolDetail | null {
 
 /* ---- Store items (avatarlar) — docs/12 ---- */
 
-import { type StoreItem } from "@linooks/contracts";
+import type { StoreItem } from "@linooks/contracts";
 
 const freeAvatarFiles = ["image1.png", "image2.png", "image3.png"];
 const paidAvatarFiles = [
-  "Bee.png", "Cat.png", "Deer.png", "Eagle.png", "Hawk.png", "Horse.png", "Kurt.png",
-  "Lion.png", "Robot.png", "Snow leopard.png", "Stork.png", "Turtle.png", "linooks.png",
+  "Bee.png",
+  "Cat.png",
+  "Deer.png",
+  "Eagle.png",
+  "Hawk.png",
+  "Horse.png",
+  "Kurt.png",
+  "Lion.png",
+  "Robot.png",
+  "Snow leopard.png",
+  "Stork.png",
+  "Turtle.png",
+  "linooks.png",
 ];
 
 export type StoreCatalogRow = {
@@ -572,8 +583,8 @@ export const storeCatalog: StoreCatalogRow[] = [
 
 /* ---- Kütüphane tohumu (Book Studio listesi) ---- */
 
-import { type LibraryBook } from "@/lib/library-types";
 import { nowOffset } from "@/lib/format";
+import type { LibraryBook } from "@/lib/library-types";
 
 export function librarySeed(): LibraryBook[] {
   return [

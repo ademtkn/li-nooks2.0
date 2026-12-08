@@ -2,6 +2,7 @@ import { Providers } from "@/components/providers";
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import type { ReactNode } from "react";
+import "@linooks/ui/styles.css";
 import "./globals.css";
 
 const inter = Inter({
@@ -17,8 +18,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="tr">
-      <body className={`${inter.variable} font-sans`}>
+    <html lang="tr" data-theme="light" suppressHydrationWarning>
+      <body className={`${inter.variable} admin-app font-sans`}>
         <Providers>{children}</Providers>
       </body>
     </html>
