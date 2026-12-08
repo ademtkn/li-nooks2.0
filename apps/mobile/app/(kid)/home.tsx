@@ -1,4 +1,5 @@
 import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { colors, radius, spacing } from "../../src/theme";
 
@@ -10,6 +11,7 @@ const SHELVES = [
 /** S-10 Anasayfa — devam et, sayaçlar, seri, raflar (mock). */
 export default function KidHomeScreen() {
   const { t } = useTranslation();
+  const router = useRouter();
 
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.container}>
@@ -18,14 +20,14 @@ export default function KidHomeScreen() {
         <Text style={styles.bell}>🔔 2</Text>
       </View>
 
-      <View style={styles.continueCard}>
+      <Pressable style={styles.continueCard} onPress={() => router.push("/book/1")}>
         <Text style={styles.continueLabel}>{t("home.continueReading")}</Text>
         <Text style={styles.continueTitle}>The Turnip</Text>
         <View style={styles.progressTrack}>
           <View style={styles.progressFill} />
         </View>
         <Text style={styles.pageInfo}>6/11</Text>
-      </View>
+      </Pressable>
 
       <View style={styles.statsRow}>
         {["booksRead", "listened", "quizzes"].map((key) => (

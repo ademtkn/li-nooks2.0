@@ -21,7 +21,7 @@ export default function LoginScreen() {
         {KIDS.map((kid) => (
           <Pressable
             key={kid.id}
-            onPress={() => router.replace("/(kid)/home")}
+            onPress={() => router.replace("/pin")}
             style={({ pressed }) => [styles.kidCard, pressed && styles.pressed]}
           >
             <Text style={styles.kidAvatar}>{kid.avatar}</Text>
