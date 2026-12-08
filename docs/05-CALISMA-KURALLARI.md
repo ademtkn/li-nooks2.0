@@ -40,6 +40,22 @@
 Her PR'da otomatik: `biome check` → `turbo typecheck` → `turbo build` → API testleri.
 Kırmızı CI birleştirilemez.
 
+## Tek Çalışma Dizini Protokolü (4 AI aynı klasörde — KRİTİK)
+
+Yaşanan olay (8 Aralık): iki AI aynı anda branch değiştirip commit attı; bir AI'ın commit'i diğerinin
+branch'ine düştü. Önlemler:
+
+1. **`git add -A` YASAK.** Yalnızca kendi dizinin eklenir: `git add apps/<kendi-dizini>` (lead:
+   `git add apps/mobile packages/contracts docs/README.md` gibi açık yollar).
+2. **Commit öncesi kontrol:** `git branch --show-current` kendi branch'ini göstermiyorsa COMMIT
+   YAPMA; lead'e bildir.
+3. **Başkasının kaydedilmemiş işi varsa** (`git status` temiz değilse) checkout/merge/reset YAPMA;
+   yalnızca kendi dosyalarını açık yolla ekle.
+4. Lead, branch geçişini azaltmak için doğrudan `main` üzerinde commit yapabilir; ekipler kendi
+   branch'lerinde kalır ve lead'e PR açar.
+5. Tek seferde en fazla bir AI git YAZMA işlemi yapsın (commit/merge/checkout) — çakışma görülürse
+   birkaç saniye bekleyip tekrar dene, durumu lead'e yaz.
+
 ## Haftalık ritim
 
 - Pazartesi: haftalık hedefler `docs/06`'daki plandan işaretlenir.
