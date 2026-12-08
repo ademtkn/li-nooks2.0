@@ -16,3 +16,7 @@ openapi.json
 apps/api/.cache/
 apps/api/.runtime/
 apps/api/.tooling/
+
+# ekip araç dosyaları (git'e girmez)
+.live-reference.html
+.tooling/
