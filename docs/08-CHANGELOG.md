@@ -9,3 +9,4 @@
 | 2026-12-08 | 0.2.1 | Hafta 1 birleştirildi: Grok admin shell · Codex auth (128 test) · Claude web portu+i18n+ui. Web+ui Codex'e devredildi (Claude limit). Kalite kapısı: typecheck ×3 + 128 test yeşil | Lead |
 | 2026-12-08 | 0.2.2 | Mobil Hafta 1: tema, i18n (ky/ru), splash/dil/giriş, 5 sekmeli çocuk alanı, varlıklar (avatar/maskot/ikon). Tüm 5 paket typecheck yeşil | Lead |
 | 2026-12-08 | 0.2.3 | Mobil Hafta 2: kitap detayı + PIN kapısı + okuyucu çekirdeği (sayfa animasyonu, kontrol barı, modlar). Grok Hafta 2 promptu (docs/15) | Lead |
+| 2026-12-08 | 0.3.0 | Grok H2 birleştirildi (Book Studio adım 1-2: sürükle-bırak, taslak, doğrulama + kütüphane + store-items) · Codex web H2 birleştirildi (SEO, öğrenci okuyucu, panolar, kayıt+yükseltme — QA raporu + ekran görüntüleri) · lead mock tamamlamaları · kalite kapısı yeşil (5×typecheck + 128 api + 16 web testi) | Lead |
