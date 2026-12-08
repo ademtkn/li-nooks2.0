@@ -1,13 +1,13 @@
 "use client";
 
+import type { LandingBook } from "@/config/landing-books";
 import { useI18n } from "@/i18n/client";
-import type { BookSummary } from "@linooks/contracts";
 import { ageGroups } from "@linooks/ui";
 import { Button, Mascot } from "@linooks/ui/components";
 import Image from "next/image";
 import { useState } from "react";
 
-export function Library({ books }: { books: BookSummary[] }) {
+export function Library({ books }: { books: LandingBook[] }) {
   const { t } = useI18n();
   const [age, setAge] = useState<(typeof ageGroups)[number]>(ageGroups[0]);
   const visible = books.filter((book) => book.ageRating === age);

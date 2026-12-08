@@ -1029,9 +1029,9 @@
   "common.retry": "common",
   "common.error": "common",
   "common.soon": "common",
-  "home.hero.title": "home",
-  "home.hero.highlight": "home",
-  "home.hero.description": "home",
+  "home.hero.title": "Home / footer",
+  "home.hero.highlight": "Home / footer",
+  "home.hero.description": "Home / footer",
   "home.hero.download": "home",
   "home.hero.mascotAlt": "home",
   "home.library.title": "home",
@@ -1041,7 +1041,7 @@
   "home.library.tail": "home",
   "home.library.years": "home",
   "home.library.ageFilter": "home",
-  "home.library.sample": "home",
+  "home.library.sample": "Home / footer",
   "home.compare.title": "home",
   "home.compare.subtitle": "home",
   "home.compare.aspect": "home",
@@ -1147,5 +1147,9 @@
   "terms.s2": "terms",
   "terms.s3": "terms",
   "terms.s4": "terms",
-  "notFound.title": "404"
+  "notFound.title": "404",
+  "home.hero.webReading": "Home / footer",
+  "footer.quote": "Home / footer",
+  "footer.quoteAuthor": "Home / footer",
+  "footer.socialSoon": "Home / footer"
 }

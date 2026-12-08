@@ -1029,9 +1029,9 @@
   "common.retry": "Try again",
   "common.error": "Something went wrong",
   "common.soon": "Coming soon",
-  "home.hero.title": "The Platform for",
+  "home.hero.title": "The #1 Platform for",
   "home.hero.highlight": "Kids Books",
-  "home.hero.description": "Welcome to a place to learn from stories, where fun and knowledge meet: leveled books, audio reading, quizzes and rewards.",
+  "home.hero.description": "Welcome to the #1 platform to learn from stories, where fun & knowledge meet to provide a unique learning experience with leveled books, cartoon lessons, interactive exercises and worksheets.",
   "home.hero.download": "Download",
   "home.hero.mascotAlt": "Linooks owl waving hello",
   "home.library.title": "Rich and Diverse Library",
@@ -1041,7 +1041,7 @@
   "home.library.tail": "and travel through reading now",
   "home.library.years": "{range} Years",
   "home.library.ageFilter": "Age group",
-  "home.library.sample": "Sample covers",
+  "home.library.sample": "Library preview · try sample stories in the web demo",
   "home.compare.title": "Why li-nooks?",
   "home.compare.subtitle": "See how li-nooks compares to other platforms",
   "home.compare.aspect": "Comparison Aspect",
@@ -1147,5 +1147,9 @@
   "terms.s2": "Accounts and parental consent",
   "terms.s3": "Subscriptions and payments",
   "terms.s4": "Content and copyright",
-  "notFound.title": "We could not find this page"
+  "notFound.title": "We could not find this page",
+  "home.hero.webReading": "Or explore the reading demo on the web",
+  "footer.quote": "li-nooks has transformed my child's learning experience. My kids love reading the books!",
+  "footer.quoteAuthor": "User",
+  "footer.socialSoon": "Our Li-Nooks social channels are coming soon."
 }
