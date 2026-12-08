@@ -13,15 +13,15 @@ const socialNetworks = [
 
 export function SiteFooter({ locale }: { locale: Locale }) {
   const t = getTranslator(locale);
-  const social = socialNetworks.flatMap((network) => {
-    const href = siteConfig.social[network.id];
-    return href ? [{ ...network, href }] : [];
-  });
+  const social = socialNetworks.map((network) => ({
+    ...network,
+    href: siteConfig.social[network.id],
+  }));
 
   return (
     <footer className="relative z-10 px-4 pb-8 pt-16 sm:px-6 sm:pt-20 lg:px-8">
       <div className="mx-auto max-w-6xl">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr]">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.15fr_1fr_0.9fr_1.1fr]">
           <div>
             <Image
               src="/li-nooks-logo-white.png"
@@ -31,6 +31,20 @@ export function SiteFooter({ locale }: { locale: Locale }) {
               className="h-11 w-auto"
             />
             <p className="mt-4 max-w-xs text-sm text-white/85">{t("home.download.subtitle")}</p>
+            <nav
+              aria-label={t("footer.pricing")}
+              className="mt-5 flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-white/90"
+            >
+              <Link className="min-h-6 hover:underline" href="/pricing">
+                {t("footer.pricing")}
+              </Link>
+              <Link className="min-h-6 hover:underline" href="/privacy">
+                {t("footer.privacy")}
+              </Link>
+              <Link className="min-h-6 hover:underline" href="/terms">
+                {t("footer.terms")}
+              </Link>
+            </nav>
           </div>
           <div>
             <h2 className="mb-4 text-lg font-black">{t("footer.contact")}</h2>
@@ -52,38 +66,47 @@ export function SiteFooter({ locale }: { locale: Locale }) {
             </ul>
           </div>
           <div>
-            <nav className="flex flex-col items-start gap-3 text-sm font-bold text-white/90">
-              <Link className="hover:underline" href="/pricing">
-                {t("footer.pricing")}
-              </Link>
-              <Link className="hover:underline" href="/privacy">
-                {t("footer.privacy")}
-              </Link>
-              <Link className="hover:underline" href="/terms">
-                {t("footer.terms")}
-              </Link>
-            </nav>
-            {social.length > 0 && (
-              <>
-                <h2 className="mb-4 mt-8 text-lg font-black">{t("footer.follow")}</h2>
-                <ul className="flex gap-3">
-                  {social.map(({ id, label, Icon, href }) => (
-                    <li key={id}>
-                      <a
-                        className="lk-btn lk-btn-sky h-11 min-h-11 w-11 p-0"
-                        href={href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={label}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </>
+            <h2 className="mb-4 text-lg font-black">{t("footer.follow")}</h2>
+            <ul className="flex gap-3">
+              {social.map(({ id, label, Icon, href }) => (
+                <li key={id}>
+                  {href ? (
+                    <a
+                      className="lk-btn lk-btn-sky h-11 min-h-11 w-11 p-0"
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={label}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </a>
+                  ) : (
+                    <span
+                      className="grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-white/10"
+                      role="img"
+                      aria-label={`${label} — ${t("common.soon")}`}
+                    >
+                      <Icon className="h-5 w-5" />
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {social.every(({ href }) => !href) && (
+              <p className="mt-3 max-w-xs text-xs leading-relaxed text-white/80">
+                {t("footer.socialSoon")}
+              </p>
             )}
           </div>
+          <figure className="rounded-card border border-white/20 bg-white/10 p-4">
+            <div aria-hidden="true" className="mb-2 text-lg tracking-wider text-ln-gold">
+              ★★★★★
+            </div>
+            <blockquote className="text-sm leading-relaxed">“{t("footer.quote")}”</blockquote>
+            <figcaption className="mt-3 text-xs text-white/70">
+              — {t("footer.quoteAuthor")}
+            </figcaption>
+          </figure>
         </div>
         <p className="mt-12 border-t border-white/15 pt-6 text-center text-xs font-semibold text-white/75">
           © {new Date().getFullYear()} Linooks

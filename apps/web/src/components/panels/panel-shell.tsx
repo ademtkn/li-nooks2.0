@@ -35,7 +35,10 @@ export function PanelShell({
               height={191}
               className="h-9 w-auto"
             />
-            <nav className="flex flex-wrap gap-1 text-sm font-extrabold">
+            <nav
+              aria-label={t("panels.navigation")}
+              className="flex flex-wrap gap-1 text-sm font-extrabold"
+            >
               {nav.map((item) =>
                 item.href ? (
                   <Link
@@ -69,12 +72,15 @@ export function PanelShell({
               compact
             />
             <Link href={logoutHref} className="text-sm font-extrabold underline">
-              {t("w179")}
+              {t("panels.backToSignIn")}
             </Link>
           </div>
         </div>
       </header>
       <main id="main" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <p className="mb-6 rounded-card border border-ln-line bg-white px-4 py-3 text-sm font-bold text-ln-navy/80">
+          {t("panels.demoNote")}
+        </p>
         {children}
       </main>
     </div>

@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/i18n/client";
 import { Button } from "@linooks/ui/components";
-import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
+import { type FormEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Field } from "./field";
 
 const digit = () => 6 + Math.floor(Math.random() * 4);
@@ -27,10 +27,17 @@ export function ParentGate({
   const { t } = useI18n();
   const titleId = useId();
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   // Soru yalnızca açılışta üretilir: sunucu ve istemci çıktısı aynı kalsın.
   const [question, setQuestion] = useState<ReturnType<typeof newQuestion> | null>(null);
   const [passed, setPassed] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!question || !dialog.current?.open) return;
+    if (passed) title.current?.focus();
+    else dialog.current.querySelector<HTMLInputElement>("input")?.focus();
+  }, [passed, question]);
 
   function open() {
     setQuestion(newQuestion());
@@ -42,11 +49,11 @@ export function ParentGate({
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const answer = Number(new FormData(event.currentTarget).get("answer"));
+    event.currentTarget.reset();
     if (question && answer === question.a * question.b) {
       setPassed(true);
       return;
     }
-    event.currentTarget.reset();
     setQuestion(newQuestion());
     setError(t("gate.wrong"));
   }
@@ -59,12 +66,17 @@ export function ParentGate({
       <dialog
         ref={dialog}
         aria-labelledby={titleId}
-        onClose={() => setPassed(false)}
-        className="ln-light w-[min(28rem,calc(100vw-2rem))] rounded-3xl bg-white p-6 text-ln-navy backdrop:bg-black/60"
+        onClose={() => {
+          setPassed(false);
+          setQuestion(null);
+          setError("");
+        }}
+        className="ln-light max-h-[calc(100dvh-2rem)] w-[min(28rem,calc(100vw-2rem))] overflow-y-auto rounded-3xl bg-white p-6 text-ln-navy backdrop:bg-black/60"
       >
-        <h2 id={titleId} className="mb-4 text-center text-2xl font-black">
+        <h2 ref={title} id={titleId} tabIndex={-1} className="mb-4 text-center text-2xl font-black">
           {passed ? label : t("gate.title")}
         </h2>
+        <p className="mb-4 text-center text-xs font-bold text-ln-navy/80">{t("gate.demoNotice")}</p>
         {passed && children}
         {!passed && question && (
           <form onSubmit={onSubmit} className="space-y-4">

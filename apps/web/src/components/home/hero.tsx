@@ -27,6 +27,14 @@ export function Hero({ t }: { t: Translate }) {
               <Link href="/login">{t("w1003")}</Link>
             </Button>
           </div>
+          <p className="text-sm font-extrabold">
+            <Link
+              href="/kid"
+              className="inline-flex min-h-touch items-center underline decoration-white/40 underline-offset-4 hover:decoration-white"
+            >
+              {t("home.hero.webReading")}
+            </Link>
+          </p>
         </div>
         <div className="relative order-first flex justify-center lg:order-last lg:justify-end">
           <div className="absolute inset-x-8 bottom-4 h-10 rounded-[50%] bg-black/25 blur-xl" />

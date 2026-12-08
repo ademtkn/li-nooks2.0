@@ -1,5 +1,5 @@
+import type { LandingBook } from "@/config/landing-books";
 import type { Translate } from "@/i18n/dictionary";
-import type { BookSummary } from "@linooks/contracts";
 import { Card, Mascot } from "@linooks/ui/components";
 import Image from "next/image";
 import { BookIcon, HeartIcon, LeafIcon, MoonIcon, StarIcon } from "../icons";
@@ -13,7 +13,7 @@ const categories = [
   { Icon: MoonIcon, color: "bg-ln-periwinkle" },
 ];
 
-function PhoneMockup({ books, title }: { books: BookSummary[]; title: string }) {
+function PhoneMockup({ books, title }: { books: LandingBook[]; title: string }) {
   const shelves = [books.slice(0, 4), books.slice(5, 9)];
   return (
     <div className="relative mx-auto w-full max-w-[34rem]" aria-hidden="true">
@@ -82,7 +82,7 @@ function PhoneMockup({ books, title }: { books: BookSummary[]; title: string }) 
   );
 }
 
-export function DownloadSection({ t, books }: { t: Translate; books: BookSummary[] }) {
+export function DownloadSection({ t, books }: { t: Translate; books: LandingBook[] }) {
   return (
     <section
       id="download-section"

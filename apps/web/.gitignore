@@ -3,3 +3,5 @@ next-env.d.ts
 
 # yerel PR taslağı ve rapor (repoya girmez)
 .pr/
+.tooling/
+.runtime/
