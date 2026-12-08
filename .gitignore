@@ -20,3 +20,7 @@ apps/api/.tooling/
 # ekip araç dosyaları (git'e girmez)
 .live-reference.html
 .tooling/
+
+# expo/metro yerel önbellek
+.tmp/
+.expo-home/
