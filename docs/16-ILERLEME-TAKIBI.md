@@ -44,6 +44,12 @@ pnpm --filter @linooks/api start:dev     # → http://localhost:3001
 
 **Ekran görüntüleri:** `apps/web/qa/screenshots/` — home, book-detail, reader (mobil+masaüstü), teacher/school dashboard, premium, signup.
 
+### 🎯 Yeni görev dağılımı (8 Aralık — tasarım/test devri)
+- **Tasarım:** Codex (tüm web + admin + mobil şart) — `docs/18`
+- **Kodlama:** Codex (web/admin/api) + DeepSeek (mobil)
+- **Test:** Grok (admin/web QA) + DeepSeek (mobil/entegrasyon)
+- **Son test ve onay:** DeepSeek (final QA)
+
 ### ⏭️ Sırada (Hafta 3 — docs/17)
 - **Codex (api):** books/pages uçları + imzalı URL'ler + reading logs + kids/stats — 🔄 sürüyor
 - **Codex (web):** quiz ekranları + okuyucuya quiz geçişi

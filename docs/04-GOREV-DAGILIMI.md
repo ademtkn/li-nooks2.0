@@ -4,10 +4,9 @@
 
 | AI | Sahibi olduğu dizin | Görev | "Bitti" tanımı |
 |---|---|---|---|
-| **Codex** | `apps/api` + **`apps/web` + `packages/ui` (devraldı)** | NestJS API, DB migration'ları, kimlik/roller, iş kuralları (coin, quiz, abonelik), kuyruklar, testler; **Claude limitine takıldığı için web + ui görevleri de Codex'te (docs/14)** | Tüm uçlar sözleşmeye uygun + testler geçiyor; web: ana site + paneller tam |
-| **Grok** | `apps/admin` | Book Studio (5 adımlı sihirbaz), araçlar (dil/seviye/yazar/kategori), kurum/plan/kupon yönetimi, wallet ekranı | İçerik ekibi kitap yükleyebiliyor; tüm admin ekranları API'ye bağlı |
-| **Claude Code** | ~~`apps/web` + `packages/ui`~~ → **devir: Codex** | Hafta 1 web işleri tamamlandı (ana site portu, i18n, ui paketi) — limit nedeniyle durdu | Hafta 1 çıktıları main'de |
-| **DeepSeek Harness (lead)** | `apps/mobile` + `packages/contracts` | Mobil (Expo: öğrenci + veli, tablet uyumlu), Zod sözleşmeleri, entegrasyon, güvenlik/QA, son birleştirme | Uygulama mağaza adayı durumda; tüm ekranlar sözleşmeyle uyumlu |
+| **Codex** | `apps/api` + `apps/web` + `apps/admin` + `packages/ui` | **Tasarımın tamamı** (web: landing/auth/öğrenci/okuyucu/quiz/öğretmen/kurum/admin; mobil: tasarım şartı) + Web/Admin kodlama + API | Yeni tasarımla tüm ekranlar gezilebilir; mobil şart teslim; typecheck/test yeşil |
+| **Grok** | — (kod yok) | **Test/QA:** admin + web fonksiyonel/UI testleri; bulgu kaydı (docs/19, docs/bugs.md) | ≥25 senaryo + özet rapor; kritik bulgular bildirildi |
+| **DeepSeek Harness (lead)** | `apps/mobile` + `packages/contracts` | Mobil kod (Codex tasarımıyla), sözleşme, entegrasyon testleri, **final QA ve onay** | Mağaza adayı uygulama; final QA raporu onaylı |
 
 ## Alt-ekip kuralı
 
