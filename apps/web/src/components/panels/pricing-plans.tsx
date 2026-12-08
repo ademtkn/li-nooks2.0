@@ -3,11 +3,48 @@
 import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
 import type { Plan } from "@linooks/contracts";
-import { Card } from "@linooks/ui/components";
+import { Button, Card } from "@linooks/ui/components";
 import { useQuery } from "@tanstack/react-query";
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
 import { ParentGate } from "../auth/parent-gate";
 import { CheckIcon } from "../icons";
 import { QueryState } from "./query-state";
+
+function PlanPreview({ plan }: { plan: Plan }) {
+  const { t } = useI18n();
+  const [previewed, setPreviewed] = useState(false);
+  const title = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    if (previewed) title.current?.focus();
+  }, [previewed]);
+
+  return (
+    <div className="space-y-4 text-center">
+      <h3 ref={title} tabIndex={-1} className="text-xl font-black">
+        {t(previewed ? "pricing.demoSelected" : "pricing.reviewTitle", { plan: plan.name })}
+      </h3>
+      {!previewed && (
+        <>
+          <p className="text-sm font-bold">{t("pricing.selectionHelp")}</p>
+          <p className="rounded-2xl bg-ln-tint p-4 font-extrabold">{t("pricing.priceTba")}</p>
+          <Button variant="gold" className="w-full" onClick={() => setPreviewed(true)}>
+            {t("pricing.previewSelection")}
+          </Button>
+        </>
+      )}
+      {previewed && (
+        <output className="block rounded-2xl bg-ln-tint p-4 text-sm font-bold">
+          {t("pricing.noCharge")}
+        </output>
+      )}
+      <Button asChild variant={previewed ? "gold" : "white"} className="w-full">
+        <Link href="/kid/home">{t("pricing.keepReading")}</Link>
+      </Button>
+    </div>
+  );
+}
 
 function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
   const { t } = useI18n();
@@ -16,7 +53,9 @@ function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
       <Card className="flex w-full flex-col gap-4 p-6">
         <h2 className="text-2xl font-black">{plan.name}</h2>
         {/* Fiyat kararlaştırılana kadar sözleşmedeki yer tutucu sayı gösterilmez. */}
-        <p className="font-extrabold">{t(current ? "pricing.priceFree" : "pricing.priceTba")}</p>
+        <p className="font-extrabold">
+          {t(plan.tier === "free" ? "pricing.priceFree" : "pricing.priceTba")}
+        </p>
         <ul className="flex-1 space-y-2">
           {plan.features.map((feature) => (
             <li key={feature} className="flex items-start gap-2 text-sm font-bold">
@@ -27,11 +66,11 @@ function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
         </ul>
         {current ? (
           <p className="flex min-h-touch items-center justify-center text-sm font-extrabold">
-            {t("pricing.current")}
+            {t("pricing.currentPlan")}
           </p>
         ) : (
-          <ParentGate label={t("pricing.upgrade")} variant="gold">
-            <p className="text-center font-bold">{t("pricing.paymentSoon")}</p>
+          <ParentGate label={t("pricing.reviewTitle", { plan: plan.name })} variant="gold">
+            <PlanPreview plan={plan} />
           </ParentGate>
         )}
       </Card>
@@ -60,13 +99,20 @@ export function PricingPlans() {
 
   return (
     <QueryState query={options}>
-      {({ currentPlan, availablePlans }) => (
-        <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {currentPlan && <PlanCard plan={currentPlan} current />}
-          {availablePlans.map((plan) => (
-            <PlanCard key={plan.id} plan={plan} current={false} />
-          ))}
-        </ul>
+      {({ currentPlan, availablePlans, trialAvailable, trialDays }) => (
+        <div className="space-y-6">
+          {trialAvailable && trialDays > 0 && (
+            <p className="text-center text-sm font-bold">
+              {t("pricing.trialInfo", { days: trialDays })}
+            </p>
+          )}
+          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {currentPlan && <PlanCard plan={currentPlan} current />}
+            {availablePlans.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} current={false} />
+            ))}
+          </ul>
+        </div>
       )}
     </QueryState>
   );

@@ -1,4 +1,8 @@
-# @linooks/web — Next.js (Sahip: Claude Code)
+# @linooks/web — Next.js (Sahip: Codex)
+
+Claude Code'un Hafta 1 ana site, i18n ve paylaşılan UI çıktıları Codex'e devredildi
+(`docs/04-GOREV-DAGILIMI.md`). Codex, `apps/api` ile birlikte `apps/web` ve `packages/ui`
+sorumluluğunu sürdürüyor. `packages/contracts` yalnızca lead tarafından değiştirilir.
 
 ## Görev
 1. **Ana site:** mevcut https://li-nooks.com tasarımının birebir portu (stil + baykuş maskot).
@@ -8,11 +12,34 @@
 3. **Öğretmen paneli** (`/dashboard`) ve **kurum paneli** (`/deputy-dashboard`).
 4. `packages/ui` sahibi de bu ekibin — ortak bileşenler orada.
 
-## Sayfalar (rota haritası)
-- `/` ana site · `/login` öğretmen · `/login-deputy` kurum · `/kid` öğrenci girişi
-- `/kid/home` · `/kid/explore` · `/kid/book/[id]` · `/kid/reader/[id]` · `/kid/quiz/[id]`
-- `/dashboard` öğretmen · `/deputy-dashboard` kurum
-- `/pricing` · `/privacy` · `/terms` (gizlilik zorunlu)
+## Hafta 2 devir akışları
+
+- `/login`: öğretmen, veli ve öğrenci seçenekleri; `/login-deputy`: kurum demosu.
+- `/kid`: şifre kartı formu veya şifresiz okuma demosu. Veli seçenekleri demo veli kapısının
+  arkasındadır.
+- `/kid/home` → `/kid/book/[id]` → `/kid/reader/[id]`: kitap rafı, kitap ayrıntısı ve dört sayfalık
+  örnek okuyucu. Sayfa düğmeleri, yön tuşları, bitirme ekranı ve yeniden okuma bulunur.
+  Tarayıcıda yalnızca demo kitap kimliğiyle son sayfa numarası tutulur; okuma kaydı API'ye yazılmaz.
+- `/dashboard`: öğretmen özetleri, 7/14 günlük etkinlik, son okuyanlar, ödev ve sınıf tabloları.
+- `/deputy-dashboard`: kurum özetleri ve sınıf adı araması.
+- `/pricing`: Free başlangıcı, yetişkin kapısı, seçili planı inceleme ve demo onayı. Onaydan sonra
+  ücretsiz okumaya dönülür; ödeme alınmaz ve Premium erişimi açılmaz.
+- `/` ana site; `/privacy` ve `/terms` henüz onaylanmış hukuki metin içermeyen iskeletlerdir.
+
+`/kid/explore` ve `/kid/quiz/[id]` sonraki hafta hedefleridir; bu devirde tamamlanmış özellikler
+olarak sunulmaz. Geçersiz kitap kimlikleri kitap bulunamadı ekranına gider.
+
+## Giriş ve Free önizlemesi
+
+Google, Apple ve e-posta seçenekleri tamamlanabilir **demo akışlarıdır**. Sağlayıcılara bağlanılmaz,
+hesap veya gerçek oturum oluşturulmaz. E-posta formu `EmailRegisterRequest`, kimlik formu
+`LoginRequest` ile doğrulanır; gönderim ve doğrulama hatası sonrasında alanlar temizlenir.
+E-posta, şifre veya token uygulama depolamasına yazılmaz. `auth-demo.ts`, başarılı kayıt önizlemesinden
+yalnızca doğrulama sonucu döndürür; `ApiError` kodlarını güvenli, çevrilmiş mesajlarla gösterir.
+
+Üç seçenek de Free önizleme onayından `/kid/home` yoluna ilerler. Veli kapısındaki çarpma sorusu
+açıkça demo olarak etiketlidir; gerçek yetişkin kimliği doğrulaması değildir. Native dialog,
+klavye ile kapatma, odak yönetimi ve küçük ekranlarda kaydırma sağlar.
 
 ## Kurallar
 - Alan adları: `www.li-nooks.com` (varsayılan `en`) + `www.li-nooks.kg` (varsayılan `ky`);
@@ -30,8 +57,25 @@
 pnpm install && pnpm contracts:build
 cp apps/web/.env.example apps/web/.env.local
 pnpm --filter @linooks/web dev        # http://localhost:3000
-pnpm --filter @linooks/web test       # dil kuralları + sahte veri ↔ sözleşme
+pnpm --filter @linooks/web test       # i18n, sözleşme/mock, auth ve panel yardımcı testleri
+pnpm --filter @linooks/web typecheck
+pnpm --filter @linooks/web build
 ```
+
+`.tooling/` yalnızca yerel QA araçlarının geçici bağımlılık alanıdır; uygulama kurulumunun veya
+çalışma zamanının bir parçası değildir. Normal kurulum yukarıdaki pnpm akışıdır.
+
+## Veri ve QA
+
+`src/lib/api.ts`, `src/lib/reader-api.ts` ve `src/lib/dashboard-api.ts` ekran verilerini
+`src/mocks/` üzerinden sağlar. Cevaplar `@linooks/contracts` şemalarıyla doğrulanır; gerçek çocuk
+verisi kullanılmaz. Mevcut API uçlarına HTTP bağlantısı bu adaptörlerde yapılacaktır.
+Okuyucu görselleri uygulama içindeki özgün demo SVG'lerdir; üretim kitapları için kısa ömürlü,
+sunucuda imzalanmış medya URL'leri kullanılacaktır.
+
+Devir bulguları ve açık eksikler [qa/bugs.md](qa/bugs.md) içinde, tarayıcı kanıtları
+[qa/screenshots/](qa/screenshots/) altında tutulur. Bu görevde `docs/bugs.md` veya diğer paylaşılan
+dokümanlar değiştirilmez.
 
 ## Dil (i18n)
 
@@ -53,9 +97,12 @@ anahtara `Host` + `ln_locale` çerezi eklenmeli ya da HTML önbelleklenmemelidir
 
 | Konu | Durum |
 |---|---|
-| Veri | `src/mocks/` — tek kapı `src/lib/api.ts` |
-| Oturum | Yok; paneller korumasız ve "Demo data" etiketli |
-| Veli kapısı | Çarpma sorusu; API gelince veli şifresi (S-90) |
+| Veri | Sözleşmeyle doğrulanan mock adaptörleri; gerçek API `fetch` bağlantısı bekliyor |
+| OAuth/kayıt | Demo; gerçek Google/Apple doğrulaması, callback ve e-posta kaydı bağlı değil |
+| Oturum/rol | Gerçek oturum ve üretim rota/rol guard'ları bekliyor; paneller demo olarak açık |
+| Veli kapısı | Demo çarpma sorusu; gerçek veli doğrulaması (S-90) bekliyor |
+| Okuyucu | Dört sayfalık ortak örnek hikâye; ses, quiz ve sunucu ilerleme kaydı henüz yok |
+| Plan/ödeme | Mock önizleme; gerçek checkout, ücretlendirme ve Premium yetkilendirmesi yok |
 | Mağaza/sosyal bağlantıları | `src/config/site.ts` içinde kapalı |
-| Kitap kapakları | Uydurma SVG ("Sample covers") |
-| Fiyatlar, gizlilik, şartlar | İskelet; onaylanmış metin/fiyat yok |
+| Kitap kapakları | Ana sayfada mevcut siteden 7 yerel kapak; öğrenci demosunda özgün sentetik SVG kapaklar |
+| Fiyatlar, gizlilik, şartlar | Onaylanmış fiyat veya hukuki metin yok; fiyat uydurulmaz, kontrattaki pozitif yer tutucu arayüzde gösterilmez |
