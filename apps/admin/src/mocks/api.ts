@@ -21,13 +21,14 @@ import {
   subscriptions,
   topics,
 } from "@/mocks/fixtures";
-import type { BookStatus, Locale, SendMessageRequest } from "@linooks/contracts";
+import type { BookDetail, BookStatus, Locale, SendMessageRequest } from "@linooks/contracts";
 
 export type BookFilters = {
   q: string;
   language: "all" | Locale;
   level: string;
   status: "all" | BookStatus;
+  categoryId: number | "all";
 };
 
 export async function fetchStats() {
@@ -35,12 +36,18 @@ export async function fetchStats() {
   return dashboardStats;
 }
 
-export function filterBooks(filters: BookFilters) {
+export function filterBooks<T extends BookDetail>(filters: BookFilters, source: readonly T[]): T[] {
   const q = filters.q.trim().toLowerCase();
-  return books.filter((book) => {
+  return source.filter((book) => {
     if (filters.language !== "all" && book.languageCode !== filters.language) return false;
     if (filters.level !== "all" && book.levelCode !== filters.level) return false;
     if (filters.status !== "all" && book.status !== filters.status) return false;
+    if (
+      filters.categoryId !== "all" &&
+      !book.categories.some((item) => item.id === filters.categoryId)
+    ) {
+      return false;
+    }
     if (!q) return true;
     const author = book.author?.name.toLowerCase() ?? "";
     return book.title.toLowerCase().includes(q) || author.includes(q);
@@ -49,7 +56,7 @@ export function filterBooks(filters: BookFilters) {
 
 export async function fetchBooks(filters: BookFilters) {
   await delay();
-  return filterBooks(filters);
+  return filterBooks(filters, books);
 }
 
 export async function fetchBook(id: number) {

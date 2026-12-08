@@ -11,21 +11,21 @@ import {
   formatNumber,
   localeLabel,
 } from "@/lib/format";
+import { useLibrary } from "@/lib/library";
 import { useMockQuery } from "@/lib/use-mock-query";
 import { fetchStats } from "@/mocks/api";
-import { books, dashboardStats } from "@/mocks/fixtures";
+import { dashboardStats } from "@/mocks/fixtures";
 import Link from "next/link";
 
 const statsKey = ["admin", "stats"] as const;
 
 export function DashboardView() {
   const stats = useMockQuery(statsKey, fetchStats, dashboardStats);
+  const library = useLibrary();
+  const published = library.books.filter((book) => book.status === "published").length;
 
   const cards = [
-    [
-      "Kitap",
-      `${formatNumber(stats.books.published)} / ${formatNumber(stats.books.total)} yayında`,
-    ],
+    ["Kitap", `${formatNumber(published)} / ${formatNumber(library.books.length)} yayında`],
     ["Kurum", formatNumber(stats.institutions)],
     ["Sınıf", formatNumber(stats.classes)],
     ["Öğretmen", formatNumber(stats.teachers)],
@@ -55,7 +55,7 @@ export function DashboardView() {
       <div className="space-y-3">
         <h2 className="text-sm font-semibold">Katalog</h2>
         <DataTable
-          rows={books}
+          rows={library.books}
           rowKey={(book) => book.id}
           empty="Kitap yok."
           columns={[

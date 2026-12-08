@@ -2,6 +2,7 @@
 
 import { Sidebar } from "@/components/shell/sidebar";
 import { Topbar } from "@/components/shell/topbar";
+import { LibraryProvider } from "@/lib/library";
 import { usePathname } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
@@ -33,7 +34,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="lg:pl-64">
         <Topbar onMenu={() => setOpen(true)} />
         <main id="icerik" className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-          {children}
+          <LibraryProvider>{children}</LibraryProvider>
         </main>
       </div>
     </div>

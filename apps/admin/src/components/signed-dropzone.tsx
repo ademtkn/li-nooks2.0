@@ -12,7 +12,7 @@ export function SignedDropzone({
   label: string;
   hint: string;
   accept: string;
-  onSigned: (ticket: UploadTicket) => void;
+  onSigned: (ticket: UploadTicket, file: File) => void;
 }) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +29,7 @@ export function SignedDropzone({
         type: file.type,
         size: file.size,
       });
-      onSigned(ticket);
+      onSigned(ticket, file);
     } catch {
       setError("İmzalı adres alınamadı.");
     } finally {
