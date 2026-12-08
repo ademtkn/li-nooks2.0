@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { randomUUID } from "node:crypto";
 import cors from "@fastify/cors";
 import helmet from "@fastify/helmet";
+import multipart from "@fastify/multipart";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
 import { FastifyAdapter, type NestFastifyApplication } from "@nestjs/platform-fastify";
@@ -18,7 +19,16 @@ export async function createApplication(
       trustProxy: false,
       genReqId: () => randomUUID(),
       logger: logging
-        ? { redact: ["req.headers.authorization", "req.headers.cookie", "res.headers.set-cookie"] }
+        ? {
+            redact: ["req.headers.authorization", "req.headers.cookie", "res.headers.set-cookie"],
+            serializers: {
+              req: (request: { id?: string; method?: string; url?: string }) => ({
+                id: request.id,
+                method: request.method,
+                url: request.url?.split("?")[0],
+              }),
+            },
+          }
         : false,
     }),
     { logger: logging ? undefined : false },
@@ -29,6 +39,17 @@ export async function createApplication(
     .map((domain) => domain.trim())
     .filter(Boolean);
   await app.register(helmet);
+  await app.register(multipart, {
+    limits: {
+      fileSize: 10 * 1024 * 1024,
+      files: 2,
+      fields: 8,
+      parts: 10,
+      fieldSize: 64 * 1024,
+      fieldNameSize: 100,
+      headerPairs: 100,
+    },
+  });
   await app.register(cors, {
     origin: [
       ...webDomains,

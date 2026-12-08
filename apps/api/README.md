@@ -1,4 +1,4 @@
-# @linooks/api — Hafta 1
+# @linooks/api — Hafta 1–3
 
 NestJS 11 + Fastify, Drizzle/PostgreSQL 17, Redis/BullMQ, sözleşmeden Zod doğrulaması,
 argon2id ve bearer JWT oturumları. Tüm proje değişiklikleri `apps/api` içindedir.
@@ -14,8 +14,9 @@ cp apps/api/.env.example apps/api/.env
 ```
 
 `.env` içinde `POSTGRES_PASSWORD` ve `DATABASE_URL` parolasını aynı değerle doldurun.
-`JWT_SECRET` ve `JWT_REFRESH_SECRET` için birbirinden farklı, en az 64 karakterlik rastgele
-anahtarlar kullanın. Yer tutucularla API başlamaz. Anahtar üretimi:
+`JWT_SECRET`, `JWT_REFRESH_SECRET` ve `MEDIA_SIGNING_SECRET` için birbirinden farklı,
+en az 64 karakterlik rastgele anahtarlar kullanın. Yer tutucularla API başlamaz.
+Her anahtarı ayrı üretin:
 
 ```sh
 node -e 'console.log(require("node:crypto").randomBytes(48).toString("hex"))'
@@ -33,33 +34,155 @@ PostgreSQL `127.0.0.1:55432`, Redis `127.0.0.1:56379`, API varsayılan `3001` po
 Compose dosyası yalnız API dizini sahipliği nedeniyle burada bulunur. `down` veriyi korur;
 volume silmek yerel veriyi kalıcı olarak kaldırır.
 
-## Sentetik hesap ve curl kontrolü
+## Sentetik hesap, kitaplar ve curl kontrolü
 
 API çalışırken ikinci terminalde parolayı terminale yazdırmadan alın ve kontrolleri çalıştırın:
 
 ```sh
 read -s 'SEED_PASSWORD?Sentetik hesap parolası (8–128 karakter): '
-export SEED_PASSWORD
+read -s 'SEED_KID_PIN?Sentetik çocuk PIN kodu (4 rakam): '
+export SEED_PASSWORD SEED_KID_PIN
 pnpm --filter @linooks/api db:seed
 pnpm --filter @linooks/api auth:smoke
-unset SEED_PASSWORD
+pnpm --filter @linooks/api content:smoke
+unset SEED_PASSWORD SEED_KID_PIN
 ```
 
-Seed yalnız `synthetic-parent` / `synthetic@example.invalid` hesabını oluşturur veya günceller.
-Gerçek kullanıcı verisi kullanmaz; `NODE_ENV=production` altında çalışmaz. Varsayılan rol
-`parent`; gerektiğinde `SEED_ROLE=teacher|deputy|admin` ile sentetik hesabın rolü değiştirilebilir.
-Smoke script gerçek `curl` çağrıları yapar, her cevabı contracts ile doğrular ve tokenları
-çıktıya yazmaz: login → me → refresh → eski refresh reddi → logout → iki tokenın iptali.
+Bu komutlar zsh içindir. Seed, `synthetic-parent` / `synthetic@example.invalid` hesabını
+oluşturur veya günceller. Varsayılan `parent` rolünde `SEED_KID_PIN` zorunludur: iki sentetik
+çocuk, KY/RU/EN dillerinde dörder sayfalık kitaplar, boş bir draft ve ilişkili referanslar
+hazırlanır. Şifre ve PIN argon2id olarak saklanır; terminal çıktısına yazılmaz.
+Seed aynı kitap slug'larını ve sentetik referansları kullanacak şekilde tekrar çalıştırılabilir.
+
+Güvenilir, sunucuda üretilen SVG'ler `apps/api/.runtime/media` altında özel dosyalardır;
+seed yerel medya deposu içindir. S3 modunda bu dosyalar otomatik olarak bucket'a aktarılmaz.
+Gerçek çocuk verisi kullanılmaz; seed `NODE_ENV=production` altında çalışmaz.
+`SEED_ROLE=teacher|deputy|admin` yalnız sentetik hesabın rolünü değiştirir; bu roller için
+çocuk/içerik seed'i çalışmaz. Hesabın rolünü değiştirmek yeni kullanıcı oluşturmaz.
+
+`auth:smoke` gerçek `curl` çağrıları yapar, yanıtları contracts ile doğrular ve tokenları
+yazdırmaz: login → me → refresh → eski refresh reddi → logout → iki tokenın iptali.
+`content:smoke`, kitap filtreleri → PIN → detay/sayfalar → imzalı medya → okuma
+tamamlama → geçmiş/istatistik → logout akışını aynı sentetik hesapla doğrular.
 
 ## Uçlar
 
+Tüm yollar `/api/v1` öneki taşır. Aşağıdaki tablolarda yollar bu önek olmadan yazılmıştır.
+`List<T>`, `listResponse(T)` ile doğrulanan `{ data, meta }` yanıtıdır.
+`Çocuk bağlamı`, veli bearer oturumu + `X-Kid-Id` + o oturumda doğrulanmış PIN demektir.
+
 | Uç | İstek | Başarı |
 | --- | --- | --- |
-| `POST /api/v1/auth/login` | `LoginRequest` | `200 LoginResponse` |
-| `POST /api/v1/auth/refresh` | `RefreshRequest` | `200 LoginResponse` |
-| `POST /api/v1/auth/logout` | Bearer access token | `204`, boş gövde |
-| `GET /api/v1/auth/me` | Bearer access token | `200 SessionResponse` |
-| `GET /api/v1/health` | — | `200 { "status": "ok" }` |
+| `POST /auth/login` | `LoginRequest` | `200 LoginResponse` |
+| `POST /auth/refresh` | `RefreshRequest` | `200 LoginResponse` |
+| `POST /auth/logout` | Bearer access token | `204`, boş gövde |
+| `GET /auth/me` | Bearer access token | `200 SessionResponse` |
+| `POST /auth/kid` | Veli + `KidPinRequest` | `204`, boş gövde |
+| `GET /health` | Açık | `200 { "status": "ok" }` |
+
+| Kitap ve keşif | Erişim / istek | Başarı |
+| --- | --- | --- |
+| `GET /books` | Veli/öğretmen/admin; `BookListQuery` | `List<BookSummary>` |
+| `GET /books/:id` | Veli/öğretmen/admin | `BookDetail` |
+| `GET /books/:id/pages` | Çocuk bağlamı | `{ pages: BookPage[] }` |
+| `GET /books/:id/quiz` | Çocuk bağlamı | `QuizQuestionsPayload` |
+| `GET /categories` | Açık; `Pagination` | `List<Category>` |
+| `GET /levels` | Açık; `Pagination` | `List<Level>` |
+| `GET /home` | Çocuk bağlamı | `HomePayload` |
+| `GET /search?q=` | Açık; `BookListQuery`, boş olmayan `q` | `SearchResult` |
+| `GET /videos` | Çocuk bağlamı; `Pagination` | `List<VideoItem>` |
+| `GET /words/:word` | Çocuk bağlamı | `WordEntry` |
+
+Kitap liste/detay/sayfa/quiz sorguları yalnız `published` içerikleri döndürür; draft ve
+archived kitaplar bu uçlarda bulunamaz. Daha önce açılmış bir okuma logu, kitap sonradan
+archived olsa da tamamlanabilir. Dil başlığı KY/RU/EN olarak çözümlenir; kullanıcı bağlamı olan uçlarda
+başlık yoksa kullanıcının dili kullanılır. Kitap liste filtresi `language` query alanıdır.
+Quiz yanıtında doğru cevap alanları ve özel medya anahtarları bulunmaz.
+
+| Çocuk ve okuma | Erişim / istek | Başarı |
+| --- | --- | --- |
+| `GET /kids` | Veli; `Pagination` | `List<KidProfile>` |
+| `POST /kids` | Veli; `CreateKidRequest` | `201 KidProfile` |
+| `PATCH /kids/:id` | Sahibi veli; `UpdateKidRequest` | `204`, boş gövde |
+| `POST /logs/open` | Çocuk bağlamı; `OpenLogRequest` | `201 { logId }` |
+| `PATCH /logs/:id/progress` | Çocuk bağlamı; `ProgressRequest` | `204`, boş gövde |
+| `POST /logs/:id/complete` | Çocuk bağlamı; `CompleteLogRequest` | `200 { pointsEarned, coinsEarned, newBadges }` |
+| `GET /kids/:kidId/logs` | Sahibi veli; `Pagination` | `List<ReadingLog>` |
+| `GET /kids/:kidId/stats` | Sahibi veli | `KidReadingStats` |
+
+PIN doğrulamasının Redis kaydı veli + cihaz oturumu + çocuk ile sınırlıdır; ömrü access
+tokenın kalan süresini ve 900 saniyeyi aşmaz. PIN değişikliği eski doğrulamayı geçersiz kılar.
+Her çocuk bağlamı isteğinde sahiplik, aktiflik ve PIN kanıtı yeniden kontrol edilir.
+`lastPage`, DB'deki `pages_read` üzerinden monoton ilerler; ayrı bir `last_page` kolonu yoktur.
+Dinleme oturumu bütün sayfalarda ses gerektirir. Tamamlama satır kilidiyle tekrar güvenlidir;
+günlük istatistikler logların son etkinlik gününe göre UTC'de gruplanır, sayfa bazlı gün geçmişi değildir.
+
+| Admin kitap yönetimi | İstek | Başarı |
+| --- | --- | --- |
+| `POST /admin/books` | `BookUpsertRequest` | `201 { id }` |
+| `PATCH /admin/books/:id` | Tam `BookUpsertRequest` | `200 { id }` |
+| `POST /admin/books/:id/pages` | Aşağıdaki multipart biçimi | `201 BookPage` |
+| `POST /admin/books/:id/publish` | `{ status }` | `200 { id }` |
+| `GET /admin/books/:id/revisions` | `Pagination` | `List<BookRevision>` |
+| `POST /admin/books/:id/pages/tts` | `{ language }` | `202 ExportJob`, durum `queued` |
+
+Bu uçlar `admin` rolü gerektirir. Yeni kitap önce draft oluşturulur. Draft kapaksız ve sıfır
+sayfalı olabilir; ilk sayfanın resmi kapak yoksa kapak olur. Medya sayfaları yalnız draft
+kitapta değiştirilebilir. Yayınlama mevcut özel kapak dosyası, birden başlayan kesintisiz
+sayfalar, doğru `pageCount` ve geçerli referanslar gerektirir. DB ayrıca published kitapta
+`cover_key IS NOT NULL` ve `page_count > 0` koşullarını uygular. Kitap/sayfa yazmaları revision + audit
+ile aynı transaction'dadır; revision snapshot'ları public cevapta gönderilmez.
+
+### Paylaşılan şemadan türeyen küçük yanıtlar
+
+Contracts değiştirilmez. Belgede ayrıca adlandırılmamış zarflar `Id.transform(...)` ile
+`{ id }` / `{ logId }`, `BookPage.array().transform(...)` ile `{ pages }` olarak türetilir.
+Tamamlama cevabı `QuizAttemptResult.pick({ pointsEarned: true, coinsEarned: true, newBadges: true })` kullanır.
+Publish, TTS ve sayfa metadata doğrulaması da ortak şemaların `pick`/`omit`/`extend`
+işlemlerinden türetilir; alan şemaları kopyalanmaz. Ortak adlandırılmış karşılıklar için
+lead notları aşağıdaki bağlantıdadır.
+
+### Multipart sayfa yükleme
+
+Bir `image` dosyası zorunludur; `audio` dosyası isteğe bağlıdır. Görsel PNG/JPEG/WebP,
+ses MP3 olmalıdır; bildirilen MIME ve dosya imzası eşleşmelidir. Dosya başına üst sınır
+10 MiB'dir. Admin yüklemesinde SVG kabul edilmez; SVG yalnız güvenilir seed üretimi içindir.
+
+Metadata iki yoldan biriyle gönderilir: JSON `metadata` alanı veya ayrı `position`, `text`,
+`audioDurationMs`, `highlightMarks` alanları. İki biçim karıştırılamaz. `position` zorunludur;
+diğer alanlar opsiyoneldir. `highlightMarks` JSON dizisidir. Ses yoksa ses süresi/vurgu
+bilgisi gönderilemez; vurgu başlangıç/bitişleri ve ses süresi tutarlı olmalıdır.
+
+```sh
+curl -X POST "http://localhost:3001/api/v1/admin/books/$BOOK_ID/pages" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -F 'metadata={"position":1,"text":"A synthetic story."}' \
+  -F "image=@$IMAGE_PATH;type=image/png"
+```
+
+### Özel medya geçidi
+
+Public klasör veya kalıcı public bucket URL'si yoktur. DB özel nesne anahtarını saklar;
+API, `GET /api/v1/media/:key?expires=...&signature=...` geçidine kısa ömürlü imzalı URL üretir.
+Bu URL yalnız tek nesneye, son kullanma zamanına kadar erişim verir; geçitte ayrıca bearer
+aranmaz. İmza ve zaman doğrulanmadan dosya okunmaz. Yerel ve S3 depoları aynı geçidi kullanır;
+S3 modunda API özel bucket'tan okur. Yanıtlar `private, no-store` olarak döner.
+
+| Ortam değişkeni | Davranış |
+| --- | --- |
+| `MEDIA_STORAGE` | `local` varsayılanı veya `s3` |
+| `MEDIA_DIRECTORY` | Yerelde varsayılan `apps/api/.runtime/media`; seed için API dizini içinde kalmalı |
+| `MEDIA_BASE_URL` | Dışarıdan erişilen özel geçit; varsayılan yerel `/api/v1/media`, üretimde HTTPS |
+| `MEDIA_SIGNING_SECRET` | JWT anahtarlarından farklı, en az 64 karakter |
+| `MEDIA_URL_TTL_SECONDS` | Varsayılan `300`; izin verilen aralık `1..900` saniye |
+| `S3_BUCKET`, `S3_REGION` | `s3` seçildiğinde zorunlu; bucket özel kalır |
+| AWS kimliği | S3 modunda AWS SDK kimlik zinciri; yerelde `.env` üzerinden yapılandırılabilir |
+
+Medya sınırı 10 MiB'dir. Geçit görsel/MP3, özel MP4 ve güvenilir SVG nesnelerini tanır;
+bu, admin sayfa yüklemesinin MP4/SVG kabul ettiği anlamına gelmez.
+`CDN_DOMAIN` tek başına dosyaları public yapmaz; imzalı geçidin adresi `MEDIA_BASE_URL`'dir.
+
+## Oturum, hata ve kuyruk davranışı
 
 Access JWT varsayılan 15 dakika, refresh JWT 30 gündür; ayrı anahtar, HS256,
 issuer/audience ve token türü denetlenir. Veritabanında refresh tokenın SHA-256 özeti saklanır.
@@ -70,9 +193,20 @@ Kullanıcı pasifleştirildiğinde erişim kapanır; yetki kontrolü güncel DB 
 Tüm uçlar varsayılan olarak korumalıdır; `@Public()` açık uçları belirtir. `@Roles(...)`
 parent/teacher/deputy/admin izinlerini açıkça tanımlar. Yeni modüller bu guard temelini kullanmalıdır.
 Tüm hata yanıtları `ApiError` biçimindedir; parser/404/rate-limit hataları da buna dahildir.
-Auth değişiklikleri audit ile aynı transaction'dadır; şifreler ve tokenlar audit'e yazılmaz.
-Redis istek sınırı auth için 10/dakika, diğer uçlarda 120/dakikadır; `.env` ile ayarlanabilir.
-BullMQ `maintenance` kuyruğu hazırdır; domain işleri sonraki haftalarda eklenir.
+Login/refresh/logout oturum değişiklikleri audit ile aynı transaction'dadır;
+şifreler ve tokenlar audit'e yazılmaz. Redis istek sınırı login/refresh/çocuk PIN için 10/dakika,
+diğer uçlarda 120/dakikadır; `.env` ile ayarlanabilir.
+
+Okuma tamamlama transaction'ı log + audit + `job_outbox` içindeki `reading.reward` niyetini
+birlikte kaydeder. Dispatcher kilitli kayıtları `SKIP LOCKED` ile alır ve BullMQ `maintenance`
+kuyruğuna sabit `outbox-<id>` kimliğiyle gönderir. Redis erişilemezse niyet DB'de kalır ve
+sonraki denemede yeniden gönderilir. İşin kuyruğa teslimi, ödülün işlendiği anlamına gelmez.
+Hafta 5 coin/ödül worker'ı henüz yoktur; tamamlama şu anda `0` puan, `0` coin ve boş rozet
+listesi döndürür, bakiyeyi değiştirmez.
+
+TTS ucu draft kitabın dili ve bütün sayfa metinlerini doğrulayıp `book.tts` işini kuyruğa
+koyar. Gerçek TTS üretimi ve sonuç işleyen worker Hafta 7 kapsamındadır; `queued` cevabı
+sesin hazır olduğunu bildirmez.
 
 ## Kontroller ve migration
 
@@ -91,3 +225,9 @@ kayıtlarını ve belirli Redis anahtarlarını temizler. Testler gerçek çocuk
 
 Contracts paketine Node uyumluluğu için API build'inde bundle uygulanır; paket kaynakları
 değiştirilmez. Bekleyen sözleşme ve sahiplik kararları [LEAD-NOTES.md](./LEAD-NOTES.md) içindedir.
+
+Yeni içerik/çocuk/okuma migration'ı additive'dir; H1 kullanıcı/oturum/audit tablolarını
+değiştirmez. `classes.teacher_id`, sözleşmedeki sayısal kimlikle uyumlu olarak
+`teacher_profiles.id` alanına bağlanır; `teacher_profiles.user_id` ise UUID kullanıcı kimliğidir.
+Kök lockfile API sahipliğinde değildir. Yeni bağımlılıkları ortak `pnpm install`/lockfile
+akışına almak lead'in işidir; bu dizinin dışındaki dosyalar API ekibi tarafından değiştirilmez.

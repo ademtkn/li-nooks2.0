@@ -5,6 +5,7 @@ import { eq } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { users } from "../src/database/schema";
+import { seedContent } from "./seed-content";
 
 async function seed(): Promise<void> {
   if (process.env.NODE_ENV === "production")
@@ -30,7 +31,7 @@ async function seed(): Promise<void> {
       timeCost: 3,
       parallelism: 1,
     });
-    await db
+    const [seededParent] = await db
       .insert(users)
       .values({
         username: credentials.username,
@@ -42,7 +43,18 @@ async function seed(): Promise<void> {
       .onConflictDoUpdate({
         target: users.username,
         set: { passwordHash, role, status: "active", updatedAt: new Date() },
+      })
+      .returning();
+    if (role === "parent") {
+      const content = await seedContent(db, {
+        parentId: seededParent.id,
+        kidPin: process.env.SEED_KID_PIN ?? "",
+        mediaDirectory: process.env.MEDIA_DIRECTORY,
       });
+      process.stdout.write(
+        `Synthetic books/pages ready (${content.bookIds.length} books, ${content.kidIds.length} kids).\n`,
+      );
+    }
     process.stdout.write(`Synthetic ${role} account ready: ${credentials.username}\n`);
   } finally {
     await client.end();
@@ -51,7 +63,7 @@ async function seed(): Promise<void> {
 
 void seed().catch(() => {
   process.stderr.write(
-    "Seed failed; configure DATABASE_URL and SEED_PASSWORD (8–128 characters).\n",
+    "Seed failed; configure DATABASE_URL, SEED_PASSWORD (8–128 characters) and parent SEED_KID_PIN (4 digits).\n",
   );
   process.exitCode = 1;
 });

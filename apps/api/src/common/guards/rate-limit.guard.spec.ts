@@ -34,7 +34,7 @@ describe("RateLimitGuard", () => {
     evaluate.mockResolvedValue([1, 59_001]);
   });
 
-  it.each(["login", "refresh"])("applies the auth budget to %s", async (action) => {
+  it.each(["login", "refresh", "kid"])("applies the auth budget to %s", async (action) => {
     await expect(guard.canActivate(context(`/api/v1/auth/${action}`))).resolves.toBe(true);
     expect(header).toHaveBeenCalledWith("X-RateLimit-Limit", 10);
     expect(header).toHaveBeenCalledWith("X-RateLimit-Remaining", 9);
