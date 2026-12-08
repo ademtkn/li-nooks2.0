@@ -49,3 +49,8 @@ const homeSectionLabels: Record<HomeSectionType, string> = {
 export function homeSectionLabel(type: HomeSectionType) {
   return homeSectionLabels[type];
 }
+
+/** Şimdiki zaman (ISO, offsetli) — mock güncelleme damgaları için. */
+export function nowOffset(): string {
+  return new Date().toISOString();
+}

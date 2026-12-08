@@ -520,3 +520,122 @@ export function schoolDetail(id: number): SchoolDetail | null {
     subscription: subscriptionBySchoolId[id] ?? null,
   };
 }
+
+/* ---- Store items (avatarlar) — docs/12 ---- */
+
+import { type StoreItem } from "@linooks/contracts";
+
+const freeAvatarFiles = ["image1.png", "image2.png", "image3.png"];
+const paidAvatarFiles = [
+  "Bee.png", "Cat.png", "Deer.png", "Eagle.png", "Hawk.png", "Horse.png", "Kurt.png",
+  "Lion.png", "Robot.png", "Snow leopard.png", "Stork.png", "Turtle.png", "linooks.png",
+];
+
+export type StoreCatalogRow = {
+  set: "free" | "paid";
+  file: string;
+  item: StoreItem;
+};
+
+export const storeCatalog: StoreCatalogRow[] = [
+  ...freeAvatarFiles.map(
+    (file, i): StoreCatalogRow => ({
+      set: "free",
+      file,
+      item: {
+        id: i + 1,
+        kind: "avatar",
+        name: `Ücretsiz ${i + 1}`,
+        imageUrl: `https://mock-cdn.li-nooks.kg/avatars/free/${file}`,
+        price: 0,
+        owned: true,
+        equipped: false,
+      },
+    }),
+  ),
+  ...paidAvatarFiles.map(
+    (file, i): StoreCatalogRow => ({
+      set: "paid",
+      file,
+      item: {
+        id: 100 + i,
+        kind: "avatar",
+        name: file.replace(".png", ""),
+        imageUrl: `https://mock-cdn.li-nooks.kg/avatars/paid/${file}`,
+        price: 40,
+        owned: false,
+        equipped: false,
+      },
+    }),
+  ),
+];
+
+/* ---- Kütüphane tohumu (Book Studio listesi) ---- */
+
+import { type LibraryBook } from "@/lib/library-types";
+import { nowOffset } from "@/lib/format";
+
+export function librarySeed(): LibraryBook[] {
+  return [
+    {
+      id: 1,
+      title: "The Turnip",
+      coverUrl: "",
+      languageCode: "ru",
+      levelCode: "L2",
+      ageRating: "4+",
+      readMinutes: 5,
+      pageCount: 11,
+      rating: 5,
+      hasAudio: true,
+      hasParentVoice: true,
+      hasQuiz: true,
+      status: "published",
+      description: { en: "Test", ru: "Тест", ky: "Сыноо" },
+      author: null,
+      publisher: null,
+      year: null,
+      categories: [],
+      topics: [],
+      quiz: { id: 1, questionCount: 3 },
+      seriesTitle: null,
+      updatedAt: nowOffset(),
+      languageId: 2,
+      levelId: 2,
+      categoryIds: [],
+      topicIds: [],
+      authorId: null,
+      coverAssetKey: null,
+    },
+    {
+      id: 2,
+      title: "Менин досум",
+      coverUrl: "",
+      languageCode: "ky",
+      levelCode: "L3",
+      ageRating: "7+",
+      readMinutes: 12,
+      pageCount: 12,
+      rating: 4,
+      hasAudio: false,
+      hasParentVoice: false,
+      hasQuiz: false,
+      status: "draft",
+      description: { en: "Draft", ru: "Черновик", ky: "Долбоор" },
+      author: null,
+      publisher: null,
+      year: null,
+      categories: [],
+      topics: [],
+      quiz: null,
+      seriesTitle: null,
+      updatedAt: nowOffset(),
+      languageId: 1,
+      levelId: 3,
+      categoryIds: [],
+      topicIds: [],
+      authorId: null,
+      coverAssetKey: null,
+    },
+  ];
+}

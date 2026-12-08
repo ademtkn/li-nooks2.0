@@ -33,3 +33,22 @@ export async function requestSignedUpload(file: {
     queued: file.size > QUEUE_OVER_BYTES,
   };
 }
+
+/** Senkron mock imzalı yükleme bileti (Book Studio sayfa akışı). */
+export function signUpload(file: {
+  name: string;
+  type: string;
+  size: number;
+}): UploadTicket {
+  const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80) || "file";
+  const assetKey = `books/draft/${Date.now()}-${safeName}`;
+  return {
+    fileName: file.name,
+    assetKey,
+    uploadUrl: `https://mock-s3.li-nooks.kg/${assetKey}?signature=mock`,
+    method: "PUT",
+    headers: { "Content-Type": file.type || "application/octet-stream" },
+    expiresAt: "2026-12-07T18:00:00+06:00",
+    queued: file.size > QUEUE_OVER_BYTES,
+  };
+}
