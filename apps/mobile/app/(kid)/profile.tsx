@@ -1,8 +1,11 @@
-import { ScrollView, StyleSheet, Text, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { useRouter } from "expo-router";
 import { colors, radius, spacing } from "../../src/theme";
 
 /** S-40 Profil — avatar, seviye, coin, seri, menü (mock). */
 export default function ProfileScreen() {
+  const router = useRouter();
+
   return (
     <ScrollView style={styles.root} contentContainerStyle={styles.container}>
       <View style={styles.headerCard}>
@@ -18,7 +21,12 @@ export default function ProfileScreen() {
           <Text style={styles.menuText}>{item}</Text>
         </View>
       ))}
-      <Text style={styles.note}>Ebeveyn Alanı → S-90 (PIN/şifre kapısı)</Text>
+      <Pressable
+        style={({ pressed }) => [styles.menuItem, pressed && styles.pressed]}
+        onPress={() => router.push("/gate")}
+      >
+        <Text style={styles.menuText}>🔒 Ebeveyn Alanı</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -43,5 +51,5 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   menuText: { color: colors.textOnDark, fontWeight: "600" },
-  note: { color: colors.muted, fontSize: 12, textAlign: "center", marginTop: spacing.md },
+  pressed: { opacity: 0.75 },
 });

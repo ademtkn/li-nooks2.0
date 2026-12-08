@@ -46,7 +46,10 @@ export default function LoginScreen() {
         <Text style={styles.oauthText}>✉️ · {t("auth.createAccount")}</Text>
       </Pressable>
 
-      <Text style={styles.note}>PIN · S-90 {t("common.loading")}</Text>
+      <Text style={styles.note}>PIN · Ebeveyn kapısı (S-90)</Text>
+      <Pressable style={({ pressed }) => [styles.parentLink, pressed && styles.pressed]} onPress={() => router.push("/gate")}>
+        <Text style={styles.parentLinkText}>🔒 Ebeveynim</Text>
+      </Pressable>
     </ScrollView>
   );
 }
@@ -83,5 +86,13 @@ const styles = StyleSheet.create({
   },
   oauthText: { color: colors.textOnDark, fontSize: 16, fontWeight: "600" },
   note: { color: colors.muted, fontSize: 12, textAlign: "center", marginTop: "auto" },
+  parentLink: {
+    minHeight: MIN_TOUCH_TARGET,
+    borderRadius: radius.card,
+    backgroundColor: colors.dark,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  parentLinkText: { color: colors.muted, fontWeight: "700" },
   pressed: { opacity: 0.7 },
 });

@@ -23,6 +23,7 @@ export default function KidLayout() {
       {/* Alt sayfalar — sekme çubuğunda görünmez */}
       <Tabs.Screen name="book/[id]" options={{ href: null }} />
       <Tabs.Screen name="reader/[id]" options={{ href: null }} />
+      <Tabs.Screen name="quiz/[id]" options={{ href: null }} />
       <Tabs.Screen name="pin" options={{ href: null }} />
     </Tabs>
   );

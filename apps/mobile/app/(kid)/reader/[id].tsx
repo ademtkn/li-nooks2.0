@@ -97,9 +97,14 @@ export default function ReaderScreen() {
             <View style={styles.endOverlay}>
               <Text style={styles.endTitle}>Kitabı bitirdin! 🎉</Text>
               <Text style={styles.endText}>+20 🪙 · Quiz: 3 soru</Text>
-              <Pressable style={styles.endBtn} onPress={() => router.replace("/home")}>
-                <Text style={styles.endBtnText}>Bitir</Text>
-              </Pressable>
+              <View style={styles.endRow}>
+                <Pressable style={styles.endBtn} onPress={() => router.replace("/home")}>
+                  <Text style={styles.endBtnText}>Bitir</Text>
+                </Pressable>
+                <Pressable style={styles.endBtnQuiz} onPress={() => router.push(`/quiz/${id}`)}>
+                  <Text style={styles.endBtnText}>Quiz'e Geç ✅</Text>
+                </Pressable>
+              </View>
             </View>
           )}
         </View>
@@ -150,6 +155,8 @@ const styles = StyleSheet.create({
   endOverlay: { alignItems: "center", gap: 6, paddingVertical: spacing.sm },
   endTitle: { color: colors.sun, fontSize: 20, fontWeight: "800" },
   endText: { color: colors.coinGold, fontWeight: "700" },
-  endBtn: { backgroundColor: colors.accent, borderRadius: radius.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  endRow: { flexDirection: "row", gap: spacing.sm },
+  endBtn: { backgroundColor: colors.darkDeep, borderRadius: radius.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
+  endBtnQuiz: { backgroundColor: colors.success, borderRadius: radius.card, paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
   endBtnText: { color: colors.textOnDark, fontWeight: "800" },
 });
