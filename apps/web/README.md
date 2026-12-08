@@ -5,7 +5,7 @@ Claude Code'un Hafta 1 ana site, i18n ve paylaşılan UI çıktıları Codex'e d
 sorumluluğunu sürdürüyor. `packages/contracts` yalnızca lead tarafından değiştirilir.
 
 ## Görev
-1. **Ana site:** v2 lacivert/mint/sarı tasarım; mevcut marka, gerçek baykuş ve içerik varlıkları korunur.
+1. **Ana site:** özgün Li-Nooks lacivert/mavi/sarı paletiyle v2 tasarım; gerçek baykuş ve içerik varlıkları korunur.
    Varlıklar `public/` altına kopyalanır; kaynak liste: `docs/07-MARKA-ALAN-ADLARI.md`.
 2. **Öğrenci web:** giriş → anasayfa → keşfet → okuyucu → quiz (ekran şartnamesi:
    `planlama/Li-Nooks_Mobil_Ekran_Tasarimi.md` S-serisi ekranlarla birebir uyumlu).
@@ -20,15 +20,20 @@ sorumluluğunu sürdürüyor. `packages/contracts` yalnızca lead tarafından de
 - `/kid/home` → `/kid/book/[id]` → `/kid/reader/[id]`: kitap rafı, kitap ayrıntısı ve dört sayfalık
   örnek okuyucu. Sayfa düğmeleri, yön tuşları, bitirme ekranı ve yeniden okuma bulunur.
   Tarayıcıda yalnızca demo kitap kimliğiyle son sayfa numarası tutulur; okuma kaydı API'ye yazılmaz.
-- `/dashboard`: öğretmen özetleri, 7/14 günlük etkinlik, son okuyanlar, ödev ve sınıf tabloları.
-- `/deputy-dashboard`: kurum özetleri ve sınıf adı araması.
+- `/dashboard`: sınıfa göre özet, son etkinlik ve ödevler; `classes`, `students`, `reading`,
+  `assignments`, `quizzes`, `library`, `reports`, `profile` alt sayfaları. Öğrenci ekleme/toplu
+  içe aktarma önizlemesi, grup filtresi, ödev oluşturma/düzenleme, kitap arama ve atama çalışır.
+- `/deputy-dashboard`: `teachers`, `classes`, `school-report`, `school-subscription`, `profile`.
+  Öğretmen/sınıf ekleme ve düzenleme, öğretmen atama, sınıf ayrıntısı, dönem/sınıf filtreli
+  grafikler ve CSV/JSON raporu; planlar yalnızca önizlenir.
 - `/pricing`: Free başlangıcı, yetişkin kapısı, seçili planı inceleme ve demo onayı. Onaydan sonra
   ücretsiz okumaya dönülür; ödeme alınmaz ve Premium erişimi açılmaz.
 - `/` ana site; `/privacy` ve `/terms` henüz onaylanmış hukuki metin içermeyen iskeletlerdir.
 
 `/kid/quiz/[id]`: giriş → 4 şık/doğru-yanlış → ikon+metin geri bildirimi → skor/yıldız/demo coin/rozet.
 Quiz yalnız mock kitabın `hasQuiz` metadata'sı doğruysa açılır. Geçersiz kitap/quiz kimlikleri
-bulunamadı ekranına gider. `/kid/explore` bu kapsamın dışında kalır.
+bulunamadı ekranına gider. `/kid/explore` dil, yaş, başlık ve quiz filtreli okuma odasıdır;
+kitap ayrıntısı, okuyucu ve quiz ile aynı demo kimliklerini ve sayfa bilgisini kullanır.
 
 ## Giriş ve Free önizlemesi
 
@@ -112,7 +117,8 @@ anahtara `Host` + `ln_locale` çerezi eklenmeli ya da HTML önbelleklenmemelidir
 
 Ortak token/bileşen kaynağı `@linooks/ui`; açık/koyu semantik yüzeyler, 8pt grid,
 120–240ms hareket, görünür odak ve reduced-motion desteği vardır. Çocuk alanı koyu ve
-büyük dokunma hedefli; öğretmen/kurum çalışma alanı sakin açık yüzey ve lacivert rail kullanır.
+büyük dokunma hedefli; öğretmen/kurum çalışma alanı beyaz başlık, yatay gezinme, okunaklı
+açık yüzeyler ve özgün lacivert/mavi/sarı vurgular kullanır.
 `/design-system` no-index bileşen referansıdır; modal, klavye sekmeleri, form hataları, tablo
 ve tema seçimi burada incelenebilir. Çocuk navigasyonunda bulunmaz.
 
@@ -120,3 +126,21 @@ ve tema seçimi burada incelenebilir. Çocuk navigasyonunda bulunmaz.
 `qa/design-v2-report.md` içindedir. Mobil kod yazılmadı; lead'in `docs/18a-MOBIL-TASARIM-SARTI.md`
 hedefine taşıyacağı bütün S/P/Q ekran şartı `design/18a-MOBIL-TASARIM-SARTI.md` olarak teslim edilir.
 Mevcut 1013 w anahtarı, üç dil ve canonical/hreflang korunur.
+
+## Eski platformla uyumlu çalışma alanları
+
+Öğretmen ve kurum bölümleri [eski Li-Nooks](https://li-nooks.com/) iş akışları incelenerek
+genişletildi. [Vooks](https://www.vooks.com/) kitap keşfi ve
+[Kids A–Z](https://www.kidsa-z.com/ng/) sade öğrenci girişi için kullanılabilirlik referansıdır;
+özgün Li-Nooks marka renkleri `packages/ui` içinde korunur.
+
+`WorkspaceProvider` içindeki tek, bellekte tutulan sentetik veri kaynağı aynı oturumda
+öğrenci/sınıf/ödev değişikliklerini bütün özetlere yansıtır. Sayfa yenileme demoyu sıfırlar.
+Gerçek kimlik doğrulaması veya sunucu yetkilendirmesi sağlamaz. Parola/PIN değerleri
+kaydedilmez; öğrenci kartları yalnızca hazırlık durumunu gösterir. Rapor dışa aktarması
+yalnızca sentetik veriyi içerir ve CSV formül öneklerini etkisizleştirir.
+
+Yeni çalışma alanı metinleri `workspace-copy.ts` ve `teacher-copy.ts` içinde KY/RU/EN
+olarak tiplenir ve test edilir. API adaptörleri bağlanırken sözleşme ve kapsam sınırları için
+[QA raporuna](qa/reference-workspaces-report.md) bakılır. Güncel önce/sonra görüntüleri
+`qa/screenshots/reference-portals/` altındadır; canlı siteden kişisel veri veya giriş bilgisi içermez.

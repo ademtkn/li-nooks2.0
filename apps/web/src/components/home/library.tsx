@@ -61,13 +61,9 @@ export function Library({ books }: { books: LandingBook[] }) {
             aria-live="polite"
             className="lk-scroll flex snap-x items-end gap-4 overflow-x-auto px-3 pt-4 sm:gap-6 md:pr-52 lg:pr-72"
           >
-            {visible.map((book, index) => (
-              <li
-                key={book.id}
-                className="lk-rise w-32 shrink-0 snap-start transition-transform hover:-translate-y-2 sm:w-40"
-                style={{ animationDelay: `${60 * index}ms` }}
-              >
-                <div className="aspect-[3/4] overflow-hidden rounded-md border-l-4 border-black/20 shadow-[4px_6px_0_rgba(8,14,70,0.35)]">
+            {visible.map((book) => (
+              <li key={book.id} className="w-32 shrink-0 snap-start sm:w-40">
+                <div className="aspect-[3/4] overflow-hidden rounded-md shadow-soft">
                   <img
                     src={book.coverUrl}
                     alt={book.title}

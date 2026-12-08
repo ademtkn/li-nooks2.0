@@ -30,10 +30,23 @@ import "./globals.css";
 
 ## Görsel dil ve temalar
 
-Varsayılan tema koyudur: navy `#10182b`, yüzey `#172238`, mint `#65d6c2`, sıcak sarı
-`#ffca58`. Açık temada zemin `#f5f6fa`, yüzey beyaz, metin navy'dir. Açık yüzeyde mint
-yerine beyaz metinle kontrast sağlayan koyu teal kullanılır. Yetişkin ekranlarında sakin
-yüzeyler; çocuk ekranlarında sarı vurgu, maskot ve en az 48 px hedefler kullanın.
+Marka kaynağı [canlı Li-Nooks](https://li-nooks.com/) ve sayfanın
+[özgün CSS paletidir](https://li-nooks.com/_next/static/css/3d53eb15a98873af.css).
+Gece göğü `#16257D / #24339A / #4140B8`, navy `#174D73`, gök mavisi `#3DA4DC`,
+altın `#FFC83D`, yumuşak altın `#FFF6DB` ve açık mavi zemin `#F1F8FD` aynen korunur.
+
+Varsayılan koyu temada zemin `#16257D`, yüzey `#174D73`, yükseltilmiş yüzey `#1B5A86`,
+metin beyaz, yardımcı metin `#DBE7EE` ve ana eylem altındır; eylem metni `#0F3A57` olur.
+Açık temada zemin `#F1F8FD`, yüzey beyaz, metin ve ana eylem `#174D73`, eylem metni beyazdır.
+Özgün gök mavisi beyaz küçük yazıyla kullanılmaz: `sky` düğmesi `#16257D` yazı taşır.
+Yetişkin ekranlarında sakin yüzeyler; çocuk ekranlarında altın vurgu, maskot ve en az
+48 px hedefler kullanın.
+
+`site.green` ve `site.orange` özgün dekoratif durum renkleridir; küçük yazılar için tek
+başına kullanılmaz. Semantik durum metinleri koyuda açık mavi/altın, açıkta navy olur.
+Rozetler özgün yeşil/turuncu/mavi tonlarını yumuşak zeminde taşır ve durumun anlamını
+ikon ile etiket belirtir. Metin/eylem çiftleri en az 4.5:1, form sınırları ve odak en az
+3:1 kontrast sağlar. Form sınırı koyuda `#3DA4DC`, açıkta `#174D73` olur.
 
 Yeni ekranlar semantik değişkenleri kullanır. Değerler HEX'tir; alpha suffix eklemeyin.
 Saydam karışım gerekiyorsa CSS `color-mix(...)` kullanın.

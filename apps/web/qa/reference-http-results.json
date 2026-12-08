@@ -1,0 +1,604 @@
+{
+  "method": "Direct HTTP/SSR checks; no browser automation",
+  "checks": [
+    {
+      "route": "/",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/login",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/login-deputy",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/login-deputy",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/login-deputy",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/home",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/home",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/home",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/explore",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/explore",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/explore",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/book/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/book/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/book/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/reader/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/reader/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/reader/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/quiz/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/quiz/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/kid/quiz/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/classes",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/classes",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/classes",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/classes/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/classes/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/classes/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/students",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/students",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/students",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/reading",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/reading",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/reading",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/assignments",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/assignments",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/assignments",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/assignments/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/assignments/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/assignments/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/quizzes",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/quizzes",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/quizzes",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/library",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/library",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/library",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/reports",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/reports",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/reports",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/profile",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/profile",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/dashboard/profile",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/teachers",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/teachers",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/teachers",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/teachers/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/teachers/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/teachers/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes/create",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes/create",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes/create",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes/1",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes/1",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/classes/1",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/school-report",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/school-report",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/school-report",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/school-subscription",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/school-subscription",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/school-subscription",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/profile",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/profile",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/deputy-dashboard/profile",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/pricing",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/pricing",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/pricing",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/privacy",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/privacy",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/privacy",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ru",
+      "status": 200,
+      "errors": []
+    },
+    {
+      "route": "/terms",
+      "locale": "ky",
+      "status": 200,
+      "errors": []
+    }
+  ],
+  "notFound": [
+    {
+      "route": "/dashboard/invalid",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "route": "/dashboard/classes/abc",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "route": "/deputy-dashboard/teachers/abc",
+      "status": 404,
+      "expected": 404
+    },
+    {
+      "route": "/kid/book/99999",
+      "status": 404,
+      "expected": 404
+    }
+  ],
+  "privateRouteRule": "Authenticated content paths /kid/*, /dashboard*, /deputy-dashboard*. Public student sign-in /kid remains indexable by existing policy."
+}

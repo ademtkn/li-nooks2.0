@@ -156,9 +156,10 @@
   --t: var(--lk-navy);
 }
 .lk-btn-sky {
-  --f: var(--lk-blue-strong);
-  --h: var(--lk-blue-strong-dark);
-  --t: #fff;
+  --f: var(--lk-blue);
+  --h: var(--lk-blue-hover);
+  --t: var(--lk-sky-top);
+  --b: var(--lk-blue-border);
 }
 .lk-btn-white {
   --f: var(--lk-tint);
@@ -212,23 +213,23 @@
 }
 .lk-badge-success {
   color: var(--lk-success);
-  background: color-mix(in srgb, var(--lk-success) 12%, var(--lk-surface));
-  border-color: color-mix(in srgb, var(--lk-success) 30%, var(--lk-border));
+  background: color-mix(in srgb, var(--lk-green) 10%, var(--lk-surface));
+  border-color: color-mix(in srgb, var(--lk-green) 30%, var(--lk-border));
 }
 .lk-badge-warning {
   color: var(--lk-warning);
-  background: color-mix(in srgb, var(--lk-warning) 12%, var(--lk-surface));
-  border-color: color-mix(in srgb, var(--lk-warning) 30%, var(--lk-border));
+  background: color-mix(in srgb, var(--lk-gold) 10%, var(--lk-surface));
+  border-color: color-mix(in srgb, var(--lk-gold) 30%, var(--lk-border));
 }
 .lk-badge-danger {
   color: var(--lk-danger);
-  background: color-mix(in srgb, var(--lk-danger) 12%, var(--lk-surface));
-  border-color: color-mix(in srgb, var(--lk-danger) 30%, var(--lk-border));
+  background: color-mix(in srgb, var(--lk-orange) 10%, var(--lk-surface));
+  border-color: color-mix(in srgb, var(--lk-orange) 30%, var(--lk-border));
 }
 .lk-badge-info {
   color: var(--lk-info);
-  background: color-mix(in srgb, var(--lk-info) 12%, var(--lk-surface));
-  border-color: color-mix(in srgb, var(--lk-info) 30%, var(--lk-border));
+  background: color-mix(in srgb, var(--lk-blue) 10%, var(--lk-surface));
+  border-color: color-mix(in srgb, var(--lk-blue) 30%, var(--lk-border));
 }
 .lk-badge-icon {
   display: inline-flex;
@@ -302,7 +303,7 @@
   box-shadow: var(--lk-shadow-modal);
 }
 .lk-modal::backdrop {
-  background: rgba(3, 8, 18, 0.68);
+  background: color-mix(in srgb, var(--lk-navy-dark) 68%, transparent);
   backdrop-filter: blur(5px);
 }
 .lk-modal-inner {

@@ -15,16 +15,23 @@ Mobil uygulama token değerlerini kendi tema sistemine eşler; web CSS'ini impor
 
 | Token / kullanım | Koyu | Açık |
 |---|---|---|
-| Ana zemin | `#10182B` | `#F5F6FA` |
-| Yüzey | lacivert yükseltilmiş yüzey | beyaz |
-| Metin | açık nötr; AA | koyu lacivert; AA |
-| Ana vurgu | mint `#65D6C2`, koyu yazı | koyu teal, beyaz yazı |
-| Ödül / çocuk CTA | sarı `#FFCA58`, koyu yazı | aynı |
+| Ana zemin | `#16257D` | `#F1F8FD` |
+| Yüzey / yükseltilmiş | `#174D73` / `#1B5A86` | `#FFFFFF` / `#F1F8FD` |
+| Metin / yardımcı | `#FFFFFF` / `#DBE7EE`; AA | `#174D73` / `#134A6E`; AA |
+| Ana vurgu / üstündeki metin | altın `#FFC83D` / `#0F3A57` | navy `#174D73` / `#FFFFFF` |
+| Ödül / çocuk CTA | altın `#FFC83D`, `#0F3A57` yazı | aynı |
+| Form sınırı / odak | `#3DA4DC` / `#FFC83D` | `#174D73` / `#174D73` |
 | Durum | başarı: onay ikonu; hata: ünlem/çarpı; bekleyen: saat | aynı anlam, temaya göre kontrast |
 | Kitap sayfası | `brand.paper` / `brand.paperNight` | kitap içeriği korunur |
 
 Kesin semantik renkler UI paketindeki `semanticThemes` değerlerinden alınır. Ana renkler için
 kontrast alt sınırı normal metinde 4.5:1, büyük metin ve arayüz öğelerinde 3:1'dir.
+Marka referansı [özgün Li-Nooks](https://li-nooks.com/) ve
+[canlı CSS paletidir](https://li-nooks.com/_next/static/css/3d53eb15a98873af.css):
+gökyüzü `#16257D / #24339A / #4140B8`, navy `#174D73`, mavi `#3DA4DC`, altın `#FFC83D`,
+yumuşak altın `#FFF6DB`. Mavi düğmede beyaz küçük yazı yerine `#16257D` kullanılır.
+Özgün yeşil `#22A06B` ve turuncu `#EA792C` dekoratif zemin/işaret içindir;
+küçük durum yazıları koyuda açık mavi/altın, açıkta navy semantiklerinden alınır.
 Renk hiçbir durumda tek durum işareti değildir: ikon + kısa metin + gerektiğinde şekil kullanılır.
 KY/RU/EN gliflerini içeren Nunito başlıkları; yetişkin uzun metinlerinde sistem sans-serif.
 Başlık 32/40sp, bölüm 24/32sp, kart 20/28sp, çocuk gövdesi 18/28sp, yetişkin gövdesi

@@ -1,26 +1,27 @@
 /**
- * Li-Nooks v2. Existing names stay available to every current consumer.
+ * Li-Nooks v2, using the live li-nooks.com brand palette.
+ * Existing names stay available to every current consumer.
  * Semantic themes are the preferred source for new adult and child surfaces.
  */
 
 export const brand = {
   /** Koyu marka zemini (ana tema) */
-  dark: "#10182b",
-  darkDeep: "#0b1220",
-  /** Marka vurgu (CTA, seçim) — Directus proje rengiyle aynı */
-  accent: "#65d6c2",
+  dark: "#16257D",
+  darkDeep: "#0F3A57",
+  /** Canlı marka altını: koyu zeminde CTA ve seçim. */
+  accent: "#FFC83D",
   /** Çocuk dostu ikinciller */
-  sun: "#ffca58",
-  success: "#65d6c2",
-  danger: "#ff8b9f",
-  coin: "#ae9cf4",
-  coinGold: "#ffca58",
+  sun: "#FFC83D",
+  success: "#22A06B",
+  danger: "#EA792C",
+  coin: "#8F8CFF",
+  coinGold: "#FFC83D",
   /** Metin */
   textOnDark: "#FFFFFF",
-  textOnLight: "#10182b",
+  textOnLight: "#174D73",
   /** Okuma modu */
-  paper: "#f5f6fa",
-  paperNight: "#10182b",
+  paper: "#F1F8FD",
+  paperNight: "#16257D",
 } as const;
 
 export const spacing = {
@@ -51,38 +52,40 @@ export const MIN_TOUCH_TARGET = 48;
 export const ageGroups = ["3-5", "6-8", "9-11", "12-14"] as const;
 
 /**
- * Canlı li-nooks.com paleti (gece göğü). `brand` geriye uyumluluk için korunur;
+ * Canlı kaynak: https://li-nooks.com/_next/static/css/3d53eb15a98873af.css
+ * Gece göğü paleti. `brand` geriye uyumluluk için korunur;
  * web portu bu grubu kullanır. Tailwind: `text-ln-navy`, CSS: `var(--lk-navy)`.
  */
 export const site = {
-  skyTop: "#10182b",
-  skyMid: "#131e33",
-  skyBottom: "#172238",
-  navy: "#10182b",
-  navyDark: "#0b1220",
-  navyMid: "#172238",
-  navyHover: "#24344d",
-  blue: "#65d6c2",
-  blueDark: "#35b9a1",
-  blueBorder: "#2b9d8a",
-  /** Teal with enough contrast to carry white text on legacy light buttons. */
-  blueStrong: "#0b7567",
-  blueStrongDark: "#085d53",
-  gold: "#ffca58",
-  goldDark: "#e8ae32",
-  goldBorder: "#daa12b",
-  goldHover: "#ffd779",
-  goldSoft: "#fff3d1",
-  tint: "#f5f6fa",
-  line: "#dce2eb",
-  cardEdge: "#ced8e6",
-  periwinkle: "#aa9be8",
-  green: "#087c62",
-  orange: "#cf6d36",
+  skyTop: "#16257D",
+  skyMid: "#24339A",
+  skyBottom: "#4140B8",
+  navy: "#174D73",
+  navyDark: "#0F3A57",
+  navyMid: "#134A6E",
+  navyHover: "#1B5A86",
+  blue: "#3DA4DC",
+  blueDark: "#2B8FC4",
+  blueBorder: "#2280B0",
+  blueHover: "#4CB0E6",
+  /** Legacy aliases for blue controls that need to carry white text. */
+  blueStrong: "#174D73",
+  blueStrongDark: "#134A6E",
+  gold: "#FFC83D",
+  goldDark: "#D99A12",
+  goldBorder: "#C98A0A",
+  goldHover: "#FFD35F",
+  goldSoft: "#FFF6DB",
+  tint: "#F1F8FD",
+  line: "#DBE7EE",
+  cardEdge: "#B8CED9",
+  periwinkle: "#8F8CFF",
+  green: "#22A06B",
+  orange: "#EA792C",
   /** Legacy names retained; decorative wooden shelves are retired. */
-  wood: "#dce2eb",
-  woodLight: "#edf1f7",
-  woodDark: "#c7d1e0",
+  wood: "#DBE7EE",
+  woodLight: "#F1F8FD",
+  woodDark: "#B8CED9",
 } as const;
 
 export const typography = {
@@ -100,53 +103,54 @@ export const motion = {
 } as const;
 
 export const shadows = {
-  soft: "0 8px 28px rgba(8, 16, 32, 0.08)",
-  raised: "0 16px 48px rgba(8, 16, 32, 0.14)",
-  modal: "0 24px 80px rgba(0, 0, 0, 0.3)",
+  soft: "0 8px 28px rgba(15, 58, 87, 0.08)",
+  raised: "0 16px 48px rgba(15, 58, 87, 0.14)",
+  modal: "0 24px 80px rgba(15, 58, 87, 0.3)",
 } as const;
 
 export const semanticThemes = {
   dark: {
-    bg: "#10182b",
-    surface: "#172238",
-    surfaceRaised: "#202e47",
-    surfaceMuted: "#141e32",
-    text: "#f5f7fc",
-    muted: "#afbcd2",
-    border: "#34445e",
-    controlBorder: "#7184a3",
-    accent: "#65d6c2",
-    accentHover: "#8ce3d4",
-    onAccent: "#10182b",
-    highlight: "#ffca58",
-    onHighlight: "#10182b",
-    focus: "#65d6c2",
-    success: "#78ddbd",
-    danger: "#ff8b9f",
-    onDanger: "#10182b",
-    warning: "#ffca58",
-    info: "#9bbdff",
+    bg: "#16257D",
+    surface: "#174D73",
+    surfaceRaised: "#1B5A86",
+    surfaceMuted: "#134A6E",
+    text: "#FFFFFF",
+    muted: "#DBE7EE",
+    border: "#2280B0",
+    controlBorder: "#3DA4DC",
+    accent: "#FFC83D",
+    accentHover: "#FFD35F",
+    onAccent: "#0F3A57",
+    highlight: "#FFC83D",
+    onHighlight: "#0F3A57",
+    focus: "#FFC83D",
+    // Status text must stay legible on navy; site.green/orange are decorative hues.
+    success: "#DBE7EE",
+    danger: "#FFC83D",
+    onDanger: "#0F3A57",
+    warning: "#FFC83D",
+    info: "#DBE7EE",
   },
   light: {
-    bg: "#f5f6fa",
-    surface: "#ffffff",
-    surfaceRaised: "#ffffff",
-    surfaceMuted: "#edf1f7",
-    text: "#10182b",
-    muted: "#516079",
-    border: "#d4dce8",
-    controlBorder: "#7b879a",
-    accent: "#0b7567",
-    accentHover: "#085d53",
-    onAccent: "#ffffff",
-    highlight: "#ffca58",
-    onHighlight: "#10182b",
-    focus: "#0b7567",
-    success: "#087354",
-    danger: "#b82542",
-    onDanger: "#ffffff",
-    warning: "#865500",
-    info: "#285db2",
+    bg: "#F1F8FD",
+    surface: "#FFFFFF",
+    surfaceRaised: "#F1F8FD",
+    surfaceMuted: "#F1F8FD",
+    text: "#174D73",
+    muted: "#134A6E",
+    border: "#DBE7EE",
+    controlBorder: "#174D73",
+    accent: "#174D73",
+    accentHover: "#1B5A86",
+    onAccent: "#FFFFFF",
+    highlight: "#FFC83D",
+    onHighlight: "#0F3A57",
+    focus: "#174D73",
+    success: "#174D73",
+    danger: "#0F3A57",
+    onDanger: "#FFFFFF",
+    warning: "#134A6E",
+    info: "#174D73",
   },
 } as const;
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkspaceProvider } from "@/components/workspace/provider";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
 import type { ClientKey } from "@/i18n/dictionary";
@@ -21,7 +22,7 @@ export function Providers({
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider locale={locale} messages={messages}>
-        {children}
+        <WorkspaceProvider>{children}</WorkspaceProvider>
       </I18nProvider>
     </QueryClientProvider>
   );

@@ -4,7 +4,7 @@ import { ParentGate } from "@/components/auth/parent-gate";
 import { ArrowLeftIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useI18n } from "@/i18n/client";
-import { Button } from "@linooks/ui/components";
+import { Button, cn } from "@linooks/ui/components";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -60,16 +60,42 @@ export function KidShell({
             </div>
           </div>
         </div>
-        {libraryLink && (
-          <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-8">
-            <Link
-              href="/kid/home"
-              className="inline-flex min-h-touch items-center gap-2 text-sm font-bold text-[var(--lk-muted)] hover:text-[var(--lk-text)]"
-            >
-              <ArrowLeftIcon className="h-5 w-5" />
-              {t("kidFlow.backLibrary")}
-            </Link>
-          </div>
+        {path === "/kid/home" || path === "/kid/explore" || path.startsWith("/kid/book/") ? (
+          <nav
+            aria-label={t("readingRoom.nav")}
+            className="mx-auto flex max-w-7xl gap-3 px-4 pb-4 sm:px-8"
+          >
+            {[
+              { href: "/kid/home", label: "readingRoom.home" as const },
+              { href: "/kid/explore", label: "readingRoom.explore" as const },
+            ].map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                aria-current={path === item.href ? "page" : undefined}
+                className={cn(
+                  "inline-flex min-h-12 items-center gap-2 rounded-xl border px-5 text-sm font-extrabold",
+                  path === item.href
+                    ? "border-[var(--lk-highlight)] bg-[var(--lk-highlight)] text-[var(--lk-on-highlight)]"
+                    : "border-[var(--lk-border)] text-[var(--lk-text)]",
+                )}
+              >
+                {t(item.label)}
+              </Link>
+            ))}
+          </nav>
+        ) : (
+          libraryLink && (
+            <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-8">
+              <Link
+                href="/kid/home"
+                className="inline-flex min-h-touch items-center gap-2 text-sm font-bold text-[var(--lk-muted)] hover:text-[var(--lk-text)]"
+              >
+                <ArrowLeftIcon className="h-5 w-5" />
+                {t("kidFlow.backLibrary")}
+              </Link>
+            </div>
+          )
         )}
       </header>
       <main id="main" className="mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-8 sm:pt-10">

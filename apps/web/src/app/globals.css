@@ -29,8 +29,10 @@ body {
 /* Public website v2. Shared controls and semantic themes live in @linooks/ui. */
 .v2-marketing,
 .v2-auth-page {
-  --lk-accent: #65d6c2;
-  color: #f7f9ff;
+  --lk-accent: var(--lk-gold);
+  --lk-accent-hover: var(--lk-gold-hover);
+  --lk-on-accent: var(--lk-navy-dark);
+  color: #fff;
   background: var(--lk-sky-top);
   font-weight: 500;
 }
@@ -74,7 +76,7 @@ body {
   display: inline-flex;
   align-items: center;
   min-height: 48px;
-  color: #c4cde0;
+  color: var(--lk-line);
   transition: color 160ms;
 }
 .v2-header-nav a:hover {
@@ -108,7 +110,7 @@ body {
   height: 7px;
   border-radius: 50%;
   background: currentColor;
-  box-shadow: 0 0 0 5px #65d6c21a;
+  box-shadow: 0 0 0 5px color-mix(in srgb, var(--lk-gold) 10%, transparent);
 }
 .v2-hero h1 {
   margin-top: 24px;
@@ -124,7 +126,7 @@ body {
 .v2-hero-description {
   max-width: 490px;
   margin-top: 24px;
-  color: #bdc9de;
+  color: var(--lk-line);
   font-size: 18px;
   line-height: 1.75;
 }
@@ -151,7 +153,7 @@ body {
   flex-wrap: wrap;
   gap: 16px;
   margin-top: 24px;
-  color: #c4cde0;
+  color: var(--lk-line);
   font-size: 11px;
 }
 .v2-hero-assurance span {
@@ -173,14 +175,15 @@ body {
   width: 440px;
   height: 440px;
   border-radius: 50%;
-  background: #a6ded1;
-  box-shadow: 0 0 0 24px #a6ded108, 0 0 0 25px #a6ded126;
+  background: var(--lk-gold-soft);
+  box-shadow: 0 0 0 24px color-mix(in srgb, var(--lk-gold) 3%, transparent), 0 0 0 25px
+    color-mix(in srgb, var(--lk-gold) 15%, transparent);
 }
 .v2-hero-owl {
   position: relative;
   width: 440px;
   height: auto;
-  filter: drop-shadow(0 24px 24px #08101b33);
+  filter: drop-shadow(0 24px 24px color-mix(in srgb, var(--lk-navy-dark) 20%, transparent));
 }
 .v2-scene-star {
   position: absolute;
@@ -214,7 +217,7 @@ body {
   transform: rotate(5deg);
 }
 .v2-language-chip span {
-  color: #737e94;
+  color: var(--lk-navy-mid);
   padding-inline: 4px;
 }
 .v2-reading-chip {
@@ -238,8 +241,8 @@ body {
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: #e4f4ef;
-  color: #206450;
+  background: var(--lk-tint);
+  color: var(--lk-navy);
 }
 .v2-reading-chip strong {
   display: block;
@@ -248,12 +251,12 @@ body {
 }
 .v2-reading-chip div > span {
   display: block;
-  color: #58677e;
+  color: var(--lk-navy-mid);
   font-size: 12px;
   margin-top: 2px;
 }
 .v2-reading-chip > svg {
-  color: #aa7410;
+  color: var(--lk-gold-border);
   margin-left: 12px;
 }
 .v2-section-heading {
@@ -274,7 +277,7 @@ body {
 .v2-section-heading p:not(.v2-eyebrow) {
   margin-top: 16px;
   font-size: 16px;
-  color: #bdc9de;
+  color: var(--lk-line);
   line-height: 1.7;
 }
 .v2-learning-section {
@@ -290,7 +293,7 @@ body {
   padding: 32px;
   border: 1px solid #ffffff16;
   border-radius: 24px;
-  background: #ffffff04;
+  background: var(--lk-navy);
 }
 .v2-learning-card h3 {
   margin-top: 24px;
@@ -300,7 +303,7 @@ body {
 }
 .v2-learning-card p {
   margin-top: 12px;
-  color: #bdc9de;
+  color: var(--lk-line);
   font-size: 14px;
   line-height: 1.8;
 }
@@ -312,16 +315,16 @@ body {
   border-radius: 16px;
 }
 .v2-feature-read {
-  color: var(--lk-accent);
-  background: #65d6c21a;
+  color: var(--lk-line);
+  background: color-mix(in srgb, var(--lk-blue) 16%, transparent);
 }
 .v2-feature-listen {
-  color: #d0bcff;
-  background: #ae8cee1f;
+  color: var(--lk-line);
+  background: color-mix(in srgb, var(--lk-periwinkle) 12%, transparent);
 }
 .v2-feature-grow {
   color: var(--lk-gold);
-  background: #ffca581a;
+  background: color-mix(in srgb, var(--lk-gold) 10%, transparent);
 }
 .v2-step-number {
   position: absolute;
@@ -329,7 +332,7 @@ body {
   top: 40px;
   font-size: 12px;
   font-weight: 800;
-  color: #8e9db4;
+  color: var(--lk-line);
 }
 .v2-library {
   border-block: 1px solid #ffffff12;
@@ -381,7 +384,7 @@ body {
 .v2-download .lk-card {
   border: 0;
   border-radius: 32px;
-  background: #e8f3ee;
+  background: var(--lk-gold-soft);
   box-shadow: none;
 }
 .v2-download .lk-card::before {
@@ -396,7 +399,7 @@ body {
 .v2-site-footer {
   border-top: 1px solid #ffffff14;
   margin-top: 64px;
-  background: #080e1b33;
+  background: color-mix(in srgb, var(--lk-navy-dark) 20%, transparent);
 }
 .v2-site-footer figure {
   background: #ffffff04;
@@ -438,7 +441,7 @@ body {
   margin-top: 16px;
 }
 .v2-auth-story > p:not(.v2-eyebrow) {
-  color: #bdc9de;
+  color: var(--lk-line);
   font-size: 17px;
   line-height: 1.7;
   margin-top: 24px;
@@ -458,7 +461,7 @@ body {
   display: none;
 }
 .v2-auth-card :focus-visible {
-  outline-color: #175c4f;
+  outline-color: var(--lk-navy);
 }
 .v2-auth-card h1 {
   font-size: 28px;
@@ -478,7 +481,7 @@ body {
 }
 .v2-plan-card > p {
   font-size: 16px;
-  color: #4b5a70;
+  color: var(--lk-navy-mid);
 }
 .v2-plan-card li {
   line-height: 1.7;
@@ -494,7 +497,7 @@ body {
   box-shadow: none;
 }
 .v2-legal .v2-eyebrow {
-  color: #246b5b;
+  color: var(--lk-navy);
 }
 .v2-legal h1 {
   font-size: clamp(32px, 4vw, 48px);
@@ -508,7 +511,7 @@ body {
 }
 .v2-legal article > section {
   padding-block: 16px;
-  border-bottom: 1px solid #dce4e9;
+  border-bottom: 1px solid var(--lk-line);
 }
 @media (max-width: 1100px) {
   .v2-header-nav {
