@@ -19,6 +19,12 @@ export function formatDate(iso: string) {
   }).format(new Date(iso));
 }
 
+/** Current time as an offset timestamp (Asia/Bishkek, UTC+6). */
+export function nowOffset() {
+  const shifted = new Date(Date.now() + 6 * 60 * 60 * 1000);
+  return shifted.toISOString().replace(/\.\d{3}Z$/, "+06:00");
+}
+
 export function localeLabel(code: Locale) {
   if (code === "ky") return "Кыргызча";
   if (code === "ru") return "Русский";

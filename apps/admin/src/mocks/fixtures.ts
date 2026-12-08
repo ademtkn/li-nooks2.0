@@ -1,3 +1,4 @@
+import type { LibraryBook } from "@/lib/library-types";
 import {
   AdminDashboardStats,
   AppVersion,
@@ -16,9 +17,11 @@ import {
   Plan,
   ReportResult,
   School,
+  StoreItem,
   Subscription,
   TeacherProfile,
 } from "@linooks/contracts";
+import { freeAvatarFiles, paidAvatarFiles } from "@linooks/ui";
 
 /** Synthetic catalog. No real child or school records. */
 
@@ -33,6 +36,14 @@ export const levels = [
   Level.parse({ id: 2, code: "L2", title: "L2 · 6–8", minAge: 6, maxAge: 8 }),
   Level.parse({ id: 3, code: "L3", title: "L3 · 9–11", minAge: 9, maxAge: 11 }),
   Level.parse({ id: 4, code: "L4", title: "L4 · 12–14", minAge: 12, maxAge: 14 }),
+  Level.parse({ id: 5, code: "L5", title: "L5 · 4–6", minAge: 4, maxAge: 6 }),
+  Level.parse({ id: 6, code: "L6", title: "L6 · 5–7", minAge: 5, maxAge: 7 }),
+  Level.parse({ id: 7, code: "L7", title: "L7 · 7–9", minAge: 7, maxAge: 9 }),
+  Level.parse({ id: 8, code: "L8", title: "L8 · 8–10", minAge: 8, maxAge: 10 }),
+  Level.parse({ id: 9, code: "L9", title: "L9 · 10–12", minAge: 10, maxAge: 12 }),
+  Level.parse({ id: 10, code: "L10", title: "L10 · 11–13", minAge: 11, maxAge: 13 }),
+  Level.parse({ id: 11, code: "L11", title: "L11 · 13–15", minAge: 13, maxAge: 15 }),
+  Level.parse({ id: 12, code: "L12", title: "L12 · 14–16", minAge: 14, maxAge: 16 }),
 ];
 
 export const categories = [
@@ -196,6 +207,212 @@ export const books = [
     quiz: null,
     seriesTitle: null,
   }),
+  BookDetail.parse({
+    id: 5,
+    title: "Сары чымчык",
+    coverUrl: "https://cdn.li-nooks.kg/mock/covers/sary-chymchyk.jpg",
+    languageCode: "ky",
+    levelCode: "L6",
+    ageRating: "5-7",
+    readMinutes: 9,
+    pageCount: 10,
+    rating: 0,
+    hasAudio: false,
+    hasParentVoice: false,
+    hasQuiz: false,
+    status: "draft",
+    description: {
+      ky: "Сары чымчык тууралуу кыска жомок.",
+      ru: "Короткая сказка о жёлтой птичке.",
+      en: "A short draft about a yellow bird.",
+    },
+    author: aizada,
+    publisher: "Li-Nooks Press",
+    year: 2025,
+    categories: [animals],
+    topics: ["табият"],
+    quiz: null,
+    seriesTitle: null,
+  }),
+  BookDetail.parse({
+    id: 6,
+    title: "River Map",
+    coverUrl: "https://cdn.li-nooks.kg/mock/covers/river-map.jpg",
+    languageCode: "en",
+    levelCode: "L8",
+    ageRating: "8-10",
+    readMinutes: 12,
+    pageCount: 18,
+    rating: 4.1,
+    hasAudio: true,
+    hasParentVoice: false,
+    hasQuiz: false,
+    status: "published",
+    description: {
+      ky: "Дарыянын картасы боюнча окуу.",
+      ru: "Чтение по карте реки.",
+      en: "A published reader about a river map.",
+    },
+    author: elena,
+    publisher: "Li-Nooks Press",
+    year: 2026,
+    categories: [schoolCat],
+    topics: ["мектеп"],
+    quiz: null,
+    seriesTitle: null,
+  }),
+  BookDetail.parse({
+    id: 7,
+    title: "Снежный барс",
+    coverUrl: "https://cdn.li-nooks.kg/mock/covers/snow-leopard.jpg",
+    languageCode: "ru",
+    levelCode: "L12",
+    ageRating: "14-16",
+    readMinutes: 16,
+    pageCount: 22,
+    rating: 4.4,
+    hasAudio: false,
+    hasParentVoice: false,
+    hasQuiz: false,
+    status: "archived",
+    description: {
+      ky: "Архивдеги илбирс жомогу.",
+      ru: "Архивная сказка о снежном барсе.",
+      en: "An archived tale about a snow leopard.",
+    },
+    author: nurali,
+    publisher: "Ош Басма",
+    year: 2022,
+    categories: [animals],
+    topics: ["табият"],
+    quiz: null,
+    seriesTitle: null,
+  }),
+];
+
+const bookAdmin: Record<
+  number,
+  Pick<
+    LibraryBook,
+    "updatedAt" | "languageId" | "levelId" | "categoryIds" | "topicIds" | "authorId"
+  >
+> = {
+  1: {
+    updatedAt: "2026-11-02T10:00:00+06:00",
+    languageId: 1,
+    levelId: 1,
+    categoryIds: [1],
+    topicIds: [1],
+    authorId: 1,
+  },
+  2: {
+    updatedAt: "2026-10-12T08:20:00+06:00",
+    languageId: 2,
+    levelId: 2,
+    categoryIds: [1],
+    topicIds: [2],
+    authorId: 2,
+  },
+  3: {
+    updatedAt: "2026-12-01T14:15:00+06:00",
+    languageId: 3,
+    levelId: 3,
+    categoryIds: [3],
+    topicIds: [3],
+    authorId: 3,
+  },
+  4: {
+    updatedAt: "2026-09-04T16:40:00+06:00",
+    languageId: 1,
+    levelId: 4,
+    categoryIds: [2],
+    topicIds: [1],
+    authorId: 1,
+  },
+  5: {
+    updatedAt: "2026-12-06T11:05:00+06:00",
+    languageId: 1,
+    levelId: 6,
+    categoryIds: [2],
+    topicIds: [1],
+    authorId: 1,
+  },
+  6: {
+    updatedAt: "2026-12-07T09:10:00+06:00",
+    languageId: 3,
+    levelId: 8,
+    categoryIds: [3],
+    topicIds: [3],
+    authorId: 3,
+  },
+  7: {
+    updatedAt: "2026-08-19T13:25:00+06:00",
+    languageId: 2,
+    levelId: 12,
+    categoryIds: [2],
+    topicIds: [1],
+    authorId: 2,
+  },
+};
+
+export function librarySeed(): LibraryBook[] {
+  return books.map((book) => {
+    const meta = bookAdmin[book.id];
+    if (!meta) throw new Error(`Missing admin meta for book ${book.id}`);
+    return { ...book, ...meta, coverAssetKey: null };
+  });
+}
+
+/** Synthetic coin prices. docs/12 names the files and does not set a price. */
+const paidPriceByFile: Record<(typeof paidAvatarFiles)[number], number> = {
+  "Bee.png": 80,
+  "Cat.png": 80,
+  "Deer.png": 100,
+  "Eagle.png": 120,
+  "Hawk.png": 120,
+  "Horse.png": 140,
+  "Kurt.png": 160,
+  "Lion.png": 180,
+  "Robot.png": 200,
+  "Snow leopard.png": 220,
+  "Stork.png": 140,
+  "Turtle.png": 120,
+  "linooks.png": 240,
+};
+
+export type StoreCatalogRow = {
+  item: StoreItem;
+  set: "free" | "paid";
+  file: string;
+};
+
+export const storeCatalog: StoreCatalogRow[] = [
+  ...freeAvatarFiles.map((file, index) => ({
+    set: "free" as const,
+    file,
+    item: StoreItem.parse({
+      id: index + 1,
+      kind: "avatar",
+      name: file.replace(/\.png$/i, ""),
+      imageUrl: `https://cdn.li-nooks.kg/mock/avatars/free/${file}`,
+      price: 0,
+      owned: false,
+      equipped: false,
+    }),
+  })),
+  ...paidAvatarFiles.map((file, index) => ({
+    set: "paid" as const,
+    file,
+    item: StoreItem.parse({
+      id: freeAvatarFiles.length + index + 1,
+      kind: "avatar",
+      name: file.replace(/\.png$/i, ""),
+      imageUrl: `https://cdn.li-nooks.kg/mock/avatars/paid/${encodeURIComponent(file)}`,
+      price: paidPriceByFile[file],
+      owned: false,
+      equipped: false,
+    }),
+  })),
 ];
 
 export const revisions = [

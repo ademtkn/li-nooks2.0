@@ -14,14 +14,13 @@ export type SignedUpload = {
 
 export type UploadTicket = SignedUpload & { fileName: string };
 
-export async function requestSignedUpload(file: {
-  name: string;
-  type: string;
-  size: number;
-}): Promise<UploadTicket> {
-  await delay(120);
+let uploadSeq = 0;
+
+/** Signed-upload ticket. Bytes are never sent. */
+export function signUpload(file: { name: string; type: string; size: number }): UploadTicket {
+  uploadSeq += 1;
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-").slice(0, 80) || "file";
-  const assetKey = `books/draft/${Date.now()}-${safeName}`;
+  const assetKey = `books/draft/${Date.now()}-${uploadSeq}-${safeName}`;
   const contentType = file.type || "application/octet-stream";
   return {
     fileName: file.name,
@@ -29,7 +28,16 @@ export async function requestSignedUpload(file: {
     uploadUrl: `https://mock-s3.li-nooks.kg/${assetKey}?signature=mock`,
     method: "PUT",
     headers: { "Content-Type": contentType },
-    expiresAt: "2026-12-07T18:00:00+06:00",
+    expiresAt: "2026-12-08T18:00:00+06:00",
     queued: file.size > QUEUE_OVER_BYTES,
   };
+}
+
+export async function requestSignedUpload(file: {
+  name: string;
+  type: string;
+  size: number;
+}): Promise<UploadTicket> {
+  await delay(120);
+  return signUpload(file);
 }

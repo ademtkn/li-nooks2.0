@@ -8,10 +8,10 @@ Eski Directus'un yerine geçen, **kullanışlı** özel admin paneli.
 |---|---|
 | `/login` | Admin girişi (2FA destekli) |
 | `/` | Özet (AdminDashboardStats) |
-| `/books` | Kütüphane: filtre (dil/seviye/durum) + arama + toplu işlem |
+| `/books` | Kütüphane: filtre (dil/seviye/durum/kategori) + arama + satır ve toplu işlem |
 | `/books/new` | **Book Studio sihirbazı:** 1 Genel Bilgiler → 2 Sayfalar (sürükle-bırak) → 3 Ses (yükleme + TTS) → 4 Quiz (max 20 soru) → 5 Yayınla |
 | `/books/[id]/edit` | Düzenleme + revizyon geçmişi |
-| `/tools/languages` `/tools/levels` `/tools/categories` `/tools/authors` `/tools/publishers` `/tools/topics` | Araçlar |
+| `/tools/languages` `/tools/levels` `/tools/categories` `/tools/authors` `/tools/publishers` `/tools/topics` `/tools/store-items` | Araçlar ve avatar mağazası |
 | `/schools` `/schools/[id]` | Kurumlar + detay (sınıf/öğretmen/abonelik) |
 | `/plans` `/coupons` `/coin-settings` `/app-versions` `/home-sections` | Gelir ve sistem araçları |
 | `/wallet` | Gelir, abonelikler, faturalar |

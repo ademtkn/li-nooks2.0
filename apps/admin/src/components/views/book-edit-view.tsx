@@ -1,25 +1,30 @@
 "use client";
 
+import { BookStudio } from "@/components/book-studio";
 import { DataTable } from "@/components/data-table";
-import { LaterNote, PageHeader } from "@/components/page-header";
-import { Badge } from "@/components/ui/badge";
-import { bookStatusLabel, bookStatusTone, formatDate, localeLabel } from "@/lib/format";
+import { PageHeader } from "@/components/page-header";
+import { formatDate } from "@/lib/format";
+import { useLibrary } from "@/lib/library";
 import { useMockQuery } from "@/lib/use-mock-query";
-import { fetchBook, fetchRevisions } from "@/mocks/api";
-import { books, revisions } from "@/mocks/fixtures";
+import { fetchRevisions } from "@/mocks/api";
+import { revisions } from "@/mocks/fixtures";
 import Link from "next/link";
 
 export function BookEditView({ bookId }: { bookId: string }) {
   const id = Number(bookId);
-  const known = books.find((book) => book.id === id) ?? null;
-  const book = useMockQuery(["admin", "book", id], () => fetchBook(id), known);
+  const library = useLibrary();
+  const book = library.books.find((item) => item.id === id) ?? null;
   const history = useMockQuery(
     ["admin", "revisions", id],
     () => fetchRevisions(id),
     revisions.filter((item) => item.bookId === id),
   );
 
-  if (!book) {
+  if (!book && !library.ready) {
+    return <PageHeader title="Kitap" description="Katalog açılıyor…" />;
+  }
+
+  if (!Number.isInteger(id) || id <= 0 || !book) {
     return (
       <div className="space-y-3">
         <PageHeader title="Kitap bulunamadı" />
@@ -31,25 +36,9 @@ export function BookEditView({ bookId }: { bookId: string }) {
   }
 
   return (
-    <div className="space-y-6">
-      <PageHeader
-        title={book.title}
-        description={`${localeLabel(book.languageCode)} · ${book.levelCode} · ${book.author?.name ?? "Yazar yok"}`}
-        actions={<Badge tone={bookStatusTone(book.status)}>{bookStatusLabel(book.status)}</Badge>}
-      />
-      <LaterNote>
-        Düzenleme sihirbazı Hafta 2'de bu sayfaya bağlanır. Yeni kayıt için{" "}
-        <Link className="underline" href="/books/new">
-          Book Studio
-        </Link>
-        .
-      </LaterNote>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <Info label="Sayfa" value={String(book.pageCount)} />
-        <Info label="Ses" value={book.hasAudio ? "Var" : "Yok"} />
-        <Info label="Quiz" value={book.quiz ? `${book.quiz.questionCount} soru` : "Yok"} />
-      </div>
-      <div className="space-y-3">
+    <div className="space-y-8">
+      <BookStudio book={book} />
+      <section className="space-y-3">
         <h2 className="text-sm font-semibold">Revizyonlar</h2>
         <DataTable
           rows={history}
@@ -61,16 +50,7 @@ export function BookEditView({ bookId }: { bookId: string }) {
             { key: "at", header: "Tarih", cell: (item) => formatDate(item.createdAt) },
           ]}
         />
-      </div>
-    </div>
-  );
-}
-
-function Info({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-card border border-slate-200 bg-white px-4 py-3">
-      <p className="text-xs text-slate-500">{label}</p>
-      <p className="text-sm font-medium">{value}</p>
+      </section>
     </div>
   );
 }

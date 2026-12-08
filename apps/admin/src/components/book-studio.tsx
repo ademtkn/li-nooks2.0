@@ -1,105 +1,248 @@
 "use client";
 
-import { LaterNote, PageHeader } from "@/components/page-header";
+import { PageHeader } from "@/components/page-header";
 import { SignedDropzone } from "@/components/signed-dropzone";
+import { StudioPages } from "@/components/studio-pages";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  type StudioForm,
+  collectErrors,
+  emptyForm,
+  formFromBook,
+  toLibraryBook,
+} from "@/lib/book-form";
 import { cn } from "@/lib/cn";
-import { authors, languages, levels } from "@/mocks/fixtures";
+import { bookStatusLabel, bookStatusTone, formatDate, nowOffset } from "@/lib/format";
+import { useLibrary } from "@/lib/library";
+import type { LibraryBook } from "@/lib/library-types";
+import {
+  type StudioPersisted,
+  type StudioStep,
+  draftKey,
+  readDraft,
+  writeDraft,
+} from "@/lib/studio-draft";
+import { authors, categories, languages, levels, publishers, topics } from "@/mocks/fixtures";
 import type { UploadTicket } from "@/mocks/uploads";
-import { type ReactNode, useEffect, useState } from "react";
+import type { Category, Locale } from "@linooks/contracts";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
-const STEPS = [
-  { id: 1, title: "Genel Bilgiler", hint: "BookUpsertRequest" },
-  { id: 2, title: "Sayfalar", hint: "Görsel + sıra" },
-  { id: 3, title: "Ses", hint: "Dosya + TTS" },
-  { id: 4, title: "Quiz", hint: "En fazla 20 soru" },
-  { id: 5, title: "Yayınla", hint: "Kontrol" },
-] as const;
+const STEPS: { id: StudioStep; title: string; hint: string; locked: boolean }[] = [
+  { id: 1, title: "Genel Bilgiler", hint: "Zorunlu alanlar", locked: false },
+  { id: 2, title: "Sayfalar", hint: "Sıra ve metin", locked: false },
+  { id: 3, title: "Ses", hint: "Hafta 3'te geliyor", locked: true },
+  { id: 4, title: "Quiz", hint: "Hafta 3'te geliyor", locked: true },
+  { id: 5, title: "Yayınla", hint: "Hafta 3'te geliyor", locked: true },
+];
 
-type StepId = (typeof STEPS)[number]["id"];
-
-type StudioDraft = {
-  step: StepId;
-  cover: UploadTicket | null;
-  pages: UploadTicket[];
-  audio: UploadTicket | null;
-};
-
-const STORAGE_KEY = "ln_book_studio_draft";
-const EMPTY: StudioDraft = { step: 1, cover: null, pages: [], audio: null };
-
-function isStep(value: unknown): value is StepId {
-  return value === 1 || value === 2 || value === 3 || value === 4 || value === 5;
-}
-
-function isTicket(value: unknown): value is UploadTicket {
-  if (!value || typeof value !== "object") return false;
-  const ticket = value as UploadTicket;
-  return typeof ticket.assetKey === "string" && typeof ticket.fileName === "string";
-}
-
-function readDraft(): StudioDraft | null {
-  try {
-    const raw = sessionStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const value = JSON.parse(raw) as Partial<StudioDraft>;
-    if (!isStep(value.step)) return null;
-    return {
-      step: value.step,
-      cover: isTicket(value.cover) ? value.cover : null,
-      pages: Array.isArray(value.pages) ? value.pages.filter(isTicket) : [],
-      audio: isTicket(value.audio) ? value.audio : null,
-    };
-  } catch {
-    return null;
-  }
-}
+const LOCALES: { id: Locale; label: string }[] = [
+  { id: "ky", label: "Кыргызча" },
+  { id: "ru", label: "Русский" },
+  { id: "en", label: "English" },
+];
 
 const fieldClass =
-  "flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-brand-text disabled:cursor-not-allowed disabled:bg-slate-50";
+  "flex h-10 w-full rounded-md border border-slate-200 bg-white px-3 text-sm text-brand-text";
 
-export function BookStudio() {
-  const [draft, setDraft] = useState<StudioDraft>(EMPTY);
+function categoryLabel(category: Category) {
+  return category.title.ky || category.title.en || category.title.ru || "Kategori";
+}
+
+export function BookStudio({ book }: { book?: LibraryBook }) {
+  const router = useRouter();
+  const library = useLibrary();
+  const [step, setStep] = useState<StudioStep>(1);
+  const [form, setForm] = useState<StudioForm>(() => (book ? formFromBook(book) : emptyForm()));
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [ready, setReady] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [assignedId, setAssignedId] = useState<number | null>(book?.id ?? null);
+  const [locale, setLocale] = useState<Locale>("ky");
+  const [categoryDraft, setCategoryDraft] = useState("");
+  const [topicDraft, setTopicDraft] = useState("");
+  const [coverPreview, setCoverPreview] = useState<string | null>(book?.coverUrl ?? null);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
+  const loadedFor = useRef<number | "new" | null>(null);
 
   useEffect(() => {
-    setDraft(readDraft() ?? EMPTY);
+    if (!library.ready) return;
+    const token = book?.id ?? "new";
+    if (loadedFor.current === token) return;
+    loadedFor.current = token;
+    const saved = readDraft(draftKey(book?.id));
+    if (saved) {
+      const listWon = Boolean(book && saved.savedAt && book.updatedAt > saved.savedAt);
+      setForm(listWon && book ? { ...saved.form, status: book.status } : saved.form);
+      setStep(saved.step);
+      setNotice(saved.savedAt ? `Taslak açıldı · ${formatDate(saved.savedAt)}` : "Taslak açıldı.");
+    }
     setReady(true);
-  }, []);
+  }, [library.ready, book]);
 
   useEffect(() => {
     if (!ready) return;
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...draft, status: "draft" }));
-  }, [draft, ready]);
+    const handle = window.setTimeout(() => {
+      writeDraft(draftKey(book?.id ?? assignedId ?? undefined), snapshot(step, form));
+    }, 400);
+    return () => window.clearTimeout(handle);
+  }, [form, step, ready, book?.id, assignedId]);
 
-  function go(step: StepId) {
-    setDraft((current) => ({ ...current, step }));
+  function snapshot(nextStep: StudioStep, nextForm: StudioForm): StudioPersisted {
+    return { step: nextStep, form: nextForm, savedAt: nowOffset() };
+  }
+
+  function remember(nextStep: StudioStep, message: string) {
+    const wrote = writeDraft(
+      draftKey(book?.id ?? assignedId ?? undefined),
+      snapshot(nextStep, form),
+    );
+    setNotice(wrote ? message : "Taslak sığmadı. Bu tarayıcının kaydı dolu.");
+  }
+
+  function go(next: StudioStep) {
+    if (step === 1 && next === 2) {
+      const nextErrors = collectErrors(form);
+      if (Object.keys(nextErrors).length > 0) {
+        setErrors(nextErrors);
+        setNotice("Adım 2 için kırmızı alanları düzeltin.");
+        return;
+      }
+    }
+    setErrors({});
+    setStep(next);
+    remember(next, "Taslak kaydedildi.");
+  }
+
+  function saveCatalog() {
+    const id =
+      book?.id ?? assignedId ?? library.books.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+    writeDraft(draftKey(book?.id), snapshot(step, form));
+    const previous = book ?? library.books.find((item) => item.id === id) ?? null;
+    const next = toLibraryBook(form, id, previous);
+    if (!next) {
+      setErrors(collectErrors(form));
+      setNotice("Taslak bu tarayıcıya yazıldı. Listeye almak için kırmızı alanları düzeltin.");
+      return;
+    }
+    library.upsert(next);
+    writeDraft(draftKey(next.id), snapshot(step, form));
+    setAssignedId(next.id);
+    setNotice("Taslak kaydedildi.");
+    if (!book) router.replace(`/books/${next.id}/edit`);
+  }
+
+  function patch(partial: Partial<StudioForm>, ...clear: string[]) {
+    setForm((current) => ({ ...current, ...partial }));
+    if (clear.length === 0) return;
+    setErrors((current) => {
+      const next = { ...current };
+      for (const key of clear) delete next[key];
+      return next;
+    });
+  }
+
+  const allCategories = [...categories, ...form.extraCategories];
+  const allTopics = [...topics, ...form.extraTopics];
+
+  function addCategory() {
+    const name = categoryDraft.trim();
+    if (!name) return;
+    if (form.categoryIds.length >= 10) {
+      setErrors((current) => ({ ...current, categoryIds: "En fazla 10 kategori seçilebilir." }));
+      return;
+    }
+    const id = Math.max(0, ...allCategories.map((item) => item.id)) + 1;
+    const created = {
+      id,
+      title: { ky: name, ru: name, en: name },
+      iconUrl: null,
+      order: 99,
+    } satisfies Category;
+    patch(
+      {
+        extraCategories: [...form.extraCategories, created],
+        categoryIds: [...form.categoryIds, id],
+      },
+      "categoryIds",
+    );
+    setCategoryDraft("");
+  }
+
+  function addTopic() {
+    const title = topicDraft.trim();
+    if (!title) return;
+    if (form.topicIds.length >= 20) {
+      setErrors((current) => ({ ...current, topicIds: "En fazla 20 konu seçilebilir." }));
+      return;
+    }
+    const id = Math.max(0, ...allTopics.map((item) => item.id)) + 1;
+    patch(
+      {
+        extraTopics: [...form.extraTopics, { id, title }],
+        topicIds: [...form.topicIds, id],
+      },
+      "topicIds",
+    );
+    setTopicDraft("");
+  }
+
+  function onCover(ticket: UploadTicket, file: File) {
+    patch(
+      {
+        cover: { fileName: ticket.fileName, assetKey: ticket.assetKey, queued: ticket.queued },
+      },
+      "coverAssetKey",
+    );
+    setCoverPreview((current) => {
+      if (current?.startsWith("blob:")) URL.revokeObjectURL(current);
+      return URL.createObjectURL(file);
+    });
   }
 
   return (
-    <div className="space-y-6">
+    <form
+      className="space-y-6"
+      onSubmit={(event) => {
+        event.preventDefault();
+        saveCatalog();
+      }}
+    >
       <PageHeader
-        title="Book Studio"
-        description="Beş adımlık çerçeve. Alanlar Hafta 2–4'te doldurulacak. Taslak bu tarayıcıda durur."
-        actions={<Badge tone="warn">Taslak</Badge>}
+        title={book ? book.title : "Book Studio"}
+        description={
+          book
+            ? "Düzenleme. Adım 1 ve 2 kayda geçer. Adım 3–5 kilitli."
+            : "Yeni kitap. Adım 1 ve 2 kayda geçer. Adım 3–5 kilitli."
+        }
+        actions={
+          <>
+            <Button asChild variant="outline">
+              <Link href="/books">Kitaplar</Link>
+            </Button>
+            <Badge tone={bookStatusTone(form.status)}>{bookStatusLabel(form.status)}</Badge>
+          </>
+        }
       />
       <ol className="grid gap-2 sm:grid-cols-5">
-        {STEPS.map((step) => {
-          const current = draft.step === step.id;
+        {STEPS.map((item) => {
+          const current = step === item.id;
           return (
-            <li key={step.id}>
+            <li key={item.id}>
               <button
                 type="button"
                 aria-current={current ? "step" : undefined}
-                onClick={() => go(step.id)}
+                onClick={() => go(item.id)}
                 className={cn(
-                  "w-full rounded-md border px-3 py-2 text-left",
+                  "h-full w-full rounded-md border px-3 py-2 text-left",
                   current ? "border-brand-accent bg-white" : "border-slate-200 bg-white/70",
                 )}
               >
-                <span className="block text-xs text-slate-500">Adım {step.id}</span>
-                <span className="block text-sm font-medium">{step.title}</span>
+                <span className="block text-xs text-slate-500">Adım {item.id}</span>
+                <span className="block text-sm font-medium">{item.title}</span>
+                <span className="block text-xs text-slate-500">{item.hint}</span>
               </button>
             </li>
           );
@@ -107,71 +250,155 @@ export function BookStudio() {
       </ol>
 
       <section className="rounded-card border border-slate-200 bg-white p-5">
-        {draft.step === 1 ? (
+        {step === 1 ? (
           <GeneralStep
-            cover={draft.cover}
-            onCover={(cover) => setDraft((c) => ({ ...c, cover }))}
+            form={form}
+            errors={errors}
+            categories={allCategories}
+            topics={allTopics}
+            locale={locale}
+            categoryDraft={categoryDraft}
+            topicDraft={topicDraft}
+            coverPreview={coverPreview}
+            onLocale={setLocale}
+            onCategoryDraft={setCategoryDraft}
+            onTopicDraft={setTopicDraft}
+            onAddCategory={addCategory}
+            onAddTopic={addTopic}
+            onCover={onCover}
+            onPatch={patch}
           />
         ) : null}
-        {draft.step === 2 ? (
-          <PagesStep
-            pages={draft.pages}
-            onAdd={(ticket) => setDraft((c) => ({ ...c, pages: [...c.pages, ticket] }))}
-            onMove={(index, direction) =>
-              setDraft((current) => {
-                const pages = current.pages.slice();
-                const target = index + direction;
-                const item = pages[index];
-                if (!item || target < 0 || target >= pages.length) return current;
-                pages.splice(index, 1);
-                pages.splice(target, 0, item);
-                return { ...current, pages };
-              })
-            }
-            onRemove={(assetKey) =>
-              setDraft((current) => ({
-                ...current,
-                pages: current.pages.filter((page) => page.assetKey !== assetKey),
-              }))
-            }
+        {step === 2 ? (
+          <div className="space-y-3">
+            {book && form.pages.length === 0 ? (
+              <p className="text-sm text-slate-500">
+                Katalogda {book.pageCount} sayfa yazılı. Kayıtlı görsel yok. Görsel eklenince sayfa
+                sayısı, eklenenlerin adedi olur.
+              </p>
+            ) : null}
+            <StudioPages
+              pages={form.pages}
+              previews={previews}
+              onPages={(pages) => patch({ pages })}
+              onPreview={(id, url) => setPreviews((current) => ({ ...current, [id]: url }))}
+              onForget={(id) =>
+                setPreviews((current) => {
+                  const next = { ...current };
+                  const url = next[id];
+                  if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+                  delete next[id];
+                  return next;
+                })
+              }
+            />
+          </div>
+        ) : null}
+        {step === 3 ? (
+          <LockedStep
+            title="Ses"
+            body="Ses dosyası ve TTS kuyruğu bu adımda açılacak. Sayfa metinleri adım 2'de duruyor."
           />
         ) : null}
-        {draft.step === 3 ? (
-          <AudioStep audio={draft.audio} onAudio={(audio) => setDraft((c) => ({ ...c, audio }))} />
+        {step === 4 ? (
+          <LockedStep
+            title="Quiz"
+            body="Quiz oluşturucu en fazla 20 soru ile bu adımda açılacak."
+          />
         ) : null}
-        {draft.step === 4 ? <QuizStep /> : null}
-        {draft.step === 5 ? <PublishStep draft={draft} /> : null}
+        {step === 5 ? (
+          <LockedStep
+            title="Yayınla"
+            body="Yayın kontrolü bu adımda açılacak. Taslağı şimdilik kaydedebilir veya listeden yayınlayabilirsiniz."
+          />
+        ) : null}
       </section>
 
-      <div className="flex justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <Button
+          type="button"
           variant="outline"
-          disabled={draft.step === 1}
-          onClick={() => go((draft.step - 1) as StepId)}
+          disabled={step === 1}
+          onClick={() => go((step - 1) as StudioStep)}
         >
           Geri
         </Button>
-        <Button disabled={draft.step === 5} onClick={() => go((draft.step + 1) as StepId)}>
-          İleri
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <p className="text-xs text-slate-500" aria-live="polite">
+            {notice}
+          </p>
+          <Button type="submit" variant="secondary">
+            Taslak olarak kaydet
+          </Button>
+          <Button type="button" disabled={step === 5} onClick={() => go((step + 1) as StudioStep)}>
+            İleri
+          </Button>
+        </div>
       </div>
-    </div>
+    </form>
   );
 }
 
 function GeneralStep({
-  cover,
+  form,
+  errors,
+  categories: categoryOptions,
+  topics: topicOptions,
+  locale,
+  categoryDraft,
+  topicDraft,
+  coverPreview,
+  onLocale,
+  onCategoryDraft,
+  onTopicDraft,
+  onAddCategory,
+  onAddTopic,
   onCover,
-}: { cover: UploadTicket | null; onCover: (ticket: UploadTicket) => void }) {
+  onPatch,
+}: {
+  form: StudioForm;
+  errors: Record<string, string>;
+  categories: Category[];
+  topics: { id: number; title: string }[];
+  locale: Locale;
+  categoryDraft: string;
+  topicDraft: string;
+  coverPreview: string | null;
+  onLocale: (locale: Locale) => void;
+  onCategoryDraft: (value: string) => void;
+  onTopicDraft: (value: string) => void;
+  onAddCategory: () => void;
+  onAddTopic: () => void;
+  onCover: (ticket: UploadTicket, file: File) => void;
+  onPatch: (partial: Partial<StudioForm>, ...clear: string[]) => void;
+}) {
+  const active = form.status === "published";
   return (
     <div className="space-y-4">
-      <LaterNote>Genel alanlar kilitli. Kayıt Hafta 2'de POST /admin/books ile açılır.</LaterNote>
-      <fieldset disabled className="grid gap-4 sm:grid-cols-2">
-        <Field label="Başlık">
-          <input className={fieldClass} placeholder="Hafta 2" />
+      {Object.keys(errors).length > 0 ? (
+        <p className="text-sm text-brand-danger">Kırmızı alanları düzeltin.</p>
+      ) : null}
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Başlık" error={errors.title}>
+          <input
+            className={controlClass(errors.title)}
+            value={form.title}
+            aria-label="Başlık"
+            aria-invalid={Boolean(errors.title)}
+            onChange={(event) => onPatch({ title: event.target.value }, "title")}
+          />
         </Field>
-        <Field label="Dil">
-          <select className={fieldClass} defaultValue="">
+        <Field label="Dil" error={errors.languageId}>
+          <select
+            className={controlClass(errors.languageId)}
+            aria-label="Dil"
+            aria-invalid={Boolean(errors.languageId)}
+            value={form.languageId ?? ""}
+            onChange={(event) => {
+              const value = Number(event.target.value);
+              onPatch({ languageId: value || null }, "languageId");
+            }}
+          >
             <option value="">Seçin</option>
             {languages.map((language) => (
               <option key={language.id} value={language.id}>
@@ -180,8 +407,24 @@ function GeneralStep({
             ))}
           </select>
         </Field>
-        <Field label="Seviye">
-          <select className={fieldClass} defaultValue="">
+        <Field label="Seviye" error={errors.levelId}>
+          <select
+            className={controlClass(errors.levelId)}
+            aria-label="Seviye"
+            aria-invalid={Boolean(errors.levelId)}
+            value={form.levelId ?? ""}
+            onChange={(event) => {
+              const level = levels.find((item) => item.id === Number(event.target.value));
+              onPatch(
+                {
+                  levelId: level?.id ?? null,
+                  ageRating: level ? `${level.minAge}–${level.maxAge}` : form.ageRating,
+                },
+                "levelId",
+                "ageRating",
+              );
+            }}
+          >
             <option value="">Seçin</option>
             {levels.map((level) => (
               <option key={level.id} value={level.id}>
@@ -190,12 +433,27 @@ function GeneralStep({
             ))}
           </select>
         </Field>
-        <Field label="Yaş">
-          <input className={fieldClass} placeholder="3-5" />
+        <Field label="Yaş grubu" error={errors.ageRating}>
+          <input
+            className={controlClass(errors.ageRating)}
+            value={form.ageRating}
+            aria-label="Yaş grubu"
+            aria-invalid={Boolean(errors.ageRating)}
+            placeholder="6–8"
+            onChange={(event) => onPatch({ ageRating: event.target.value }, "ageRating")}
+          />
         </Field>
-        <Field label="Yazar">
-          <select className={fieldClass} defaultValue="">
-            <option value="">Seçin</option>
+        <Field label="Yazar" error={errors.authorId}>
+          <select
+            className={controlClass(errors.authorId)}
+            aria-label="Yazar"
+            value={form.authorId ?? ""}
+            onChange={(event) => {
+              const value = Number(event.target.value);
+              onPatch({ authorId: value || null }, "authorId");
+            }}
+          >
+            <option value="">Yok</option>
             {authors.map((author) => (
               <option key={author.id} value={author.id}>
                 {author.name}
@@ -203,180 +461,224 @@ function GeneralStep({
             ))}
           </select>
         </Field>
-        <Field label="Yayınevi">
-          <input className={fieldClass} placeholder="Hafta 2" />
+        <Field label="Yayınevi" error={errors.publisher}>
+          <input
+            className={controlClass(errors.publisher)}
+            list="studio-publishers"
+            aria-label="Yayınevi"
+            value={form.publisher}
+            onChange={(event) => onPatch({ publisher: event.target.value }, "publisher")}
+          />
+          <datalist id="studio-publishers">
+            {publishers.map((publisher) => (
+              <option key={publisher.id} value={publisher.name} />
+            ))}
+          </datalist>
         </Field>
-        <Field label="Yıl">
-          <input className={fieldClass} inputMode="numeric" placeholder="2026" />
+        <Field label="Yıl" error={errors.year}>
+          <input
+            className={controlClass(errors.year)}
+            inputMode="numeric"
+            aria-label="Yıl"
+            aria-invalid={Boolean(errors.year)}
+            placeholder="2026"
+            value={form.year}
+            onChange={(event) => onPatch({ year: event.target.value }, "year")}
+          />
         </Field>
-        <Field label="Seri">
-          <input className={fieldClass} placeholder="Hafta 2" />
-        </Field>
-        <Field label="Kategoriler">
-          <input className={fieldClass} placeholder="En fazla 10" />
-        </Field>
-        <Field label="Konular">
-          <input className={fieldClass} placeholder="En fazla 20" />
-        </Field>
-        <div className="sm:col-span-2">
-          <Field label="Açıklama (KY / RU / EN)">
-            <textarea
-              disabled
-              rows={3}
-              className="w-full rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-sm"
-              placeholder="Üç dil Hafta 2'de"
-            />
-          </Field>
-        </div>
-      </fieldset>
-      <SignedDropzone
-        label={cover ? cover.fileName : "Kapak görseli"}
-        hint="Dosya tarayıcıda kalır. Mock, S3'e imzalı PUT adresi döner ve göndermez."
-        accept="image/*"
-        onSigned={onCover}
-      />
-      {cover ? <TicketLine ticket={cover} /> : null}
-    </div>
-  );
-}
-
-function PagesStep({
-  pages,
-  onAdd,
-  onMove,
-  onRemove,
-}: {
-  pages: UploadTicket[];
-  onAdd: (ticket: UploadTicket) => void;
-  onMove: (index: number, direction: -1 | 1) => void;
-  onRemove: (assetKey: string) => void;
-}) {
-  return (
-    <div className="space-y-4">
-      <LaterNote>
-        Sürükle-bırak sıralama Hafta 2. Şimdilik yukarı ve aşağı. Uç: POST /admin/books/{"{id}"}
-        /pages
-      </LaterNote>
-      <SignedDropzone
-        label="Sayfa görseli ekle"
-        hint="Her dosya için imzalı adres alınır. 8 MB üstü kuyruk olarak işaretlenir."
-        accept="image/*"
-        onSigned={onAdd}
-      />
-      {pages.length === 0 ? (
-        <p className="text-sm text-slate-500">Henüz sayfa yok.</p>
-      ) : (
-        <ol className="space-y-2">
-          {pages.map((page, index) => (
-            <li
-              key={page.assetKey}
-              className="flex items-center gap-2 rounded-md border border-slate-200 px-3 py-2"
+        <Field label="Durum">
+          <div className="flex h-10 items-center gap-3">
+            <button
+              type="button"
+              role="switch"
+              aria-checked={active}
+              aria-label="Aktif"
+              onClick={() => onPatch({ status: active ? "draft" : "published" })}
+              className={cn(
+                "relative h-6 w-11 rounded-full transition",
+                active ? "bg-brand-success" : "bg-slate-300",
+              )}
             >
-              <span className="w-6 text-sm text-slate-500">{index + 1}</span>
-              <span className="min-w-0 flex-1 truncate text-sm">{page.fileName}</span>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={index === 0}
-                onClick={() => onMove(index, -1)}
-              >
-                Yukarı
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={index === pages.length - 1}
-                onClick={() => onMove(index, 1)}
-              >
-                Aşağı
-              </Button>
-              <Button size="sm" variant="ghost" onClick={() => onRemove(page.assetKey)}>
-                Sil
-              </Button>
-            </li>
-          ))}
-        </ol>
-      )}
-    </div>
-  );
-}
+              <span
+                className={cn(
+                  "absolute top-0.5 h-5 w-5 rounded-full bg-white transition",
+                  active ? "left-5" : "left-0.5",
+                )}
+              />
+            </button>
+            <span className="text-sm">
+              {form.status === "published"
+                ? "Aktif · yayında"
+                : form.status === "archived"
+                  ? "Pasif · arşiv"
+                  : "Pasif · taslak"}
+            </span>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              disabled={form.status === "archived"}
+              onClick={() => onPatch({ status: "archived" })}
+            >
+              Arşive al
+            </Button>
+          </div>
+        </Field>
+      </div>
 
-function AudioStep({
-  audio,
-  onAudio,
-}: { audio: UploadTicket | null; onAudio: (ticket: UploadTicket) => void }) {
-  return (
-    <div className="space-y-4">
-      <LaterNote>TTS kuyruğu Hafta 3. Uç: POST /admin/books/{"{id}"}/pages/tts</LaterNote>
-      <SignedDropzone
-        label={audio ? audio.fileName : "Ses dosyası"}
-        hint="Ses buradan S3 imzalı adrese gidecek. Mock gönderim yapmaz."
-        accept="audio/*"
-        onSigned={onAudio}
-      />
-      {audio ? <TicketLine ticket={audio} /> : null}
-      <div className="flex flex-wrap items-end gap-3">
-        <label className="space-y-1 text-sm">
-          <span className="font-medium">TTS dili</span>
-          <select disabled className={fieldClass} defaultValue="ky">
-            <option value="ky">Кыргызча</option>
-            <option value="ru">Русский</option>
-            <option value="en">English</option>
-          </select>
-        </label>
-        <Button disabled>TTS kuyruğuna al</Button>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="Kategoriler" error={errors.categoryIds}>
+          <ul className="max-h-40 space-y-1 overflow-auto rounded-md border border-slate-200 p-2">
+            {categoryOptions.map((category) => (
+              <li key={category.id}>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.categoryIds.includes(category.id)}
+                    onChange={() => {
+                      const selected = form.categoryIds.includes(category.id)
+                        ? form.categoryIds.filter((id) => id !== category.id)
+                        : [...form.categoryIds, category.id].slice(0, 10);
+                      onPatch({ categoryIds: selected }, "categoryIds");
+                    }}
+                  />
+                  {categoryLabel(category)}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            <input
+              className={fieldClass}
+              value={categoryDraft}
+              aria-label="Yeni kategori"
+              placeholder="Hızlı ekle"
+              onChange={(event) => onCategoryDraft(event.target.value)}
+            />
+            <Button type="button" variant="outline" onClick={onAddCategory}>
+              Ekle
+            </Button>
+          </div>
+        </Field>
+        <Field label="Konular" error={errors.topicIds}>
+          <ul className="max-h-40 space-y-1 overflow-auto rounded-md border border-slate-200 p-2">
+            {topicOptions.map((topic) => (
+              <li key={topic.id}>
+                <label className="flex items-center gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={form.topicIds.includes(topic.id)}
+                    onChange={() => {
+                      const selected = form.topicIds.includes(topic.id)
+                        ? form.topicIds.filter((id) => id !== topic.id)
+                        : [...form.topicIds, topic.id].slice(0, 20);
+                      onPatch({ topicIds: selected }, "topicIds");
+                    }}
+                  />
+                  {topic.title}
+                </label>
+              </li>
+            ))}
+          </ul>
+          <div className="flex gap-2">
+            <input
+              className={fieldClass}
+              value={topicDraft}
+              aria-label="Yeni konu"
+              placeholder="Hızlı ekle"
+              onChange={(event) => onTopicDraft(event.target.value)}
+            />
+            <Button type="button" variant="outline" onClick={onAddTopic}>
+              Ekle
+            </Button>
+          </div>
+        </Field>
+      </div>
+
+      <Field label="Açıklama" error={errors.description}>
+        <div className="flex gap-1">
+          {LOCALES.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              aria-pressed={locale === item.id}
+              onClick={() => onLocale(item.id)}
+              className={cn(
+                "rounded-md px-3 py-1 text-sm",
+                locale === item.id ? "bg-brand-dark text-white" : "bg-slate-100 text-brand-text",
+              )}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+        <textarea
+          rows={4}
+          aria-label={`Açıklama ${locale}`}
+          className="w-full rounded-md border border-slate-200 px-3 py-2 text-sm"
+          value={form.description[locale]}
+          onChange={(event) =>
+            onPatch(
+              { description: { ...form.description, [locale]: event.target.value } },
+              "description",
+            )
+          }
+        />
+      </Field>
+
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
+        <div className="space-y-2">
+          <SignedDropzone
+            label={form.cover ? form.cover.fileName : "Kapak görseli"}
+            hint="Dosya tarayıcıda kalır. Mock, S3'e imzalı PUT adresi döner ve göndermez."
+            accept="image/*"
+            onSigned={onCover}
+          />
+          <p className="text-xs text-slate-500">
+            Önizleme 3:4 çerçevede gösterilir. Otomatik kırpma Hafta 3'te kayda işlenecek; dosyanın
+            kendisi şimdilik kırpılmaz.
+          </p>
+          {form.cover ? (
+            <p className="break-all text-xs text-slate-500">
+              {form.cover.queued ? "Kuyruk (mock)" : "İmzalı PUT hazır, gönderilmedi"} ·{" "}
+              {form.cover.assetKey}
+            </p>
+          ) : null}
+        </div>
+        <div className="overflow-hidden rounded-md border border-slate-200 bg-slate-100">
+          {coverPreview ? (
+            <img src={coverPreview} alt="" className="aspect-[3/4] w-full object-cover" />
+          ) : (
+            <div className="flex aspect-[3/4] items-center justify-center px-2 text-center text-xs text-slate-500">
+              Kapak önizlemesi
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
-function QuizStep() {
+function LockedStep({ title, body }: { title: string; body: string }) {
   return (
-    <div className="space-y-3">
-      <LaterNote>Quiz oluşturucu Hafta 4. Sözleşme: QuizUpsertRequest, en fazla 20 soru.</LaterNote>
-      <p className="text-sm text-slate-600">Henüz soru yok.</p>
-      <Button disabled>Soru ekle</Button>
+    <div className="space-y-2">
+      <Badge tone="warn">Hafta 3'te geliyor</Badge>
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <p className="max-w-xl text-sm text-slate-600">{body}</p>
     </div>
   );
 }
 
-function PublishStep({ draft }: { draft: StudioDraft }) {
-  const rows = [
-    ["Kapak", draft.cover ? draft.cover.assetKey : "Yok"],
-    ["Sayfa", String(draft.pages.length)],
-    ["Ses", draft.audio ? "Var" : "Yok"],
-    ["Quiz", "Hafta 4"],
-    ["Durum", "Taslak"],
-  ];
-  return (
-    <div className="space-y-4">
-      <LaterNote>Yayın Hafta 4. Uç: POST /admin/books/{"{id}"}/publish</LaterNote>
-      <dl className="grid gap-2 sm:grid-cols-2">
-        {rows.map(([label, value]) => (
-          <div key={label} className="rounded-md bg-slate-50 px-3 py-2">
-            <dt className="text-xs text-slate-500">{label}</dt>
-            <dd className="truncate text-sm font-medium">{value}</dd>
-          </div>
-        ))}
-      </dl>
-      <Button disabled>Yayınla</Button>
-    </div>
-  );
-}
-
-function Field({ label, children }: { label: string; children: ReactNode }) {
+function Field({ label, error, children }: { label: string; error?: string; children: ReactNode }) {
   return (
     <div className="space-y-1 text-sm">
       <span className="font-medium">{label}</span>
       {children}
+      {error ? <p className="text-xs text-brand-danger">{error}</p> : null}
     </div>
   );
 }
 
-function TicketLine({ ticket }: { ticket: UploadTicket }) {
-  return (
-    <p className="break-all text-xs text-slate-500">
-      {ticket.queued ? "Kuyruk (mock)" : "İmzalı PUT hazır, gönderilmedi"} · {ticket.assetKey}
-    </p>
-  );
+function controlClass(invalid?: string) {
+  return cn(fieldClass, invalid && "border-brand-danger");
 }
