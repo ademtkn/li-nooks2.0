@@ -45,10 +45,11 @@ pnpm --filter @linooks/api start:dev     # → http://localhost:3001
 **Ekran görüntüleri:** `apps/web/qa/screenshots/` — home, book-detail, reader (mobil+masaüstü), teacher/school dashboard, premium, signup.
 
 ### ⏭️ Sırada (Hafta 3 — docs/17)
-- **Codex (api):** books/pages uçları + imzalı URL'ler + reading logs + kids/stats
+- **Codex (api):** books/pages uçları + imzalı URL'ler + reading logs + kids/stats — 🔄 sürüyor
 - **Codex (web):** quiz ekranları + okuyucuya quiz geçişi
-- **Grok (admin):** Book Studio adım 3 (ses + TTS kuyruğu) + adım 4 (quiz builder)
-- **DeepSeek (mobil):** quiz akışı (Q-01..Q-03) + coin/rozet animasyonu + ebeveyn kapısı
+- **Grok (admin):** Book Studio adım 3 (ses + TTS kuyruğu) + adım 4 (quiz builder) — 🔄 sürüyor
+- **DeepSeek (mobil):** quiz akışı (Q-01..Q-03) + coin/rozet animasyonu + ebeveyn kapısı — ✅ BİTTİ (main'de)
+  - Yeni ekranlar: `/quiz/[id]` (giriş→soru→sonuç, coin+rozet animasyonu), `/gate` (ebeveyn kapısı, demo şifre `linooks123`), `/panel` (aile panosu), okuyucu sonunda "Quiz'e Geç"
 
 ## 3) Bitmiş işleri nasıl takip ederim?
 
