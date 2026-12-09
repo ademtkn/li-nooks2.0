@@ -20,6 +20,8 @@ export default function RootLayout() {
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="lang" options={{ headerShown: false }} />
         <Stack.Screen name="login" options={{ headerShown: false }} />
+        <Stack.Screen name="login-individual" options={{ headerShown: false }} />
+        <Stack.Screen name="login-class" options={{ headerShown: false }} />
         <Stack.Screen name="(kid)" options={{ headerShown: false }} />
         <Stack.Screen name="(parent)" options={{ headerShown: false }} />
       </Stack>
