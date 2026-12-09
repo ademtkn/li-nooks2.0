@@ -1,5 +1,6 @@
 "use client";
 
+import { demoCover } from "@/lib/book-cover";
 import { nowOffset } from "@/lib/format";
 import type { LibraryBook } from "@/lib/library-types";
 import { languages, levels, librarySeed } from "@/mocks/fixtures";
@@ -24,7 +25,16 @@ function numberList(value: unknown, fallback: number[]) {
 }
 
 function reviveBook(value: unknown): LibraryBook | null {
-  const parsed = BookDetail.safeParse(value);
+  const candidate =
+    value && typeof value === "object" && "coverUrl" in value && !value.coverUrl
+      ? {
+          ...value,
+          coverUrl: demoCover(
+            "title" in value && typeof value.title === "string" ? value.title : "Demo kitap",
+          ),
+        }
+      : value;
+  const parsed = BookDetail.safeParse(candidate);
   if (!parsed.success || !value || typeof value !== "object") return null;
   const row = value as Record<string, unknown>;
   const language = languages.find((item) => item.code === parsed.data.languageCode);
@@ -60,7 +70,9 @@ function readStored(): LibraryBook[] | null {
 }
 
 export function LibraryProvider({ children }: { children: ReactNode }) {
-  const [books, setBooks] = useState<LibraryBook[]>(() => librarySeed());
+  const [books, setBooks] = useState<LibraryBook[]>(() =>
+    librarySeed().map((book) => ({ ...book, coverUrl: book.coverUrl || demoCover(book.title) })),
+  );
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
@@ -71,7 +83,11 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (!ready) return;
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+    } catch {
+      /* In-memory previews remain usable when storage is unavailable. */
+    }
   }, [books, ready]);
 
   const api = useMemo<LibraryApi>(

@@ -5,6 +5,7 @@ import { DataTable } from "@/components/data-table";
 import { PageHeader } from "@/components/page-header";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { demoCover } from "@/lib/book-cover";
 import { bookStatusLabel, bookStatusTone, formatDate, localeLabel } from "@/lib/format";
 import { useLibrary } from "@/lib/library";
 import type { LibraryBook } from "@/lib/library-types";
@@ -195,7 +196,11 @@ export function BooksView() {
             key: "cover",
             header: "Kapak",
             cell: (book) => (
-              <img src={book.coverUrl} alt="" className="h-14 w-10 rounded object-cover" />
+              <img
+                src={book.coverUrl || demoCover(book.title)}
+                alt=""
+                className="h-16 w-12 rounded-lg object-cover"
+              />
             ),
           },
           {
@@ -266,8 +271,8 @@ function RowActions({
         <Link href={`/books/${book.id}/edit`}>Düzenle</Link>
       </Button>
       {book.status !== "published" ? (
-        <Button size="sm" variant="outline" onClick={() => onAsk("publish", [book.id])}>
-          Yayınla
+        <Button asChild size="sm" variant="outline">
+          <Link href={`/books/${book.id}/edit`}>Yayın kontrolü</Link>
         </Button>
       ) : null}
       {book.status !== "archived" ? (

@@ -2,8 +2,9 @@ import {
   type CoverDraft,
   type ExtraTopic,
   type StudioForm,
-  type StudioPage,
   emptyForm,
+  normalizeAudio,
+  normalizeQuiz,
 } from "@/lib/book-form";
 import type { BookStatus, Category } from "@linooks/contracts";
 
@@ -37,9 +38,18 @@ function isCover(value: unknown): value is CoverDraft {
   );
 }
 
-function isPage(value: unknown): value is StudioPage {
+type PageCore = {
+  id: string;
+  name: string;
+  text: string;
+  assetKey: string;
+  queued: boolean;
+  audio?: unknown;
+};
+
+function isPage(value: unknown): value is PageCore {
   if (!value || typeof value !== "object") return false;
-  const page = value as StudioPage;
+  const page = value as PageCore;
   return (
     typeof page.id === "string" &&
     typeof page.name === "string" &&
@@ -100,7 +110,16 @@ export function readDraft(key: string): StudioPersisted | null {
         ...base,
         ...value.form,
         description: { ...base.description, ...value.form.description },
-        pages: value.form.pages.filter(isPage),
+        pages: value.form.pages.filter(isPage).map((page) => ({
+          id: page.id,
+          name: page.name,
+          text: page.text,
+          assetKey: page.assetKey,
+          queued: page.queued,
+          audio: normalizeAudio(page.audio),
+        })),
+        quiz: normalizeQuiz(value.form.quiz) ?? base.quiz,
+        publishAt: typeof value.form.publishAt === "string" ? value.form.publishAt : "",
         extraCategories: value.form.extraCategories.filter(isCategory),
         extraTopics: value.form.extraTopics.filter(isTopic),
         categoryIds: value.form.categoryIds.filter((id) => typeof id === "number"),
