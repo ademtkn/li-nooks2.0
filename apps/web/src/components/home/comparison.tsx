@@ -16,7 +16,7 @@ const rows = [
 
 export function Comparison({ t }: { t: Translate }) {
   return (
-    <section className="relative z-10 py-12 sm:py-20" aria-labelledby="compare-title">
+    <section className="v2-comparison relative z-10 py-12 sm:py-20" aria-labelledby="compare-title">
       <div className="mx-auto px-4 sm:px-6 lg:px-8 xl:max-w-[1200px]">
         <div className="mb-2 text-center">
           <h2

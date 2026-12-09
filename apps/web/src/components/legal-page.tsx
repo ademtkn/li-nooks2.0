@@ -19,8 +19,9 @@ export function LegalPage({
   const t = getTranslator(locale);
   return (
     <ContentPage locale={locale} path={path}>
-      <Card className="mx-auto max-w-3xl p-6 sm:p-10">
+      <Card className="ln-light v2-legal mx-auto max-w-3xl p-6 sm:p-10">
         <article className="space-y-6">
+          <p className="v2-eyebrow">{t("design.legal.eyebrow")}</p>
           <h1 className="text-3xl font-black">{t(title)}</h1>
           <p className="rounded-card bg-ln-gold-soft p-4 font-extrabold">{t("legal.draft")}</p>
           {sections.map((section) => (

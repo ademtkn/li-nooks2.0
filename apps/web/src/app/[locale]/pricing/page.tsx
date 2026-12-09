@@ -11,7 +11,8 @@ export default async function PricingPage({ params }: LocaleParams) {
   const t = getTranslator(locale);
   return (
     <ContentPage locale={locale} path="/pricing">
-      <div className="mb-10 text-center">
+      <div className="v2-section-heading mb-12 text-center">
+        <p className="v2-eyebrow">{t("design.pricing.eyebrow")}</p>
         <h1 className="text-4xl font-black">{t("pricing.title")}</h1>
         <p className="mt-3 text-white/85">{t("pricing.subtitle")}</p>
         <p className="mt-2 text-sm font-extrabold text-ln-gold">{t("pricing.draft")}</p>

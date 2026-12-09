@@ -26,7 +26,8 @@ test("demo shelf, details and reader pages share IDs and page counts", () => {
       [1, 2, 3, 4],
     );
     assert.equal(book.hasAudio, false);
-    assert.equal(book.hasQuiz, false);
+    assert.equal(book.hasQuiz, summary.hasQuiz);
+    assert.equal(book.quiz !== null, book.hasQuiz);
     for (const page of pages) {
       const url = new URL(page.imageUrl);
       assert.equal(url.origin, origin);

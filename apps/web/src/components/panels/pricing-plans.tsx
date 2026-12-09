@@ -50,7 +50,9 @@ function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
   const { t } = useI18n();
   return (
     <li className="flex">
-      <Card className="flex w-full flex-col gap-4 p-6">
+      <Card
+        className={`ln-light v2-plan-card flex w-full flex-col gap-4 p-6 ${plan.tier === "individual" ? "v2-plan-featured" : ""}`}
+      >
         <h2 className="text-2xl font-black">{plan.name}</h2>
         {/* Fiyat kararlaştırılana kadar sözleşmedeki yer tutucu sayı gösterilmez. */}
         <p className="font-extrabold">

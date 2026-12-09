@@ -19,7 +19,7 @@ export function SiteFooter({ locale }: { locale: Locale }) {
   }));
 
   return (
-    <footer className="relative z-10 px-4 pb-8 pt-16 sm:px-6 sm:pt-20 lg:px-8">
+    <footer className="v2-site-footer relative z-10 px-4 pb-8 pt-16 sm:px-6 sm:pt-20 lg:px-8">
       <div className="mx-auto max-w-6xl">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.15fr_1fr_0.9fr_1.1fr]">
           <div>
