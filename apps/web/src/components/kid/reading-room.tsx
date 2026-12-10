@@ -1,15 +1,20 @@
 "use client";
 import { useI18n } from "@/i18n/client";
+import { USE_API } from "@/lib/kid-api-config";
 import { readingRoom } from "@/lib/reading-room";
 import type { Locale } from "@linooks/contracts";
 import { ageGroups } from "@linooks/ui";
 import { Badge, Button, Card, Input, Select } from "@linooks/ui/components";
 import Link from "next/link";
 import { useState } from "react";
+import { ApiReadingRoom } from "./api-reading-room";
 import { StoryIcon } from "./kid-icons";
 import { KidShell } from "./kid-shell";
 
 export function ReadingRoom() {
+  return USE_API ? <ApiReadingRoom /> : <PracticeReadingRoom />;
+}
+function PracticeReadingRoom() {
   const { t } = useI18n();
   const [q, setQ] = useState("");
   const [language, setLanguage] = useState("");
