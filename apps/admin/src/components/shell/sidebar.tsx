@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 
 function Navigation({ pathname, onClose }: { pathname: string; onClose?: () => void }) {
+  const apiStore =
+    process.env.NEXT_PUBLIC_USE_MOCKS === "false" && isNavActive(pathname, "/tools/store-items");
   return (
     <>
       <div className="flex min-h-24 items-center gap-3 border-b border-white/[0.08] px-6">
@@ -59,10 +61,13 @@ function Navigation({ pathname, onClose }: { pathname: string; onClose?: () => v
       </nav>
       <div className="m-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#92e5d8]">
-          <BookOpen className="h-4 w-4" /> Demo çalışma alanı
+          <BookOpen className="h-4 w-4" />
+          {apiStore ? "API mağaza çalışma alanı" : "Demo çalışma alanı"}
         </div>
         <p className="mt-2 text-[11px] leading-5 text-[#9cabc3]">
-          Değişiklikler bu tarayıcıda saklanır. Canlı içerik ve ödemeler etkilenmez.
+          {apiStore
+            ? "Mağaza değişiklikleri API veritabanına kaydedilir. Book Studio ve diğer yönetim ekranları yerel demodur."
+            : "Değişiklikler bu tarayıcıda saklanır. Canlı içerik ve ödemeler etkilenmez."}
         </p>
       </div>
     </>

@@ -62,7 +62,11 @@ export function Topbar({ onMenu, pathname }: { onMenu: () => void; pathname: str
           size="icon"
           aria-label="Oturumu kapat"
           title="Oturumu kapat"
-          onClick={() => {
+          onClick={async () => {
+            await fetch("/api/store-session", {
+              method: "DELETE",
+              credentials: "same-origin",
+            }).catch(() => undefined);
             clearSessionCookie();
             window.location.assign("/login");
           }}
