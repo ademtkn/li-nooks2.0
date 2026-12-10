@@ -17,7 +17,7 @@ describe("ReadingService", () => {
     repo = {
       open: jest.fn().mockResolvedValue(7),
       progress: jest.fn().mockResolvedValue(undefined),
-      complete: jest.fn().mockResolvedValue(undefined),
+      complete: jest.fn().mockResolvedValue({ coinsEarned: 2, newBadges: [] }),
       list: jest.fn(),
       stats: jest.fn(),
     };
@@ -55,10 +55,10 @@ describe("ReadingService", () => {
     expect(repo.complete).not.toHaveBeenCalled();
   });
 
-  it("returns zero granted rewards because completion only queues future reward processing", async () => {
+  it("returns the committed reward from the transaction", async () => {
     await expect(
       service.complete(7, { pagesRead: 4, secondsSpent: 60 }, testKid, testParent),
-    ).resolves.toEqual({ pointsEarned: 0, coinsEarned: 0, newBadges: [] });
+    ).resolves.toEqual({ pointsEarned: 0, coinsEarned: 2, newBadges: [] });
     expect(repo.complete).toHaveBeenCalledWith(
       7,
       { pagesRead: 4, secondsSpent: 60 },

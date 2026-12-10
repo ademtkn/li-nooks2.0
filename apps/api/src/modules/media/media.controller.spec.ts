@@ -29,6 +29,7 @@ describe("MediaController", () => {
     await controller.read("book.png", "123", "signature", reply as unknown as FastifyReply);
     expect(read).toHaveBeenCalledWith("book.png", "123", "signature");
     expect(reply.header).toHaveBeenCalledWith("Cache-Control", "private, no-store");
+    expect(reply.header).toHaveBeenCalledWith("Cross-Origin-Resource-Policy", "cross-origin");
     expect(reply.header).toHaveBeenCalledWith(
       "Content-Security-Policy",
       "sandbox; default-src 'none'",

@@ -1,0 +1,172 @@
+{
+  "checks": [
+    {
+      "route": "/",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/kid",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/kid/home",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/kid/book/21",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/kid/reader/21",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/kid/quiz/21",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/dashboard",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/deputy-dashboard",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/pricing",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "locale": "en",
+      "status": 200
+    },
+    {
+      "route": "/",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/kid",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/kid/home",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/kid/book/21",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/kid/reader/21",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/kid/quiz/21",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/dashboard",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/deputy-dashboard",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/pricing",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "locale": "ru",
+      "status": 200
+    },
+    {
+      "route": "/",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/kid",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/kid/home",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/kid/book/21",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/kid/reader/21",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/kid/quiz/21",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/dashboard",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/deputy-dashboard",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/pricing",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/privacy",
+      "locale": "ky",
+      "status": 200
+    },
+    {
+      "route": "/terms",
+      "locale": "ky",
+      "status": 200
+    }
+  ],
+  "total": 33,
+  "pass": true,
+  "note": "HTTP checks only; no browser interaction claim"
+}

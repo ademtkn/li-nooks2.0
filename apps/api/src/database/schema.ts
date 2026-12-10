@@ -1,6 +1,7 @@
 import {
   ActiveStatus,
   BookStatus,
+  CoinAction,
   type HighlightMark,
   HomeSectionType,
   KidReadMode,
@@ -33,6 +34,7 @@ import {
 export const userRole = pgEnum("user_role", Role.options);
 export const userLocale = pgEnum("user_locale", Locale.options);
 export const activeStatus = pgEnum("active_status", ActiveStatus.options);
+export const coinAction = pgEnum("coin_action", CoinAction.options);
 
 const timestamps = () => ({
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -541,15 +543,86 @@ export const quizAttempts = pgTable(
     scorePercent: doublePrecision("score_percent").notNull(),
     passed: boolean("passed").notNull(),
     coinsEarned: integer("coins_earned").notNull().default(0),
+    correctCount: integer("correct_count").notNull().default(0),
+    totalQuestions: integer("total_questions").notNull().default(0),
+    pointsEarned: integer("points_earned").notNull().default(0),
+    newBadgeIds: jsonb("new_badge_ids").$type<number[]>().notNull().default([]),
+    idempotencyKey: text("idempotency_key"),
+    requestHash: text("request_hash"),
     durationSec: integer("duration_sec").notNull(),
     ...timestamps(),
   },
   (table) => [
     index("quiz_attempts_quiz_id_idx").on(table.quizId),
     index("quiz_attempts_kid_id_idx").on(table.kidId),
+    uniqueIndex("quiz_attempts_kid_key_unique").on(table.kidId, table.idempotencyKey),
     check("quiz_attempts_score_range", sql`${table.scorePercent} BETWEEN 0 AND 100`),
     check("quiz_attempts_coins_nonnegative", sql`${table.coinsEarned} >= 0`),
     check("quiz_attempts_duration_nonnegative", sql`${table.durationSec} >= 0`),
+  ],
+);
+
+export const coinSettings = pgTable(
+  "coin_settings",
+  {
+    id: serial("id").primaryKey(),
+    action: text("action").notNull().unique(),
+    amount: integer("amount").notNull(),
+    description: text("description").notNull(),
+    ...timestamps(),
+  },
+  (table) => [check("coin_settings_amount_nonnegative", sql`${table.amount} >= 0`)],
+);
+
+export const coinTransactions = pgTable(
+  "coin_transactions",
+  {
+    id: serial("id").primaryKey(),
+    kidId: integer("kid_id")
+      .notNull()
+      .references(() => kids.id, { onDelete: "cascade" }),
+    action: coinAction("action").notNull(),
+    amount: integer("amount").notNull(),
+    reason: text("reason").notNull(),
+    refType: text("ref_type"),
+    refId: integer("ref_id"),
+    ...timestamps(),
+  },
+  (table) => [
+    index("coin_transactions_kid_created_idx").on(table.kidId, table.createdAt),
+    uniqueIndex("coin_transactions_reward_unique").on(
+      table.kidId,
+      table.reason,
+      table.refType,
+      table.refId,
+    ),
+    check("coin_transactions_amount_positive", sql`${table.amount} > 0`),
+  ],
+);
+
+/** Durable idempotency even for zero-coin rewards and retries after settings change. */
+export const rewardGrants = pgTable(
+  "reward_grants",
+  {
+    id: serial("id").primaryKey(),
+    kidId: integer("kid_id")
+      .notNull()
+      .references(() => kids.id, { onDelete: "cascade" }),
+    reason: text("reason").notNull(),
+    refType: text("ref_type").notNull(),
+    refId: integer("ref_id").notNull(),
+    coinsEarned: integer("coins_earned").notNull(),
+    newBadgeIds: jsonb("new_badge_ids").$type<number[]>().notNull().default([]),
+    ...timestamps(),
+  },
+  (table) => [
+    uniqueIndex("reward_grants_ref_unique").on(
+      table.kidId,
+      table.reason,
+      table.refType,
+      table.refId,
+    ),
+    check("reward_grants_coins_nonnegative", sql`${table.coinsEarned} >= 0`),
   ],
 );
 

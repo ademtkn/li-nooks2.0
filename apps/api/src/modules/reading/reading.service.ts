@@ -73,8 +73,17 @@ export class ReadingService {
     ip?: string,
   ): Promise<ReadingCompletionReward> {
     this.assertContext(kid, principal);
-    await this.repo.complete(id, input, kid, principal.user.id, ip);
-    return ReadingCompletionReward.parse({ pointsEarned: 0, coinsEarned: 0, newBadges: [] });
+    const reward = await this.repo.complete(id, input, kid, principal.user.id, ip);
+    return ReadingCompletionReward.parse({
+      pointsEarned: 0,
+      coinsEarned: reward.coinsEarned,
+      newBadges: reward.newBadges.map((badge) => ({
+        id: badge.id,
+        title: badge.title,
+        description: badge.description,
+        iconUrl: this.media.sign(badge.iconKey),
+      })),
+    });
   }
 
   async list(kidId: number, page: Pagination, principal: AuthPrincipal) {

@@ -1,0 +1,38 @@
+{
+  "pass": true,
+  "checks": [
+    {
+      "check": "API admin login, no token body, HttpOnly cookies",
+      "status": 200
+    },
+    {
+      "check": "3 free + 13 paid unique original assets",
+      "assets": 16,
+      "status": 200
+    },
+    {
+      "check": "create",
+      "status": 201
+    },
+    {
+      "check": "update",
+      "status": 200
+    },
+    {
+      "check": "archive without empty JSON body",
+      "status": 204
+    },
+    {
+      "check": "archive persists across reload",
+      "status": 200
+    },
+    {
+      "check": "logout clears bridge",
+      "status": 204
+    },
+    {
+      "check": "actual upstream session revoked",
+      "status": 401
+    }
+  ]
+}

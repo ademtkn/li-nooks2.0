@@ -51,6 +51,7 @@ export async function createApplication(
     },
   });
   await app.register(cors, {
+    methods: ["GET", "HEAD", "POST", "PATCH", "DELETE", "OPTIONS"],
     origin: [
       ...webDomains,
       config.get<string>("ADMIN_DOMAIN") ?? "https://admin.li-nooks.kg",
@@ -58,7 +59,13 @@ export async function createApplication(
       "http://localhost:3002",
       "http://localhost:8081",
     ],
-    allowedHeaders: ["Authorization", "Content-Type", "Accept-Language", "X-Kid-Id"],
+    allowedHeaders: [
+      "Authorization",
+      "Content-Type",
+      "Accept-Language",
+      "X-Kid-Id",
+      "Idempotency-Key",
+    ],
     exposedHeaders: ["X-Request-Id", "Retry-After"],
   });
   app

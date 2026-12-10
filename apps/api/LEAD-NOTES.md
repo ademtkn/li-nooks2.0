@@ -54,3 +54,14 @@ Lead uygun maddeleri ortak soru dosyasına aktarabilir.
     Donuk şema sayfa/oturum içi günlük olaylar içermediğinden çok güne yayılan tek oturumun
     dakikalarını günlere bölen ayrıntılı zaman çizelgesi sunmaz. Bunun için ileride ayrı
     event sözleşmesi gerekir; şimdiki tabloya ek alan konmadı.
+
+## Hafta 4
+
+- Reading/kids temeli korunur; quiz değerlendirme ve atomik coin/rozet ledger'ı eklendi.
+  `reward_grants` ve quiz attempt replay alanları yalnız sunucu idempotency altyapısıdır.
+- Admin mağaza named DTO henüz ortak pakette yok. Mevcut `StoreItem`, `ActiveStatus` ve
+  `BookUpsertRequest.coverAssetKey` alan şemalarından türetilen zarf/upsert README'de tam
+  belirtilmiştir; lead bu şekli contracts/OpenAPI'ye taşımalıdır. Contracts değiştirilmedi.
+- Varsayılan sentetik ödül ve avatar fiyatları üretim ürün politikası onayı değildir.
+- Web API modu yalnız mevcut parent+owned kid+PIN sözleşmesini kullanır. Canlı sınıf kodu
+  / PIN'siz sınıf profili yetkilendirmesi için ortak endpoint/DTO kararı hâlâ lead'dedir.

@@ -19,6 +19,9 @@ export class MediaController {
     const object = await this.media.read(key, expires, signature);
     reply
       .header("Cache-Control", "private, no-store")
+      // Only a verified, expiring capability reaches this response. Web/admin
+      // render this private object from origins different from the API.
+      .header("Cross-Origin-Resource-Policy", "cross-origin")
       .header("Content-Security-Policy", "sandbox; default-src 'none'")
       .header("X-Content-Type-Options", "nosniff")
       .header("Content-Disposition", `inline; filename="${key}"`)

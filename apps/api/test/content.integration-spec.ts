@@ -29,8 +29,11 @@ import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { DatabaseService } from "../src/database/database.service";
 import {
   auditLogs,
+  badgeAwards,
   bookPages,
   books,
+  coinSettings,
+  coinTransactions,
   homeSectionBooks,
   jobOutbox,
   kids,
@@ -717,7 +720,7 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
     );
   });
 
-  it("serializes progress and completion, emits one reward intent and leaves the balance unchanged", async () => {
+  it("serializes progress and completion, credits one reward and emits one notification", async () => {
     await unlock();
     const headers = auth("parentA", kidA.id);
     const logId = await openLog(bookEn);
@@ -760,12 +763,21 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
         }),
       ),
     );
+    const [setting] = await database.db
+      .select()
+      .from(coinSettings)
+      .where(eq(coinSettings.action, "reading_complete"));
+    const earned = setting?.amount ?? 0;
+    const stableReward = (response: LightMyRequestResponse) => {
+      const reward = completionSchema.parse(response.json());
+      return { ...reward, newBadges: reward.newBadges.map((badge) => badge.id) };
+    };
+    expect(stableReward(completions[0])).toEqual(stableReward(completions[1]));
     for (const response of completions) {
       expect(response.statusCode).toBe(200);
-      expect(completionSchema.parse(response.json())).toEqual({
+      expect(completionSchema.parse(response.json())).toMatchObject({
         pointsEarned: 0,
-        coinsEarned: 0,
-        newBadges: [],
+        coinsEarned: earned,
       });
     }
     const [log] = await database.db.select().from(readingLogs).where(eq(readingLogs.id, logId));
@@ -787,7 +799,18 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
       .where(and(eq(auditLogs.action, "reading.complete"), eq(auditLogs.entityId, String(logId))));
     expect(audit).toHaveLength(1);
     const [child] = await database.db.select().from(kids).where(eq(kids.id, kidA.id));
-    expect(child.coinsBalance).toBe(0);
+    expect(child.coinsBalance).toBe(earned);
+    const ledger = await database.db
+      .select()
+      .from(coinTransactions)
+      .where(
+        and(
+          eq(coinTransactions.kidId, kidA.id),
+          eq(coinTransactions.refType, "reading_log"),
+          eq(coinTransactions.refId, logId),
+        ),
+      );
+    expect(ledger).toHaveLength(earned > 0 ? 1 : 0);
     expectError(
       await request({
         method: "PATCH",
@@ -857,7 +880,9 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
       pagesRead: 4,
       listenMinutes: 2,
       quizzesTaken: 1,
-      badgesEarned: 1,
+      badgesEarned: (
+        await database.db.select().from(badgeAwards).where(eq(badgeAwards.kidId, kidA.id))
+      ).length,
     });
     expect(stats.daily.reduce((sum, day) => sum + day.booksFinished, 0)).toBe(2);
     expect(stats.daily.every((day) => /^\d{4}-\d{2}-\d{2}$/.test(day.date))).toBe(true);

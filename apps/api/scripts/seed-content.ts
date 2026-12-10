@@ -26,6 +26,7 @@ import {
   users,
   words,
 } from "../src/database/schema";
+import { seedAvatars } from "./seed-week4";
 
 export interface SeedContentOptions {
   parentId: string;
@@ -128,6 +129,7 @@ export async function seedContent<TSchema extends Record<string, unknown>>(
     throw new Error("Development seed media must stay inside apps/api");
   }
   await mkdir(mediaDirectory, { recursive: true, mode: 0o700 });
+  await seedAvatars(db, mediaDirectory);
   const pageKeys = [1, 2, 3, 4].map((position) => assetKey(`page-${position}`));
   for (let index = 0; index < pageKeys.length; index += 1) {
     await writeFile(resolve(mediaDirectory, pageKeys[index]), artwork(index + 1), { mode: 0o600 });
@@ -341,7 +343,7 @@ export async function seedContent<TSchema extends Record<string, unknown>>(
     let [avatar] = await tx
       .select()
       .from(storeItems)
-      .where(and(eq(storeItems.kind, "avatar"), eq(storeItems.name, "Synthetic Owl")))
+      .where(and(eq(storeItems.kind, "avatar"), eq(storeItems.imageKey, "avatar-free-image1.png")))
       .limit(1);
     if (!avatar)
       [avatar] = await tx
@@ -358,7 +360,7 @@ export async function seedContent<TSchema extends Record<string, unknown>>(
       if (kid)
         [kid] = await tx
           .update(kids)
-          .set({ pinHash, status: "active", updatedAt: now })
+          .set({ pinHash, avatarId: avatar.id, status: "active", updatedAt: now })
           .where(eq(kids.id, kid.id))
           .returning();
       else

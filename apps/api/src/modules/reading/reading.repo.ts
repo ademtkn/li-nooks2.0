@@ -26,6 +26,7 @@ import {
   readingLogs,
 } from "../../database/schema";
 import { AuditService } from "../audit/audit.service";
+import { RewardsService } from "../rewards/rewards.service";
 import { completionProgress, nextProgress } from "./reading.rules";
 
 type Transaction = Parameters<Parameters<DatabaseService["db"]["transaction"]>[0]>[0];
@@ -35,6 +36,7 @@ export class ReadingRepo {
   constructor(
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(RewardsService) private readonly rewards: RewardsService,
   ) {}
 
   private async lockKid(tx: Transaction, context: KidRecord): Promise<void> {
@@ -150,24 +152,33 @@ export class ReadingRepo {
     kid: KidRecord,
     actorId: string,
     ip?: string,
-  ): Promise<void> {
-    await this.database.db.transaction(async (tx) => {
+  ) {
+    return this.database.db.transaction(async (tx) => {
       const { log, pageCount } = await this.lockLog(tx, id, kid);
       const changes = completionProgress(log, input, pageCount);
-      if (!changes) return;
+      const reference = { reason: "reading_completed", refType: "reading_log", refId: id };
+      if (!changes)
+        return (
+          (await this.rewards.readByRef(tx, kid.id, reference)) ?? { coinsEarned: 0, newBadges: [] }
+        );
       const now = new Date();
       await tx
         .update(readingLogs)
         .set({ ...changes, completed: true, finishedAt: now, updatedAt: now })
         .where(eq(readingLogs.id, id));
-      // Week-5 reward processing consumes this intent; no coins or badges are credited here.
+      const reward = await this.rewards.grant(tx, kid.id, {
+        ...reference,
+        action: "reading_complete",
+      });
+      // This event is a notification: the transaction has already credited the ledger.
       await tx
         .insert(jobOutbox)
-        .values({ topic: "reading.reward", payload: { logId: id, kidId: kid.id } });
+        .values({ topic: "reading.reward", payload: { logId: id, kidId: kid.id, credited: true } });
       await this.audit.record(
         { actorId, action: "reading.complete", entity: "reading_log", entityId: String(id), ip },
         tx,
       );
+      return reward;
     });
   }
 

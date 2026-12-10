@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { resolve } from "node:path";
 import { LoginRequest, Role } from "@linooks/contracts";
 import { argon2id, hash } from "argon2";
 import { eq } from "drizzle-orm";
@@ -6,6 +7,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 import { users } from "../src/database/schema";
 import { seedContent } from "./seed-content";
+import { seedWeek4 } from "./seed-week4";
 
 async function seed(): Promise<void> {
   if (process.env.NODE_ENV === "production")
@@ -45,12 +47,49 @@ async function seed(): Promise<void> {
         set: { passwordHash, role, status: "active", updatedAt: new Date() },
       })
       .returning();
+    if (process.env.SEED_ADMIN_PASSWORD) {
+      const adminCredentials = LoginRequest.parse({
+        username: "synthetic-admin",
+        password: process.env.SEED_ADMIN_PASSWORD,
+      });
+      const [existingAdmin] = await db
+        .select()
+        .from(users)
+        .where(eq(users.username, adminCredentials.username));
+      if (existingAdmin && existingAdmin.email !== "synthetic-admin@example.invalid")
+        throw new Error("Seed admin username already in use");
+      const adminHash = await hash(adminCredentials.password, {
+        type: argon2id,
+        memoryCost: 65536,
+        timeCost: 3,
+        parallelism: 1,
+      });
+      await db
+        .insert(users)
+        .values({
+          username: adminCredentials.username,
+          email: "synthetic-admin@example.invalid",
+          role: "admin",
+          locale: "en",
+          passwordHash: adminHash,
+        })
+        .onConflictDoUpdate({
+          target: users.username,
+          set: { passwordHash: adminHash, role: "admin", status: "active", updatedAt: new Date() },
+        });
+    }
     if (role === "parent") {
       const content = await seedContent(db, {
         parentId: seededParent.id,
         kidPin: process.env.SEED_KID_PIN ?? "",
         mediaDirectory: process.env.MEDIA_DIRECTORY,
       });
+      await seedWeek4(
+        db,
+        seededParent.id,
+        content.bookIds,
+        process.env.MEDIA_DIRECTORY ?? resolve(__dirname, "../.runtime/media"),
+      );
       process.stdout.write(
         `Synthetic books/pages ready (${content.bookIds.length} books, ${content.kidIds.length} kids).\n`,
       );

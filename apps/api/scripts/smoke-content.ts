@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { strict as assert } from "node:assert";
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import {
   ApiError,
   BookDetail,
@@ -17,7 +18,10 @@ import {
   OpenLogRequest,
   ProgressRequest,
   QuizAttemptResult,
+  QuizAttemptSummary,
+  QuizQuestionsPayload,
   ReadingLog,
+  SubmitQuizAttemptRequest,
   listResponse,
 } from "@linooks/contracts";
 
@@ -28,7 +32,7 @@ let stage = "configuration";
 function request(
   url: URL,
   method: Method = "GET",
-  options: { body?: unknown; accessToken?: string; kidId?: number } = {},
+  options: { body?: unknown; accessToken?: string; kidId?: number; idempotencyKey?: string } = {},
 ) {
   if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
     throw new Error("Unsupported smoke request target");
@@ -48,6 +52,9 @@ function request(
       ? [`header = ${JSON.stringify(`Authorization: Bearer ${options.accessToken}`)}`]
       : []),
     ...(options.kidId ? [`header = ${JSON.stringify(`X-Kid-Id: ${options.kidId}`)}`] : []),
+    ...(options.idempotencyKey
+      ? [`header = ${JSON.stringify(`Idempotency-Key: ${options.idempotencyKey}`)}`]
+      : []),
     ...(options.body === undefined
       ? []
       : [`data-binary = ${JSON.stringify(JSON.stringify(options.body))}`]),
@@ -199,7 +206,7 @@ function smoke(): void {
     assert.equal(progressed.status, 204);
     assert.equal(progressed.bytes, 0);
 
-    stage = "reading completion without fabricated rewards";
+    stage = "transactional reading reward";
     const completed = request(route(`logs/${logId}/complete`), "POST", {
       ...childContext,
       body: CompleteLogRequest.parse({ pagesRead: detail.pageCount, secondsSpent: 60 }),
@@ -210,7 +217,56 @@ function smoke(): void {
       coinsEarned: true,
       newBadges: true,
     }).parse(completed.json());
-    assert.deepEqual(reward, { pointsEarned: 0, coinsEarned: 0, newBadges: [] });
+    const completionAgain = request(route(`logs/${logId}/complete`), "POST", {
+      ...childContext,
+      body: CompleteLogRequest.parse({ pagesRead: detail.pageCount, secondsSpent: 60 }),
+    });
+    assert.equal(completionAgain.status, 200);
+    assert.equal(objectField(completionAgain.json(), "coinsEarned"), reward.coinsEarned);
+
+    stage = "server quiz evaluation and replay";
+    const quizResponse = request(route(`books/${book.id}/quiz`), "GET", childContext);
+    assert.equal(quizResponse.status, 200);
+    const quiz = QuizQuestionsPayload.parse(quizResponse.json());
+    assert.ok(!JSON.stringify(quizResponse.json()).match(/is_correct|isCorrect/));
+    const submission = SubmitQuizAttemptRequest.parse({
+      quizId: quiz.quiz.id,
+      // Only this trusted synthetic seed graph uses its first choice as the correct test fixture.
+      answers: quiz.questions.map((question) => ({
+        questionId: question.id,
+        choiceIds: [question.choices[0].id],
+      })),
+      durationSec: 12,
+    });
+    const attemptOptions = { ...childContext, body: submission, idempotencyKey: randomUUID() };
+    const attempt = request(route("quiz-attempts"), "POST", attemptOptions);
+    assert.equal(attempt.status, 200);
+    const result = QuizAttemptResult.parse(attempt.json());
+    assert.equal(result.scorePercent, 100);
+    assert.equal(result.passed, true);
+    assert.equal(result.correctCount, quiz.questions.length);
+    const replay = request(route("quiz-attempts"), "POST", attemptOptions);
+    assert.equal(replay.status, 200);
+    const replayResult = QuizAttemptResult.parse(replay.json());
+    assert.equal(replayResult.attemptId, result.attemptId);
+    assert.equal(replayResult.coinsEarned, result.coinsEarned);
+    const attempts = request(
+      route(`kids/${kid.id}/quiz-attempts?perPage=100`),
+      "GET",
+      authenticated,
+    );
+    assert.equal(attempts.status, 200);
+    assert.ok(
+      listResponse(QuizAttemptSummary)
+        .parse(attempts.json())
+        .data.some((entry) => entry.id === result.attemptId),
+    );
+    const afterKids = request(route("kids?perPage=100"), "GET", authenticated);
+    assert.equal(afterKids.status, 200);
+    const updatedKid = listResponse(KidProfile)
+      .parse(afterKids.json())
+      .data.find((entry) => entry.id === kid.id);
+    assert.equal(updatedKid?.coins, kid.coins + reward.coinsEarned + result.coinsEarned);
 
     stage = "reading history and statistics";
     const historyResponse = request(
@@ -235,7 +291,7 @@ function smoke(): void {
     assert.equal(revoked.status, 401);
     ApiError.parse(revoked.json());
     process.stdout.write(
-      "curl content smoke passed: synthetic login, book filters, PIN, signed media/tamper, reading, history/stats and logout.\n",
+      "curl content smoke passed: login, books, PIN, signed media/tamper, reading reward/replay, server quiz/replay, coin balance, history/stats and logout.\n",
     );
   } finally {
     if (activeToken) {
