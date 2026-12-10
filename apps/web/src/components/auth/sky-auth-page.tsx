@@ -9,22 +9,17 @@ import { ArrowLeftIcon } from "../icons";
 import { LanguageSwitcher } from "../language-switcher";
 import { Sky } from "../sky";
 
-/** Gökyüzü + gözetleyen baykuş + beyaz kart düzeni (/login, /kid). */
 export function SkyAuthPage({
   locale,
   path,
   children,
-}: {
-  locale: Locale;
-  path: string;
-  children: ReactNode;
-}) {
+}: { locale: Locale; path: string; children: ReactNode }) {
   const t = getTranslator(locale);
   return (
-    <div className="lk-page flex flex-col">
+    <div className="lk-page v2-auth-page">
       <SeoLinks locale={locale} path={path} />
       <Sky />
-      <header className="relative z-10 flex flex-wrap items-start justify-between gap-3 p-4 sm:px-6">
+      <header className="v2-auth-header">
         <Button asChild variant="white" size="sm">
           <Link href="/">
             <ArrowLeftIcon className="h-4 w-4" />
@@ -33,21 +28,21 @@ export function SkyAuthPage({
         </Button>
         <LanguageSwitcher locale={locale} path={path} label={t("common.language")} compact />
       </header>
-      <main
-        id="main"
-        className="relative z-10 flex flex-1 items-center justify-center px-4 pb-12 pt-32 sm:pt-36"
-      >
-        <div className="relative w-full max-w-[32rem]">
+      <main id="main" className="v2-auth-layout">
+        <section className="v2-auth-story">
+          <p className="v2-eyebrow">{t("design.auth.eyebrow")}</p>
+          <h2>{t("design.auth.title")}</h2>
+          <p>{t("design.auth.body")}</p>
           <Mascot
             as={Image}
-            pose="peek"
-            width={500}
-            sizes="224px"
+            pose={path === "/kid" ? "wave" : "tablet"}
+            width={450}
+            sizes="320px"
             priority
-            className="pointer-events-none absolute -top-[7.6rem] left-1/2 z-20 h-auto w-44 -translate-x-1/2 sm:-top-[9.6rem] sm:w-56"
+            className="v2-auth-owl"
           />
-          <Card>{children}</Card>
-        </div>
+        </section>
+        <Card className="ln-light v2-auth-card">{children}</Card>
       </main>
     </div>
   );

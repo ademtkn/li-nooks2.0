@@ -1,0 +1,65 @@
+{
+  "base": "1b1c12ba2c1bfa5d6ef2252cc19870af36433203",
+  "files": [
+    {
+      "path": "apps/admin/src/components/book-studio.tsx",
+      "mainBlob": "966e710c2cca3e01879dc98e35e97410f954c605",
+      "currentBlob": "966e710c2cca3e01879dc98e35e97410f954c605",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/components/studio-pages.tsx",
+      "mainBlob": "0d983c117bad7380d89261cc3ba72c828cc96800",
+      "currentBlob": "0d983c117bad7380d89261cc3ba72c828cc96800",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/components/studio-audio.tsx",
+      "mainBlob": "619ada0d681667a24d45ae9acffdc69f15883914",
+      "currentBlob": "619ada0d681667a24d45ae9acffdc69f15883914",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/components/studio-quiz.tsx",
+      "mainBlob": "30ed9b41dfcc79329caf657d0e733e52b9033729",
+      "currentBlob": "30ed9b41dfcc79329caf657d0e733e52b9033729",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/components/studio-publish.tsx",
+      "mainBlob": "21f460fbce35a6c7ac68f9e0a29583cef01a3a9f",
+      "currentBlob": "21f460fbce35a6c7ac68f9e0a29583cef01a3a9f",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/lib/book-form.ts",
+      "mainBlob": "a9b4e47451085b332d1cebb9e193611f733a6d8b",
+      "currentBlob": "a9b4e47451085b332d1cebb9e193611f733a6d8b",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/lib/studio-draft.ts",
+      "mainBlob": "e27accaa7bbce3c0c8da1f61ad277e5525f30db5",
+      "currentBlob": "e27accaa7bbce3c0c8da1f61ad277e5525f30db5",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/lib/studio-audio.ts",
+      "mainBlob": "0889214c8d9b7fb1fae994532bfc379d9d53160c",
+      "currentBlob": "0889214c8d9b7fb1fae994532bfc379d9d53160c",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/lib/studio-preflight.ts",
+      "mainBlob": "b9998b5bf32b54103ba87992760c0eb9aef47519",
+      "currentBlob": "b9998b5bf32b54103ba87992760c0eb9aef47519",
+      "equal": true
+    },
+    {
+      "path": "apps/admin/src/lib/library.tsx",
+      "mainBlob": "de21d8b303e1264e9d3dfe3e3add41d978da5846",
+      "currentBlob": "de21d8b303e1264e9d3dfe3e3add41d978da5846",
+      "equal": true
+    }
+  ]
+}

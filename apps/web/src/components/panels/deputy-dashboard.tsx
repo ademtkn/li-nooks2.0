@@ -2,7 +2,7 @@
 
 import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle } from "@linooks/ui/components";
+import { Card, CardContent, CardHeader, CardTitle, Input } from "@linooks/ui/components";
 import { useQuery } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { QueryState } from "./query-state";
@@ -33,41 +33,41 @@ export function DeputyDashboard() {
           );
 
         return (
-          <div className="space-y-8">
+          <div className="space-y-7">
             <div className="space-y-2">
-              <p className="text-sm font-extrabold text-ln-navy/80">{t("w254")}</p>
-              <h1 className="text-3xl font-black">{t("w256")}</h1>
-              <p className="font-bold text-ln-navy/80">{t("w257")}</p>
-              <p className="text-sm text-ln-navy/80">{t("dashboard.allData")}</p>
+              <p className="text-xs font-semibold uppercase tracking-wider text-[var(--lk-muted)]">
+                {t("w254")}
+              </p>
+              <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{t("w256")}</h1>
+              <p className="text-sm text-[var(--lk-muted)]">{t("w257")}</p>
+              <p className="text-xs text-[var(--lk-muted)]">{t("dashboard.allData")}</p>
             </div>
-            <dl className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
               <Stat label={t("w192")} value={stats.totalKids} />
               <Stat label={t("w285")} value={stats.totalTeachers} />
               <Stat label={t("dashboard.booksRead")} value={stats.booksRead} />
               <Stat label={t("dashboard.pagesRead")} value={stats.pagesRead} />
               <Stat label={t("dashboard.listenMinutes")} value={stats.listenMinutes} />
               <Stat label={t("dashboard.quizzesTaken")} value={stats.quizzesTaken} />
-            </dl>
+            </div>
             <Card>
               <CardHeader className="gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="space-y-1">
-                  <CardTitle>{t("w258")}</CardTitle>
+                  <CardTitle className="font-semibold">{t("w258")}</CardTitle>
                   <p id={`${searchId}-note`} className="max-w-xl text-sm text-ln-navy/80">
                     {t("dashboard.classSearchNote")}
                   </p>
                 </div>
                 <div className="flex flex-col gap-1">
-                  <label htmlFor={searchId} className="text-sm font-bold">
-                    {t("dashboard.classSearch")}
-                  </label>
-                  <input
+                  <Input
+                    label={t("dashboard.classSearch")}
                     id={searchId}
                     type="search"
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
                     placeholder={t("dashboard.classSearchPlaceholder")}
                     aria-describedby={`${searchId}-note`}
-                    className="min-h-12 w-full rounded-card border border-ln-card-edge bg-white px-3 text-sm sm:w-60"
+                    fieldClassName="w-full sm:w-60"
                   />
                 </div>
               </CardHeader>
