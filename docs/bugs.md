@@ -24,3 +24,15 @@ Ekipler bulgularını buraya yazar; lead haftalık entegrasyonda temizler.
 ## Doğrulama notları (Codex H2)
 - Web typecheck/build ✅ · 16 sözleşme/i18n/filtre testi ✅ · EN/RU/KY · canonical/hreflang · 4 gerçek maskot yükleniyor
 - Ekran görüntüleri: `apps/web/qa/screenshots/` (home, book-detail, reader, dashboards, premium, signup)
+
+## 10 Aralık — test turu (lead)
+
+| # | Bulgu | Durum |
+|---|---|---|
+| B-10 | API (localhost:3001) Docker kapalı olduğu için çalışmıyor; web/admin mock ile ayakta | Açık — Docker Desktop başlatılmalı |
+| B-11 | Grok test planı (docs/19) teslim edilmemiş | Açık — Hafta 4 ilk iş |
+| B-12 | Codex parite raporu P1–P12 tamam; Grok bağımsız doğrulaması bekleniyor | Açık — Hafta 4 |
+
+**Smoke (10 Aralık):** web /, /login, /kid, /pricing, /dashboard, /deputy-dashboard, /privacy → 200;
+admin /login → 200; / ve /books → 307 (oturum kapısı); mobil web :8082 → 200.
+**Kalite:** typecheck 5/5 · api 279 test · web 59 test · admin testleri yeşil.
