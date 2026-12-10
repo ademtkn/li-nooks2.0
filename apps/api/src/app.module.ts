@@ -8,10 +8,16 @@ import { ZodResponseInterceptor } from "./common/validation/zod-response.interce
 import { validateEnvironment } from "./config/environment";
 import { DatabaseModule } from "./database/database.module";
 import { InfrastructureModule } from "./infrastructure/infrastructure.module";
+import { JobsModule } from "./infrastructure/jobs.module";
 import { AuthGuard } from "./modules/auth/auth.guard";
 import { AuthModule } from "./modules/auth/auth.module";
 import { RolesGuard } from "./modules/auth/roles.guard";
+import { AdminBooksModule } from "./modules/books/admin-books.module";
+import { BooksModule } from "./modules/books/books.module";
 import { HealthController } from "./modules/health/health.controller";
+import { KidsModule } from "./modules/kids/kids.module";
+import { MediaModule } from "./modules/media/media.module";
+import { ReadingModule } from "./modules/reading/reading.module";
 
 @Module({
   imports: [
@@ -23,6 +29,12 @@ import { HealthController } from "./modules/health/health.controller";
     DatabaseModule,
     InfrastructureModule,
     AuthModule,
+    MediaModule,
+    KidsModule,
+    BooksModule,
+    AdminBooksModule,
+    ReadingModule,
+    JobsModule,
   ],
   controllers: [HealthController],
   providers: [

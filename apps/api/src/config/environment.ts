@@ -52,12 +52,43 @@ export function validateEnvironment(config: Environment): Environment {
   if (accessSecret === refreshSecret) {
     throw new Error("Access and refresh JWT secrets must be different");
   }
+  const mediaSecret = requiredString(config, "MEDIA_SIGNING_SECRET");
+  if (mediaSecret.length < 64 || mediaSecret === accessSecret || mediaSecret === refreshSecret) {
+    throw new Error(
+      "MEDIA_SIGNING_SECRET must contain at least 64 characters and differ from JWT secrets",
+    );
+  }
+  const storage = config.MEDIA_STORAGE ?? "local";
+  if (storage !== "local" && storage !== "s3") throw new Error("MEDIA_STORAGE must be local or s3");
+  if (storage === "s3") {
+    requiredString(config, "S3_BUCKET");
+    requiredString(config, "S3_REGION");
+  }
+  const port = positiveInteger(config, "PORT", 3_001, 65_535);
+  const mediaBase = connectionUrl(
+    { MEDIA_BASE_URL: config.MEDIA_BASE_URL ?? `http://localhost:${port}/api/v1/media` },
+    "MEDIA_BASE_URL",
+    ["http:", "https:"],
+  );
+  const mediaUrl = new URL(mediaBase);
+  if (
+    mediaUrl.username ||
+    mediaUrl.password ||
+    mediaUrl.search ||
+    mediaUrl.hash ||
+    (config.NODE_ENV === "production" && mediaUrl.protocol !== "https:")
+  )
+    throw new Error("MEDIA_BASE_URL must be a clean private gateway URL (HTTPS in production)");
 
   return {
     ...config,
     DATABASE_URL: connectionUrl(config, "DATABASE_URL", ["postgres:", "postgresql:"]),
     REDIS_URL: connectionUrl(config, "REDIS_URL", ["redis:", "rediss:"]),
-    PORT: positiveInteger(config, "PORT", 3_001, 65_535),
+    PORT: port,
+    MEDIA_STORAGE: storage,
+    MEDIA_SIGNING_SECRET: mediaSecret,
+    MEDIA_BASE_URL: mediaBase,
+    MEDIA_URL_TTL_SECONDS: positiveInteger(config, "MEDIA_URL_TTL_SECONDS", 300, 900),
     JWT_SECRET: accessSecret,
     JWT_REFRESH_SECRET: refreshSecret,
     JWT_ACCESS_TTL_SECONDS: durationSeconds(config.JWT_EXPIRES ?? "900s", "JWT_EXPIRES", 60, 3_600),

@@ -32,7 +32,7 @@ export class RateLimitGuard implements CanActivate {
 
     const reply = http.getResponse<FastifyReply>();
     const path = request.routeOptions?.url ?? request.url.split("?", 1)[0];
-    const auth = /\/auth\/(?:login|refresh)\/?$/.test(path);
+    const auth = /\/auth\/(?:login|refresh|kid)\/?$/.test(path);
     const limit = this.config.getOrThrow<number>(auth ? "RATE_LIMIT_AUTH_MAX" : "RATE_LIMIT_MAX");
     const windowSeconds = this.config.getOrThrow<number>("RATE_LIMIT_WINDOW_SECONDS");
     const ipHash = createHash("sha256").update(request.ip).digest("hex");
