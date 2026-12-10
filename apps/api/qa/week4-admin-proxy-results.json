@@ -27,6 +27,13 @@
       "status": 200
     },
     {
+      "check": "two expired-access requests share one rotated API session",
+      "statuses": [
+        200,
+        200
+      ]
+    },
+    {
       "check": "logout clears bridge",
       "status": 204
     },

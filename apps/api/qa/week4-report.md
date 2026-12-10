@@ -31,7 +31,7 @@ The web client's independent real-network smoke used synthetic Reader A (child 1
 - Duplicate quiz rows: **0**.
 - Duplicate badge rows: **0**.
 
-The [admin proxy HTTP evidence](week4-admin-proxy-results.json) contains **8 passing checks**: API-backed admin sign-in without token bodies and with HttpOnly cookies; the 16 unique original assets; create; update; archive with 204; archive persistence after reload; bridge logout; and upstream-session revocation confirmed by 401. These are direct HTTP checks. They do not establish that the final admin browser interaction or the pending refresh-concurrency verification passed.
+The [admin proxy HTTP evidence](week4-admin-proxy-results.json) contains **9 passing checks**: API-backed admin sign-in without token bodies and with HttpOnly cookies; the 16 unique original assets; create; update; archive with 204; archive persistence after reload; two concurrent expired-access requests sharing the same rotated session; bridge logout; and upstream-session revocation confirmed by 401. These are direct HTTP checks. They do not establish that the final admin browser interaction or an admin browser walkthrough passed.
 
 ## Browser boundary and remaining proof
 
