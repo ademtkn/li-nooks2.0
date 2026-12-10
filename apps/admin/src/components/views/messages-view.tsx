@@ -32,7 +32,7 @@ export function MessagesView() {
     }
     const result = await sendMessageMock(parsed.data);
     setError(null);
-    setNotice(`Mock kuyruk: “${result.subject}”. API Hafta 6.`);
+    setNotice(`“${result.subject}” demo taslağı hazırlandı. Gerçek alıcıya mesaj gönderilmedi.`);
     setSubject("");
     setBody("");
   }
@@ -40,7 +40,9 @@ export function MessagesView() {
   return (
     <div className="space-y-6">
       <PageHeader title="Mesajlar" description="Gönderilmiş kayıtlar ve yeni mesaj taslağı." />
-      <LaterNote>Gerçek alıcı listesi Hafta 6'da bağlanır.</LaterNote>
+      <LaterNote>
+        Örnek mesajlar gösterilir. Bu ekranda gerçek kişilere mesaj gönderilmez.
+      </LaterNote>
       <DataTable
         rows={rows}
         rowKey={(row) => row.id}
@@ -91,7 +93,7 @@ export function MessagesView() {
         </div>
         {error ? <p className="text-sm text-brand-danger">{error}</p> : null}
         {notice ? <p className="text-sm text-brand-dark">{notice}</p> : null}
-        <Button type="submit">Mock gönder</Button>
+        <Button type="submit">Demo taslağı hazırla</Button>
       </form>
     </div>
   );

@@ -12,7 +12,7 @@ export function CoinSettingsView() {
     <div className="space-y-4">
       <PageHeader
         title="Coin ayarları"
-        description="Kazanım kuralları. PATCH /admin/coin-settings Hafta 5–6."
+        description="Okuma ve etkinlikler için örnek kazanım kuralları."
       />
       <LaterNote>Tutarlar salt okunur.</LaterNote>
       <DataTable

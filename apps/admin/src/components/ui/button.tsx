@@ -4,20 +4,20 @@ import { type VariantProps, cva } from "class-variance-authority";
 import { type ButtonHTMLAttributes, forwardRef } from "react";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-dark focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50",
+  "admin-button inline-flex items-center justify-center gap-2 text-sm font-semibold disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-brand-accent text-brand-dark hover:brightness-95",
-        secondary: "bg-slate-100 text-brand-text hover:bg-slate-200",
-        outline: "border border-slate-200 bg-white text-brand-text hover:bg-slate-50",
-        ghost: "text-brand-text hover:bg-slate-100",
-        danger: "bg-brand-danger text-brand-dark hover:brightness-95",
+        default: "admin-button-primary",
+        secondary: "admin-button-secondary",
+        outline: "admin-button-outline",
+        ghost: "admin-button-ghost",
+        danger: "admin-button-danger",
       },
       size: {
-        default: "h-10 px-4",
-        sm: "h-8 px-3 text-xs",
-        icon: "h-10 w-10",
+        default: "px-4",
+        sm: "px-3 text-xs",
+        icon: "h-11 w-11 p-2",
       },
     },
     defaultVariants: { variant: "default", size: "default" },

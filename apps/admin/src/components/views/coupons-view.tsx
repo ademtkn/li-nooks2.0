@@ -11,8 +11,10 @@ export function CouponsView() {
   const rows = useMockQuery(["admin", "coupons"], fetchCoupons, coupons);
   return (
     <div className="space-y-4">
-      <PageHeader title="Kuponlar" description="İndirim kodları. Oluşturma formu Hafta 6." />
-      <LaterNote>GET/POST/PATCH /admin/coupons henüz mock.</LaterNote>
+      <PageHeader title="Kuponlar" description="İndirim kodları ve kullanım durumları." />
+      <LaterNote>
+        Örnek kayıtlar gösterilir. Kupon oluşturma ve düzenleme henüz bağlı değil.
+      </LaterNote>
       <DataTable
         rows={rows}
         rowKey={(row) => row.id}

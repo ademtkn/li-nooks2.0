@@ -2,11 +2,11 @@ import { cn } from "@/lib/cn";
 import type { HTMLAttributes } from "react";
 
 const tones = {
-  neutral: "bg-slate-100 text-slate-700",
-  good: "bg-brand-success/25 text-brand-dark",
-  warn: "bg-brand-sun/30 text-brand-dark",
-  bad: "bg-brand-danger/25 text-brand-dark",
-  info: "bg-brand-accent/20 text-brand-dark",
+  neutral: "admin-badge-neutral",
+  good: "admin-badge-good",
+  warn: "admin-badge-warn",
+  bad: "admin-badge-bad",
+  info: "admin-badge-info",
 } as const;
 
 export function Badge({
@@ -14,14 +14,5 @@ export function Badge({
   tone = "neutral",
   ...props
 }: HTMLAttributes<HTMLSpanElement> & { tone?: keyof typeof tones }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium",
-        tones[tone],
-        className,
-      )}
-      {...props}
-    />
-  );
+  return <span className={cn("admin-badge", tones[tone], className)} {...props} />;
 }

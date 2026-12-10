@@ -19,9 +19,9 @@ export function ToolView({ tool }: { tool: ToolSlug }) {
     <div className="space-y-4">
       <PageHeader
         title={toolTitles[tool]}
-        description="Salt okunur araç listesi. Ekleme ve düzenleme Hafta 5."
+        description="İçerik araçlarını ve mevcut kayıtları inceleyin."
       />
-      <LaterNote>Kayıt formları Hafta 5'te açılır.</LaterNote>
+      <LaterNote>Örnek kayıtlar salt okunur. Ekleme ve düzenleme henüz bağlı değil.</LaterNote>
       {tool === "languages" ? <Languages /> : null}
       {tool === "levels" ? <Levels /> : null}
       {tool === "categories" ? <Categories /> : null}

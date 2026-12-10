@@ -12,7 +12,9 @@ export function PlansView() {
   return (
     <div className="space-y-4">
       <PageHeader title="Planlar" description="Abonelik katmanları. Ödeme bağlantısı yok." />
-      <LaterNote>Fiyat düzenleme ve FinansLine Hafta 7 sonrasına ertelendi.</LaterNote>
+      <LaterNote>
+        Planlar demo verisidir. Fiyat düzenleme ve gerçek ödeme işlemleri henüz bağlı değil.
+      </LaterNote>
       <DataTable
         rows={rows}
         rowKey={(row) => row.id}
