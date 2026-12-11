@@ -1,0 +1,175 @@
+diff --git a/packages/contracts/src/admin.ts b/packages/contracts/src/admin.ts
+--- a/packages/contracts/src/admin.ts
++++ b/packages/contracts/src/admin.ts
+@@ -1,7 +1,7 @@
+ import { z } from "zod";
+ import { Id } from "./common";
++import { ActiveStatus } from "./common";
+ import { HomeSectionType } from "./enums";
+-import { ActiveStatus } from "./common";
+ 
+ /** Admin: ana sayfa bölümü düzenleme. */
+ export const HomeSectionUpsert = z.object({
+diff --git a/packages/contracts/src/assignments.ts b/packages/contracts/src/assignments.ts
+--- a/packages/contracts/src/assignments.ts
++++ b/packages/contracts/src/assignments.ts
+@@ -1,7 +1,7 @@
+ import { z } from "zod";
++import { BookSummary } from "./books";
+ import { Id, IsoDate } from "./common";
+ import { AssignmentStatus } from "./enums";
+-import { BookSummary } from "./books";
+ 
+ export const Assignment = z.object({
+   id: Id,
+diff --git a/packages/contracts/src/books.ts b/packages/contracts/src/books.ts
+--- a/packages/contracts/src/books.ts
++++ b/packages/contracts/src/books.ts
+@@ -54,9 +54,7 @@
+   year: z.number().int().nullable(),
+   categories: z.array(Category),
+   topics: z.array(z.string()),
+-  quiz: z
+-    .object({ id: Id, questionCount: z.number().int().min(1).max(20) })
+-    .nullable(),
++  quiz: z.object({ id: Id, questionCount: z.number().int().min(1).max(20) }).nullable(),
+   seriesTitle: z.string().nullable(),
+ });
+ export type BookDetail = z.infer<typeof BookDetail>;
+diff --git a/packages/contracts/src/common.ts b/packages/contracts/src/common.ts
+--- a/packages/contracts/src/common.ts
++++ b/packages/contracts/src/common.ts
+@@ -52,9 +52,7 @@
+   error: z.object({
+     code: ErrorCode,
+     message: z.string(),
+-    details: z
+-      .array(z.object({ field: z.string().optional(), message: z.string() }))
+-      .optional(),
++    details: z.array(z.object({ field: z.string().optional(), message: z.string() })).optional(),
+     requestId: z.string().optional(),
+   }),
+ });
+diff --git a/packages/contracts/src/enums.ts b/packages/contracts/src/enums.ts
+--- a/packages/contracts/src/enums.ts
++++ b/packages/contracts/src/enums.ts
+@@ -33,13 +33,7 @@
+ export const OAuthProvider = z.enum(["google", "apple"]);
+ export type OAuthProvider = z.infer<typeof OAuthProvider>;
+ 
+-export const SubscriptionStatus = z.enum([
+-  "trialing",
+-  "active",
+-  "past_due",
+-  "canceled",
+-  "expired",
+-]);
++export const SubscriptionStatus = z.enum(["trialing", "active", "past_due", "canceled", "expired"]);
+ export type SubscriptionStatus = z.infer<typeof SubscriptionStatus>;
+ 
+ /** Ödeme sağlayıcı. */
+@@ -66,12 +60,7 @@
+ ]);
+ export type NotificationType = z.infer<typeof NotificationType>;
+ 
+-export const AssignmentStatus = z.enum([
+-  "assigned",
+-  "in_progress",
+-  "completed",
+-  "overdue",
+-]);
++export const AssignmentStatus = z.enum(["assigned", "in_progress", "completed", "overdue"]);
+ export type AssignmentStatus = z.infer<typeof AssignmentStatus>;
+ 
+ /** Coin hareket tipi. */
+diff --git a/packages/contracts/src/kids.ts b/packages/contracts/src/kids.ts
+--- a/packages/contracts/src/kids.ts
++++ b/packages/contracts/src/kids.ts
+@@ -36,9 +36,14 @@
+ });
+ export type CreateKidRequest = z.infer<typeof CreateKidRequest>;
+ 
+-export const UpdateKidRequest = CreateKidRequest.partial().omit({ pin: true }).extend({
+-  pin: z.string().regex(/^\d{4}$/).optional(),
+-});
++export const UpdateKidRequest = CreateKidRequest.partial()
++  .omit({ pin: true })
++  .extend({
++    pin: z
++      .string()
++      .regex(/^\d{4}$/)
++      .optional(),
++  });
+ export type UpdateKidRequest = z.infer<typeof UpdateKidRequest>;
+ 
+ export const ParentProfile = z.object({
+diff --git a/packages/contracts/src/openapi.ts b/packages/contracts/src/openapi.ts
+--- a/packages/contracts/src/openapi.ts
++++ b/packages/contracts/src/openapi.ts
+@@ -4,12 +4,12 @@
+  * Amaç: API ekibinin uygulaması gereken uçları tek yerden görmesi.
+  */
+ import { writeFileSync } from "node:fs";
+-import { z } from "zod";
+ import {
+-  extendZodWithOpenApi,
+   OpenAPIRegistry,
+   OpenApiGeneratorV31,
++  extendZodWithOpenApi,
+ } from "@asteasolutions/zod-to-openapi";
++import { z } from "zod";
+ import * as c from "./index";
+ 
+ extendZodWithOpenApi(z);
+@@ -34,7 +34,10 @@
+   request: { body: { content: { "application/json": { schema: c.EmailRegisterRequest } } } },
+   responses: {
+     201: { description: "Başarılı", content: { "application/json": { schema: c.LoginResponse } } },
+-    409: { description: "E-posta kayıtlı", content: { "application/json": { schema: c.ApiError } } },
++    409: {
++      description: "E-posta kayıtlı",
++      content: { "application/json": { schema: c.ApiError } },
++    },
+   },
+ });
+ 
+@@ -134,7 +137,10 @@
+   request: { body: { content: { "application/json": { schema: c.PurchaseRequest } } } },
+   responses: {
+     200: { description: "Sonuç", content: { "application/json": { schema: c.PurchaseResult } } },
+-    402: { description: "Yetersiz bakiye", content: { "application/json": { schema: c.ApiError } } },
++    402: {
++      description: "Yetersiz bakiye",
++      content: { "application/json": { schema: c.ApiError } },
++    },
+   },
+ });
+ 
+@@ -146,7 +152,10 @@
+     body: { content: { "application/json": { schema: c.CreateSubscriptionRequest } } },
+   },
+   responses: {
+-    200: { description: "Yönlendirme", content: { "application/json": { schema: c.CheckoutSession } } },
++    200: {
++      description: "Yönlendirme",
++      content: { "application/json": { schema: c.CheckoutSession } },
++    },
+   },
+ });
+ 
+diff --git a/packages/contracts/src/subscriptions.ts b/packages/contracts/src/subscriptions.ts
+--- a/packages/contracts/src/subscriptions.ts
++++ b/packages/contracts/src/subscriptions.ts
+@@ -1,11 +1,6 @@
+ import { z } from "zod";
+ import { Id, IsoDate } from "./common";
+-import {
+-  Currency,
+-  PaymentProvider,
+-  SubscriptionStatus,
+-  SubscriptionTier,
+-} from "./enums";
++import { Currency, PaymentProvider, SubscriptionStatus, SubscriptionTier } from "./enums";
+ 
+ export const Plan = z.object({
+   id: Id,

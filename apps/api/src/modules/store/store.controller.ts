@@ -17,8 +17,10 @@ import type { FastifyRequest } from "fastify";
 import { IdPipe } from "../../common/validation/id.pipe";
 import { ZodResponse } from "../../common/validation/zod-response.interceptor";
 import { ZodValidationPipe } from "../../common/validation/zod-validation.pipe";
+import type { KidRecord } from "../../database/schema";
 import { CurrentSession, Roles } from "../auth/auth.decorators";
 import type { AuthPrincipal } from "../auth/auth.service";
+import { CurrentKid } from "../kids/kid-context.decorator";
 import { KidContextGuard } from "../kids/kid-context.guard";
 import { AdminStoreItem, StoreUpsertRequest } from "./store.dto";
 import { StoreService } from "./store.service";
@@ -69,7 +71,7 @@ export class StoreController {
   constructor(@Inject(StoreService) private readonly store: StoreService) {}
   @Get()
   @ZodResponse(listResponse(StoreItem))
-  list(@Query(new ZodValidationPipe(Pagination)) page: Pagination) {
-    return this.store.list(page, true);
+  list(@Query(new ZodValidationPipe(Pagination)) page: Pagination, @CurrentKid() kid: KidRecord) {
+    return this.store.list(page, true, kid);
   }
 }

@@ -1,4 +1,4 @@
-# @linooks/api — Hafta 1–4
+# @linooks/api
 
 NestJS 11 + Fastify, Drizzle/PostgreSQL 17, Redis/BullMQ, sözleşmeden Zod doğrulaması,
 argon2id ve bearer JWT oturumları. Tüm proje değişiklikleri `apps/api` içindedir.
@@ -8,9 +8,9 @@ argon2id ve bearer JWT oturumları. Tüm proje değişiklikleri `apps/api` için
 Kök dizinde bağımlılıkları ve sözleşme paketini hazırlayın:
 
 ```sh
-pnpm install
+pnpm install --frozen-lockfile
 pnpm contracts:build
-cp apps/api/.env.example apps/api/.env
+[ -f apps/api/.env ] || cp apps/api/.env.example apps/api/.env
 ```
 
 `.env` içinde `POSTGRES_PASSWORD` ve `DATABASE_URL` parolasını aynı değerle doldurun.
@@ -22,10 +22,17 @@ Her anahtarı ayrı üretin:
 node -e 'console.log(require("node:crypto").randomBytes(48).toString("hex"))'
 ```
 
-Kök dizinden servisleri ve migration'ı başlatın:
+Kök dizinden PostgreSQL, Redis, migration ve derlenmiş API'yi tek komutla başlatın:
 
 ```sh
-docker compose --env-file apps/api/.env -f apps/api/docker-compose.dev.yml up -d --wait
+./apps/api/scripts/dev.sh
+```
+
+Kaynak izleyen host API tercih edilirse yalnız PostgreSQL ve Redis'i açın; aynı 3001
+portunda hem konteyner API hem host API çalıştırmayın:
+
+```sh
+docker compose --env-file apps/api/.env -f apps/api/docker-compose.dev.yml up -d --wait postgres redis
 pnpm --filter @linooks/api db:migrate
 pnpm --filter @linooks/api start:dev
 ```
@@ -322,3 +329,79 @@ seed mevcut kurum/plan/medya değişikliklerini ve mevcut rol hesaplarının has
 ve Redis queue namespace'i açar; yalnız kendi kaynaklarını temizler. PostgreSQL kullanıcısı
 yerel test için `CREATE DATABASE` yetkili olmalıdır. Migration/test/sinyal temizliği sınırlı
 bekleme süreleriyle çalışır; geliştirme DB'sini veya diğer Redis işleri silmez.
+
+## Hafta 6 — gerçek OAuth yapılandırması ve B-01
+
+**B-01 canlı kabulü açık.** Kullanıcı bu turda gerçek Google/Apple istemci kimlikleri sağlamadı.
+Yerel sentetik testler, sağlayıcı izin ekranı veya canlı hesapla giriş kanıtı değildir. Eksik
+sağlayıcı ayarı `503 ApiError` döndürür; kullanıcı adı/parola girişi ve API health ayrı çalışır.
+
+| API ayarı | Gerçek kaynağı / sınırı |
+| --- | --- |
+| `GOOGLE_CLIENT_ID` | Google Cloud OAuth **Web application** istemci kimliği; API `aud` alanını bu tek kimlikle eşleştirir. |
+| `APPLE_CLIENT_ID` | Apple Developer **Services ID**, Sign in with Apple açık bir primary App ID'ye bağlı olmalıdır. Bu web akışının audience'ıdır; native bundle ID veya IAP shared secret değildir. |
+| `OAUTH_REDIRECT_URIS` | Sağlayıcı konsoluna da kaydedilen tam callback URL'leri. Protokol, host, port, path ve query birebir eşleşir. |
+
+Google için consent/branding ve izin verilen kullanıcılar uygulamanın durumuna göre sağlayıcı
+konsolunda tamamlanır. Geliştirme callback'i
+`http://localhost:3000/oauth/callback?provider=google`; HTTPS karşılığı
+`https://www.li-nooks.com/oauth/callback?provider=google` olur. Apple için domain ve
+`https://www.li-nooks.com/api/oauth/apple/callback` return URL kaydedilir; canlı Apple
+callback'inde localhost/IP kullanılmaz. `.kg` dağıtımı varsa kendi tam URL'leri ayrıca eklenir.
+[Google kurulumu](https://developers.google.com/identity/openid-connect/openid-connect),
+[Apple Services ID/domain kurulumu](https://developer.apple.com/help/account/capabilities/configure-sign-in-with-apple-for-the-web).
+
+Mevcut akış Google'dan ID token, Apple'dan `code id_token` ister; API ID token'ı doğrular,
+authorization code değişimi ve sağlayıcı refresh token saklama yapmaz. Bu yüzden kullanılmayan
+`GOOGLE_CLIENT_SECRET`, Apple `.p8`/Team ID/Key ID değişkenleri eklenmedi. Bunları eklemek tek
+başına code exchange uygulamaz. API'nin tek audience denetimi native Apple bundle ID token'ını
+kendiliğinden kabul etmez; native sağlayıcı kurulumu ayrı kabul gerektirir.
+
+Web takımıyla callback origin'i eşleştirilmelidir: `API_URL`, `OAUTH_WEB_ORIGIN`, yalnız sunucuda
+tutulan ayrı `OAUTH_COOKIE_SECRET` ve `NEXT_PUBLIC_USE_API` web yapılandırmasıdır. API JWT,
+medya veya web cookie sırları paylaşılmaz; gerçek değerler `.env.example`, PR, terminal çıktısı
+ve ekran görüntülerine yazılmaz. Ayrıntılar [OAuth çalışma notunda](qa/week5-oauth.md).
+
+Canlı B-01 kabulü için gerçek sağlayıcıyla izin ve iptal akışı, callback/state/nonce eşleşmesi,
+yeni hesabın parent/Free olması, `/auth/me` ile yerel bearer ve logout sonrası iptal aynı
+tarayıcı akışında doğrulanıp QA tarafından kaydedilmelidir. Bu kanıt alınmadan B-01 kapatılmaz.
+Google tokeninfo üretim sınırı ve güvenilir proxy/IP kota sınırı önceki OAuth notunda açıktır;
+bu tur bunları çözülmüş veya canlı dağıtım yapılmış gibi göstermez.
+
+## API kalite komutları ve CI sınırı
+
+```sh
+pnpm --filter @linooks/api lint
+pnpm --filter @linooks/api typecheck
+pnpm --filter @linooks/api test
+pnpm --filter @linooks/api build
+```
+
+API lint komutu Nest parameter decorator desteği olan kendi Biome yapılandırmasını kullanır.
+Drizzle'ın ürettiği `drizzle/meta` ve kaydedilmiş QA JSON çıktıları formatter kapsamı dışındadır;
+API kaynakları, testleri, scriptleri ve elle tutulan yapılandırmalar denetlenir. Repo kökündeki
+workflow, lockfile ve diğer paketler API sahipliğinde değildir. Yerel başarı GitHub Actions
+yeşil anlamına gelmez; güncel uzak CI engeli ve gereken lead değişiklikleri
+[Hafta 6 CI notundadır](qa/week6-ci.md).
+
+## Çocuk profil ve ödev okuma uçları
+
+| Uç | Kapsam / cevap |
+| --- | --- |
+| `GET /kids/:kidId/badges` | Veli token'ı, eşleşen `X-Kid-Id` ve PIN kanıtı; sayfalı `ListResponse<BadgeAward>`, gerçek kazanımlar ve imzalı ikonlar |
+| `GET /assignments` | Aynı çocuk bağlamı; sayfalı `ListResponse<Assignment>`, gerçek hedef ve aktif sınıf/okul üyeliği |
+
+Ödev okuması class-code hint'ine dayanmaz. Sınıf atamasında aynı okul, doğrudan çocuk
+atamasında atayan öğretmenin güncel sınıf üyeliği denetlenir. Yanıtın `kidIds` ve
+`progress` alanları yalnız seçili çocuğu temsil eder; sınıf roster'ı veya kardeşlerin
+sonuçları gönderilmez. Draft/archived kitaplar mevcut katalog politikasınca dönmez.
+Boş `dueDate` **null** kalır; geçmiş tarihli, tamamlanmamış iş `overdue` olur.
+
+Yeni migration `assignments` / `assignment_kids` tablolarını veri eklemeden oluşturur.
+POST/edit ve teacher/deputy okuma bu turun kapsamı değildir; yetkisiz rol 403 alır.
+Ödev yoksa gerçek boş liste döner. Mevcut okuma/quiz kayıtlarından hayalî atama veya
+tamamlama durumu üretilmez.
+
+Mağaza listesinde `equipped`, o çocuğun DB avatar referansına bağlıdır. `PATCH /kids/:id`
+yalnız aktif ve ücretsiz avatarı seçebilir; fiyat/durum transaction içindeki satır kilidiyle
+yeniden doğrulanır. Ücretli sahiplik/satın alma bu değişiklikte uygulanmadı ve 403 ile korunur.

@@ -2,7 +2,7 @@ import { Pagination, StoreItem, listResponse } from "@linooks/contracts";
 import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
 import { and, asc, count, eq, inArray } from "drizzle-orm";
 import { DatabaseService } from "../../database/database.service";
-import { storeItems } from "../../database/schema";
+import { type KidRecord, storeItems } from "../../database/schema";
 import { AuditService } from "../audit/audit.service";
 import { MediaService } from "../media/media.service";
 import { avatarAsset, avatarCatalog, avatarLogicalKey } from "./avatar-catalog";
@@ -32,7 +32,7 @@ export class StoreService {
     });
   }
 
-  async list(page: Pagination, activeOnly = false) {
+  async list(page: Pagination, activeOnly = false, kid?: Pick<KidRecord, "avatarId">) {
     const offset = (page.page - 1) * page.perPage;
     if (!Number.isSafeInteger(offset) || offset > 2_147_483_647) throw new BadRequestException();
     const where = and(
@@ -59,7 +59,11 @@ export class StoreService {
         };
         if (activeOnly)
           return listResponse(StoreItem).parse({
-            data: rows.map((row) => ({ ...this.present(row).item, owned: row.price === 0 })),
+            data: rows.map((row) => ({
+              ...this.present(row).item,
+              owned: row.price === 0,
+              equipped: row.kind === "avatar" && row.id === kid?.avatarId,
+            })),
             meta,
           });
         return listResponse(AdminStoreItem).parse({
