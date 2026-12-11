@@ -59,3 +59,40 @@ pnpm --filter @linooks/admin start
 
 Demo giriş: `admin` / `linooks-admin`, doğrulama kodu `246810`. Bu değerler gerçek erişim
 anahtarı değildir; üretim kimlik doğrulaması ve API entegrasyonu ayrıca bağlanacaktır.
+
+## Hafta 4: mağaza CRUD ve API modu
+
+`/tools/store-items` 16 özgün avatarı (3 ücretsiz + 13 ücretli) gösterir. Ekle/düzenle, ad,
+fiyat, tür ve durum doğrulaması, arama/durum/fiyat filtreleri, yerel görsel önizlemesi,
+yükleniyor/boş/hata durumları vardır. Bu tur yalnız avatar türü desteklenir.
+Arşivle işlemi DELETE üzerinden kaydı pasife alır; satın alma geçmişini silmez. Düzenle ile
+tekrar aktifleştirilebilir. Yeni kayıtlar mevcut 16 onaylı avatar varlığından birini seçer.
+
+- Varsayılan `NEXT_PUBLIC_USE_MOCKS=true`: sentetik CRUD bu tarayıcıda saklanır; API'ye yazılmaz.
+  Depolama engelliyse mevcut oturum bellekte çalışır.
+- `NEXT_PUBLIC_USE_MOCKS=false`: Next.js'i yeniden başlatın/derleyin. `NEXT_PUBLIC_API_URL`
+  veya sunucuya özel `API_URL` API `/api/v1` kökünü gösterir. Mevcut mock OTP kapısı korunur;
+  mağaza sayfasında ayrıca API'de **admin** rolündeki hesabı bağlayın.
+- Aynı origin Next proxy uçları `/api/store-items` ve `/api/store-items/:id`, gerçek
+  `/admin/store-items` GET/POST/PATCH/DELETE uçlarına gider. API'deki değişiklikler kalıcıdır;
+  API hatasında yerel demo kaydıyla başarılı olmuş gibi gösterilmez.
+- `/api/store-session` giriş/oturum/çıkış köprüsüdür. Access/refresh tokenlar yalnız HttpOnly,
+  SameSite=Strict, `/api` kapsamlı çerezlerde tutulur; HTTPS'te Secure etkindir. Parolalar
+  form gönderiminden sonra temizlenir. Store API işlemi öncesi oturum/rol denetlenir; gerekirse
+  token yenilenir. Yazma işlemi ağ hatasında otomatik yeniden gönderilmez.
+- Tek Next.js sürecinde aynı refresh token için eşzamanlı yenilemeler SHA-256 anahtarlı
+  bir in-flight Promise üzerinde birleştirilir. Başarılı sonuç 2 saniye tutulur; en fazla
+  256 giriş vardır ve ham token anahtar/log olarak kullanılmaz. Hatalı/geciken GET oturum
+  yanıtları çerez silmez; açık çıkış veya yeni giriş çerezleri değiştirir. Birden fazla
+  sunucu örneği için dağıtık yenileme koordinasyonu ayrıca gerekir; bu yerel koruma
+  çoklu-instance auth garantisi değildir.
+- API modu liste görsellerinde sunucudan gelen kısa ömürlü imzalı URL'leri kullanır. Formdaki
+  onaylı dosya seçimi yalnız yerel önizlemedir; kalıcı public medya URL'si üretilmez.
+- Donuk 0.4 sözleşmesinde admin mağaza zarfı/upsert için ayrı adlandırılmış şema yoktur.
+  Geçici adaptör `{item: StoreItem, status: ActiveStatus, imageKey: string}` şeklindedir;
+  alanlar `StoreItem`, `ActiveStatus`, `BookUpsertRequest.coverAssetKey` kaynaklarından türetilir.
+  Public sözleşmeye bu admin tiplerini ekleme lead kapsamındadır.
+
+Kütüphane ve Book Studio aynı `LibraryProvider` kataloğunu kullanır. Yeni regresyonlar Studio
+kaydı → listede filtreleme → depodan yeniden yükleme → Studio'yu yeniden açma ile durum
+ve silme senaryolarını doğrular. Beş adımlı Book Studio davranışı değiştirilmemiştir.
