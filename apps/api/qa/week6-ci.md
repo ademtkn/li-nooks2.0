@@ -7,12 +7,13 @@ web, contracts ve UI kaynakları bu alt görevde değiştirilmedi. Repo ve API a
 
 ## GitHub Actions: kod başlamadan engelleniyor
 
-En son main koşusu [CI #21](https://github.com/ademtkn/li-nooks2.0/actions/runs/48851094461),
-`8809659406a15a78f64cc12847d4c19ff3d8a718` commit'i için failure durumunda.
-[check işi](https://github.com/ademtkn/li-nooks2.0/actions/runs/48851094461/job/150216416180)
-hiç adım başlatmamış; annotation, hesabın faturalama sorunu nedeniyle kilitli olduğunu
-bildiriyor. İş logu bulunmuyor. Bu, test veya derleme hatası kanıtı değildir. Hesap sahibinin
-kilidi kaldırmasından sonra CI yeniden çalıştırılmadan uzak CI yeşil denemez.
+Son incelenen API PR koşusu [CI #22](https://github.com/ademtkn/li-nooks2.0/actions/runs/48861119690),
+`ai/codex/week6-api-readiness` / `c8d740bdbbb51ff6ed7e92f0b709b41cd62faee3` için failure
+durumunda. Public REST ile [check işi](https://github.com/ademtkn/li-nooks2.0/actions/runs/48861119690/job/150251983685)
+ve annotation yeniden okundu: `steps: []`; hesap faturalama sorunu nedeniyle kilitli,
+iş hiç başlamamış. Daha önceki [main CI #21](https://github.com/ademtkn/li-nooks2.0/actions/runs/48851094461)
+aynı engeli taşıyordu. Bu, test veya derleme hatası kanıtı değildir. Hesap sahibinin kilidi
+kaldırmasından sonra CI yeniden çalıştırılmadan uzak CI yeşil denemez.
 
 Yalnız public repository/job/annotation bilgisi okundu; ödeme bilgileri veya hesap ayarları
 okunmadı/değiştirilmedi, workflow tekrar tetiklenmedi.
@@ -21,7 +22,9 @@ okunmadı/değiştirilmedi, workflow tekrar tetiklenmedi.
 
 [week6-ci-root.patch](week6-ci-root.patch) yalnız `pnpm-lock.yaml` ve `biome.json` içindir.
 Kullanıcının bu iki dosyaya verdiği açık istisnadan sonra bağlamı dry-run ile kontrol edilip
-uygulandı. Başka kök dosyaya veya Git index/branch durumuna yazılmadı.
+uygulandı. Başka kök dosyaya veya ortak checkout/index/branch durumuna yazılmadı.
+API PR'ı ayrı çalışma ağacında hazırlandı. Contracts biçim yaması yalnız QA artifact'idir;
+sekiz sözleşme kaynağı için izin bekleniyor ve uygulanmadı.
 
 - Donuk kurulum mevcut manifestlerde `ERR_PNPM_OUTDATED_LOCKFILE` üretiyor. UI/web
   `@types/react` manifesti `~19.3.3` isterken lockfile `^19.0.0 / 19.0.14` tutuyor;
@@ -84,6 +87,9 @@ fixture'larla sınanır. HTTP çalıştırıcısı ayrı DB/Redis namespace kull
 - API lint: **160 dosya geçti**. API typecheck: **geçti**. API unit: **390/390 geçti**
   (37 suite). İzole yeni profil/rozet/avatar/ödev HTTP turu: **7/7 geçti**; ardından PIN
   ve gerçek class-code hint senaryoları güçlendirildi, son HTTP turunda yeniden doğrulanır.
+- Final assignment kaynaklarıyla `pnpm --filter @linooks/api build`: **geçti**.
+  Kök ajanın son Nest/webpack çalıştırması yaklaşık 103 saniyede tamamlandı (session 31152).
+  Yerel kaynak derlemesi, container image/migration veya canlı sağlık kanıtı sayılmaz.
 - Tam HTTP denemesinde TTS suite geçti; content suite hazırlık ve temizlik kancaları
   90 saniyede zaman aşımına uğradı. Çalıştırıcının toplam süresi doldu; bu tur başarılı
   sayılmaz. Aynı aralıkta canlı API health ve sınırlı `docker ps` denemeleri de zaman
@@ -94,8 +100,9 @@ fixture'larla sınanır. HTTP çalıştırıcısı ayrı DB/Redis namespace kull
   başka projeler veya kalıcı PostgreSQL/Redis volume'leri değiştirilmedi. API kaynakları
   donduruldu; canlı 0005 migration ve curl kanıtı kök ajana devredildi. Yeni image çalışmadan
   yeni uçlar canlıda hazır sayılmaz. [Yeniden başlatma kontrolü](week6-runtime-readiness.md).
-- Kök `biome check .` salt okunur denemesinde **245 hata/25 uyarı** bulundu (977 dosya).
+- İlk kök `biome check .` salt okunur denemesinde **245 hata/25 uyarı** bulundu (977 dosya).
   Örnekler admin generated `tmp`, admin config/QA ve `.github` runtime kaynaklarıdır.
-  Bunlar API kapsamı dışındadır; API özel lint başarısı bütün repo lint başarısı değildir.
+  Bu sayı o ilk denemeye aittir; sonraki kök düzeltmelerin güncel sonucunu göstermez.
+  API özel lint başarısı bütün repo lint başarısı değildir.
 
 Uzak CI sonucu yukarıdaki faturalama engelinden bağımsız bir başarı gibi sunulmaz.

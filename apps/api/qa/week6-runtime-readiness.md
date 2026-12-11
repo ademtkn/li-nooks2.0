@@ -8,13 +8,17 @@ doğrulamasından ayırır. PostgreSQL/Redis kalıcı verileri ve özel medya di
 - API lint: **160 dosya geçti**.
 - API typecheck: **geçti**.
 - API unit: **390/390 geçti**, 37 suite.
+- Final assignment kaynaklarıyla `pnpm --filter @linooks/api build`: **geçti**;
+  son Nest/webpack çalıştırması yaklaşık 103 saniyede tamamlandı (kök ajan, session 31152).
 - Yeni profil/rozet/avatar/ödev izole HTTP testleri: **7/7 geçti**. Sonrasında aynı
   yedi testte PIN doğrulanmamış çocuk ve gerçek class-code hint senaryoları güçlendirildi;
   bunların son kaynakla tekrar koşusu henüz tamamlanmadı.
 - Kullanıcının yalnız `pnpm-lock.yaml` ve `biome.json` için onayladığı
   [kök yama](week6-ci-root.patch) dry-run sonrası uygulandı. Gerçek kökte yedi workspace
   için frozen/offline **lockfile-only** kontrolü ve gerçek Nest controller'ın kök Biome
-  kontrolü geçti. Workflow değiştirilmedi; Git index/branch işlemi yapılmadı.
+  kontrolü geçti. Workflow veya ortak checkout/index/branch değiştirilmedi; API PR'ı
+  ayrı çalışma ağacında hazırlandı. Contracts format yaması yalnız QA artifact'idir,
+  sözleşme kaynaklarına uygulanmadı.
 
 ## Tamamlanmamış çalışma ortamı doğrulaması
 
@@ -25,9 +29,9 @@ Bu deneme tam HTTP başarısı sayılmaz ve belirli bir kaynak hatasına bağlan
 
 Docker yeniden derleme CLI'si Dockerfile frontend çözümünde beklerken yalnız bu komut
 Ctrl-C ile kapatıldı (exit 130). Docker daemon yeniden başlatılmadı; başka projelerin
-container'ları veya Docker kaynak ayarları değiştirilmedi. Son assignment kodunu içeren
-container image/build, canlı `0005_assignment_reads.sql` migration, health ve gerçek
-curl profil kanıtı henüz doğrulanmadı. API kaynakları bu noktada donduruldu.
+container'ları veya Docker kaynak ayarları değiştirilmedi. Yerel final API kaynak build'i
+geçti; container image build'i, canlı `0005_assignment_reads.sql` migration, health ve
+gerçek curl profil kanıtı henüz doğrulanmadı. API uygulama kaynakları donduruldu.
 
 Zaman aşımına uğrayan test koşusunun wrapper'ı temizliği erteledi:
 `linooks_test_b0f4432cf2882a79` ve Redis DB15 içindeki
@@ -52,9 +56,11 @@ Host pnpm için mevcut yerel bin yolu gerekebilir:
 
 ## Uygulama dışında kalan kabul engelleri
 
-[CI #21](https://github.com/ademtkn/li-nooks2.0/actions/runs/48851094461) hiçbir iş adımı
-başlatmadı; check annotation hesabın faturalama sorunu nedeniyle kilitli olduğunu bildirir.
-Hesap sahibi kilidi kaldırıp CI tekrar koşmadan uzak CI yeşil sayılamaz.
+Son incelenen API PR [CI #22](https://github.com/ademtkn/li-nooks2.0/actions/runs/48861119690),
+`c8d740bd` için failure; [check işi](https://github.com/ademtkn/li-nooks2.0/actions/runs/48861119690/job/150251983685)
+public REST ile doğrulandı: sıfır adım, annotation faturalama kaynaklı hesap kilidi bildiriyor.
+Hesap sahibi kilidi kaldırıp CI tekrar koşmadan uzak CI yeşil sayılamaz. Workflow yeniden
+tetiklenmedi; ödeme veya hesap ayarları okunmadı/değiştirilmedi.
 
 Google/Apple client ID ve callback yapılandırması sağlanmadı; `.env.example`/README gerçek
 kurulumu açıklar. **B-01 canlı OAuth kabulü açıktır**. Sentetik testler gerçek sağlayıcı
