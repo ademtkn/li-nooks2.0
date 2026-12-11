@@ -47,6 +47,9 @@ export function StoreItemsView() {
     ) {
       setApiUser(null);
       setRows([]);
+      setEditing(null);
+      setArchiving(null);
+      setNotice("");
     }
   }, []);
   const refresh = useCallback(
