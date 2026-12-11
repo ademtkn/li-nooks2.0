@@ -4,7 +4,10 @@ import { DatabaseService } from "../../database/database.service";
 import {
   type RefreshTokenRecord,
   type UserRecord,
+  deputyProfiles,
+  parentProfiles,
   refreshTokens,
+  teacherProfiles,
   users,
 } from "../../database/schema";
 import { AuditService } from "../audit/audit.service";
@@ -15,6 +18,7 @@ export interface NewSession {
   tokenHash: string;
   expiresAt: Date;
 }
+export type AuthAccount = UserRecord & { displayName?: string; schoolId?: number };
 
 @Injectable()
 export class AuthRepo {
@@ -23,19 +27,48 @@ export class AuthRepo {
     private readonly audit: AuditService,
   ) {}
 
-  async findByUsername(username: string): Promise<UserRecord | undefined> {
+  async findByUsername(username: string): Promise<AuthAccount | undefined> {
     const [user] = await this.database.db
       .select()
       .from(users)
       .where(eq(users.username, username))
       .limit(1);
+    return user ? this.profile(user) : undefined;
+  }
+
+  async findById(id: string): Promise<AuthAccount | undefined> {
+    const [user] = await this.database.db.select().from(users).where(eq(users.id, id)).limit(1);
+    return user ? this.profile(user) : undefined;
+  }
+
+  private async profile(user: UserRecord): Promise<AuthAccount> {
+    if (user.role === "parent") {
+      const [profile] = await this.database.db
+        .select()
+        .from(parentProfiles)
+        .where(eq(parentProfiles.userId, user.id))
+        .limit(1);
+      return { ...user, ...(profile ? { displayName: profile.fullName } : {}) };
+    }
+    if (user.role === "teacher" || user.role === "deputy") {
+      const table = user.role === "teacher" ? teacherProfiles : deputyProfiles;
+      const [profile] = await this.database.db
+        .select({ name: table.name, schoolId: table.schoolId })
+        .from(table)
+        .where(eq(table.userId, user.id))
+        .limit(1);
+      return {
+        ...user,
+        ...(profile ? { displayName: profile.name, schoolId: profile.schoolId } : {}),
+      };
+    }
     return user;
   }
 
   async findActiveSession(
     id: string,
     userId: string,
-  ): Promise<{ user: UserRecord; session: RefreshTokenRecord } | undefined> {
+  ): Promise<{ user: AuthAccount; session: RefreshTokenRecord } | undefined> {
     const [record] = await this.database.db
       .select({ user: users, session: refreshTokens })
       .from(refreshTokens)
@@ -50,7 +83,7 @@ export class AuthRepo {
         ),
       )
       .limit(1);
-    return record;
+    return record ? { ...record, user: await this.profile(record.user) } : undefined;
   }
 
   async createSession(session: NewSession, ip?: string): Promise<boolean> {

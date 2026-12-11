@@ -5,6 +5,7 @@ import {
   ExportJob,
   Id,
   Pagination,
+  Uuid,
   listResponse,
 } from "@linooks/contracts";
 import {
@@ -14,6 +15,7 @@ import {
   Header,
   HttpCode,
   HttpStatus,
+  Inject,
   Param,
   ParseIntPipe,
   Patch,
@@ -26,14 +28,49 @@ import { ZodResponse } from "../../common/validation/zod-response.interceptor";
 import { ZodValidationPipe } from "../../common/validation/zod-validation.pipe";
 import { CurrentSession, Roles } from "../auth/auth.decorators";
 import type { AuthPrincipal } from "../auth/auth.service";
-import { AdminBookResult, PublishBookRequest, TtsRequest } from "./admin-books.dto";
+import { TtsService } from "../tts/tts.service";
+import {
+  AdminBookMetadata,
+  AdminBookResult,
+  PublishBookRequest,
+  TtsRequest,
+} from "./admin-books.dto";
 import { AdminBooksService } from "./admin-books.service";
 import { readPageUpload } from "./admin-books.upload";
 
 @Roles("admin")
 @Controller("admin/books")
 export class AdminBooksController {
-  constructor(private readonly books: AdminBooksService) {}
+  constructor(
+    @Inject(AdminBooksService) private readonly books: AdminBooksService,
+    @Inject(TtsService) private readonly ttsService: TtsService,
+  ) {}
+
+  @Get(":id")
+  @Header("Cache-Control", "no-store")
+  @ZodResponse(AdminBookMetadata)
+  metadata(
+    @Param("id", new ParseIntPipe(), new ZodValidationPipe(Id.max(2_147_483_647))) id: number,
+  ) {
+    return this.books.metadata(id);
+  }
+
+  @Get(":id/pages")
+  @Header("Cache-Control", "no-store")
+  @ZodResponse(BookPage.array().transform((pages) => ({ pages })))
+  pages(@Param("id", new ParseIntPipe(), new ZodValidationPipe(Id.max(2_147_483_647))) id: number) {
+    return this.books.pages(id);
+  }
+
+  @Get(":id/pages/tts/:jobId")
+  @Header("Cache-Control", "no-store")
+  @ZodResponse(ExportJob)
+  ttsStatus(
+    @Param("id", new ParseIntPipe(), new ZodValidationPipe(Id.max(2_147_483_647))) id: number,
+    @Param("jobId", new ZodValidationPipe(Uuid)) jobId: string,
+  ) {
+    return this.ttsService.status(id, jobId);
+  }
 
   @Post()
   @Header("Cache-Control", "no-store")

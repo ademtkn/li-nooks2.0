@@ -31,6 +31,33 @@ services:
       timeout: 3s
       retries: 20
 
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    image: linooks-api-dev:local
+    init: true
+    user: "${API_UID:-1000}:${API_GID:-1000}"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: development
+      PORT: "3001"
+      DATABASE_HOST: postgres
+      REDIS_HOST: redis
+      MEDIA_DIRECTORY: /app/apps/api/.runtime/media
+      MEDIA_BASE_URL: "${API_MEDIA_BASE_URL:-http://localhost:${API_PORT:-3001}/api/v1/media}"
+      JOB_QUEUE_PREFIX: "${JOB_QUEUE_PREFIX:-linooks}"
+    ports:
+      - "127.0.0.1:${API_PORT:-3001}:3001"
+    volumes:
+      - ./.runtime/media:/app/apps/api/.runtime/media
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
 volumes:
   postgres_data:
   redis_data:

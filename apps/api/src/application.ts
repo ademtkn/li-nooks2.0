@@ -31,7 +31,7 @@ export async function createApplication(
           }
         : false,
     }),
-    { logger: logging ? undefined : false },
+    { logger: logging ? undefined : false, abortOnError: false },
   );
   const config = app.get(ConfigService);
   const webDomains = (config.get<string>("WEB_DOMAINS") ?? "")
@@ -64,6 +64,7 @@ export async function createApplication(
       "Content-Type",
       "Accept-Language",
       "X-Kid-Id",
+      "X-OAuth-State",
       "Idempotency-Key",
     ],
     exposedHeaders: ["X-Request-Id", "Retry-After"],

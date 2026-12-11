@@ -23,6 +23,7 @@ import {
   WordEntry,
   listResponse,
 } from "@linooks/contracts";
+import { ConfigService } from "@nestjs/config";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
 import { and, eq, sql } from "drizzle-orm";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
@@ -39,6 +40,7 @@ import {
   kids,
   readingLogs,
 } from "../src/database/schema";
+import { JobsService } from "../src/infrastructure/jobs.service";
 import { QueueService } from "../src/infrastructure/queue.service";
 import { RedisService } from "../src/infrastructure/redis.service";
 import { BooksRepo } from "../src/modules/books/books.repo";
@@ -1010,7 +1012,8 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
     ).toBe(200);
   });
 
-  it("queues TTS on real BullMQ without claiming that audio was generated", async () => {
+  it("queues a real dedicated TTS stub job without claiming narration was generated", async () => {
+    app?.get(ConfigService).set("TTS_STUB_ENABLED", true);
     expectError(
       await request({
         method: "POST",
@@ -1028,12 +1031,13 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
       payload: { language: "en" },
     });
     expect(response.statusCode).toBe(202);
+    await app?.get(JobsService).dispatchOnce();
     const result = ExportJob.parse(response.json());
     expect(result.status).toBe("queued");
     expect(result.downloadUrl).toBeNull();
     let queued = false;
     for (let attempt = 0; attempt < 50 && !queued; attempt += 1) {
-      const jobs = await queue.queue.getJobs(
+      const jobs = await queue.ttsQueue.getJobs(
         ["wait", "delayed", "active", "completed", "failed"],
         0,
         -1,
@@ -1042,6 +1046,18 @@ describe("Content HTTP integration (real PostgreSQL, Redis, BullMQ and private m
       if (!queued) await new Promise((done) => setTimeout(done, 100));
     }
     expect(queued).toBe(true);
+    for (let attempt = 0; attempt < 100; attempt += 1) {
+      const statusResponse = await request({
+        method: "GET",
+        url: `/api/v1/admin/books/${draftBook}/pages/tts/${result.jobId}`,
+        headers: auth("admin"),
+      });
+      const state = ExportJob.parse(statusResponse.json());
+      if (state.status === "ready") break;
+      expect(state.status).not.toBe("failed");
+      await new Promise((done) => setTimeout(done, 50));
+      if (attempt === 99) throw new Error("Synthetic TTS stub timed out");
+    }
   });
 
   it("normalizes invalid ID, header and body inputs to ApiError without database detail leaks", async () => {

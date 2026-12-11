@@ -11,7 +11,7 @@ import {
   listResponse,
 } from "@linooks/contracts";
 import type { NestFastifyApplication } from "@nestjs/platform-fastify";
-import { and, count, eq, inArray } from "drizzle-orm";
+import { count, eq, inArray } from "drizzle-orm";
 import type { InjectOptions, LightMyRequestResponse } from "fastify";
 import { DatabaseService } from "../src/database/database.service";
 import {
@@ -53,6 +53,7 @@ describe("Quiz HTTP integration (real PostgreSQL, child proof and transaction re
   let kidB: KidProfile;
   let quiz: QuizFixture;
   let lateQuiz: QuizFixture;
+  let perfectBadgeId = 0;
   let coinAmount = 0;
   const sessions = new Map<Account, LoginResponse>();
   const ownedSettingIds: number[] = [];
@@ -194,6 +195,19 @@ describe("Quiz HTTP integration (real PostgreSQL, child proof and transaction re
     media = app.get(MediaService);
     fixture = new ContentFixture(database, media);
     await fixture.seed();
+    // The isolated runner starts without development seed data; own this award and its cleanup.
+    const [perfectBadge] = await database.db
+      .insert(badges)
+      .values({
+        title: `${fixture.prefix} perfect quiz`,
+        description: "Synthetic perfect quiz award",
+        iconKey: fixture.coverKey,
+        metric: "perfect_quizzes",
+        targetValue: 1,
+      })
+      .returning();
+    perfectBadgeId = perfectBadge.id;
+    fixture.badgeIds.push(perfectBadge.id);
     for (const account of ["parentA", "parentB", "teacher"] as const) {
       const response = await request({
         method: "POST",
@@ -436,16 +450,11 @@ describe("Quiz HTTP integration (real PostgreSQL, child proof and transaction re
       coinsEarned: coinAmount,
       pointsEarned: 10,
     });
+    expect(first.newBadges.some((badge) => badge.id === perfectBadgeId)).toBe(false);
     const input = { quizId: lateQuiz.quizId, answers: lateQuiz.answers, durationSec: 21 };
     const second = QuizAttemptResult.parse((await submit(child.id, input)).json());
     expect(second).toMatchObject({ scorePercent: 100, coinsEarned: 0, pointsEarned: 0 });
-    const perfectBadges = await database.db
-      .select()
-      .from(badges)
-      .where(and(eq(badges.metric, "perfect_quizzes"), eq(badges.targetValue, 1)));
-    expect(perfectBadges.length).toBeGreaterThan(0);
-    for (const badge of perfectBadges)
-      expect(second.newBadges.some((award) => award.id === badge.id)).toBe(true);
+    expect(second.newBadges.some((badge) => badge.id === perfectBadgeId)).toBe(true);
     const replay = QuizAttemptResult.parse((await submit(child.id, input)).json());
     expect({ ...replay, newBadges: replay.newBadges.map((badge) => badge.id) }).toEqual({
       ...second,

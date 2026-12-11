@@ -51,7 +51,8 @@ export class JobsService implements OnModuleInit, OnModuleDestroy {
       let delivered = 0;
       for (const row of rows) {
         try {
-          await this.queues.queue.add(row.topic, row.payload, {
+          const queue = row.topic === "book.tts" ? this.queues.ttsQueue : this.queues.queue;
+          await queue.add(row.topic, row.payload, {
             jobId: `outbox-${row.id}`,
             attempts: 3,
             backoff: { type: "exponential", delay: 1_000 },

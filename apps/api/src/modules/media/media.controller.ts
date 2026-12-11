@@ -24,7 +24,10 @@ export class MediaController {
       .header("Cross-Origin-Resource-Policy", "cross-origin")
       .header("Content-Security-Policy", "sandbox; default-src 'none'")
       .header("X-Content-Type-Options", "nosniff")
-      .header("Content-Disposition", `inline; filename="${key}"`)
+      .header(
+        "Content-Disposition",
+        `${object.contentType === "text/csv" ? "attachment" : "inline"}; filename="${key}"`,
+      )
       .type(object.contentType)
       .send(object.body);
   }

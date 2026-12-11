@@ -1,0 +1,1 @@
+ALTER TABLE "report_exports" ADD COLUMN "scope_class_ids" jsonb DEFAULT '[]'::jsonb NOT NULL;

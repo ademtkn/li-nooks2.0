@@ -5,11 +5,7 @@ import {
   ExportJob,
   listResponse,
 } from "@linooks/contracts";
-import {
-  BadRequestException,
-  ConflictException,
-  ServiceUnavailableException,
-} from "@nestjs/common";
+import { BadRequestException, ConflictException } from "@nestjs/common";
 import type { DatabaseService } from "../../database/database.service";
 import {
   authors,
@@ -19,15 +15,17 @@ import {
   bookTopics,
   books,
   categories,
+  jobOutbox,
   languages,
   levels,
   publishers,
   series,
   topics,
+  ttsJobs,
 } from "../../database/schema";
-import type { QueueService } from "../../infrastructure/queue.service";
 import type { AuditService } from "../audit/audit.service";
 import { MediaService } from "../media/media.service";
+import type { PollyStubProvider } from "../tts/polly-stub.provider";
 import { AdminBooksService } from "./admin-books.service";
 import type { UploadedPage } from "./admin-books.upload";
 
@@ -121,6 +119,8 @@ function repositoryFixture() {
     [series, []],
     [bookCategories, []],
     [bookTopics, []],
+    [jobOutbox, []],
+    [ttsJobs, []],
   ]);
   const locks = jest.fn();
   const update = jest.fn((table: object) => ({
@@ -213,8 +213,7 @@ describe("AdminBooksService", () => {
   const put = jest.fn();
   const removeMedia = jest.fn();
   const exists = jest.fn();
-  const add = jest.fn();
-  const removeJob = jest.fn();
+  const assertEnabled = jest.fn();
   let service: AdminBooksService;
 
   beforeEach(() => {
@@ -224,8 +223,7 @@ describe("AdminBooksService", () => {
     put.mockResolvedValue("fresh-page.png");
     removeMedia.mockResolvedValue(undefined);
     exists.mockResolvedValue(true);
-    add.mockResolvedValue({ id: "synthetic-job", remove: removeJob });
-    removeJob.mockResolvedValue(undefined);
+    assertEnabled.mockReturnValue(undefined);
     service = new AdminBooksService(
       repository.database,
       {
@@ -241,7 +239,7 @@ describe("AdminBooksService", () => {
             : null,
       } as unknown as MediaService,
       { record } as unknown as AuditService,
-      { queue: { add } } as unknown as QueueService,
+      { assertEnabled } as unknown as PollyStubProvider,
     );
   });
 
@@ -390,15 +388,21 @@ describe("AdminBooksService", () => {
     },
   );
 
-  it("returns queued TTS only after a real queue add and does not fabricate audio", async () => {
-    const job = await service.enqueueTts(1, { language: "en" }, actor);
-    ExportJob.parse(job);
-    expect(job).toMatchObject({ jobId: "synthetic-job", status: "queued", downloadUrl: null });
-    expect(add).toHaveBeenCalledWith(
-      "book.tts",
-      { bookId: 1, language: "en", actorId: actor.actorId },
-      expect.objectContaining({ jobId: expect.stringMatching(/^book-tts-1-/) }),
-    );
+  it("commits a durable TTS job and outbox intent atomically without fabricating audio", async () => {
+    const result = await service.enqueueTts(1, { language: "en" }, actor);
+    ExportJob.parse(result);
+    expect(result).toMatchObject({ status: "queued", downloadUrl: null });
+    expect(repository.tables.get(ttsJobs)?.[0]).toMatchObject({
+      id: result.jobId,
+      bookId: 1,
+      actorId: actor.actorId,
+      status: "queued",
+      inputHash: expect.stringMatching(/^[a-f0-9]{64}$/),
+    });
+    expect(repository.tables.get(jobOutbox)?.[0]).toMatchObject({
+      topic: "book.tts",
+      payload: { jobId: result.jobId, bookId: 1 },
+    });
     expect(repository.update).not.toHaveBeenCalled();
     expect(record).toHaveBeenCalledWith(
       expect.objectContaining({ action: "book.tts_queued" }),
@@ -406,19 +410,23 @@ describe("AdminBooksService", () => {
     );
   });
 
-  it("rejects a queue failure instead of returning a fake queued job", async () => {
-    add.mockRejectedValue(new Error("Synthetic Redis outage"));
+  it("rejects a disabled stub before writing queue intent", async () => {
+    assertEnabled.mockImplementation(() => {
+      throw new ConflictException("Stub disabled");
+    });
     await expect(service.enqueueTts(1, { language: "en" }, actor)).rejects.toThrow(
-      ServiceUnavailableException,
+      ConflictException,
     );
-    expect(record).not.toHaveBeenCalled();
+    expect(repository.tables.get(ttsJobs)).toEqual([]);
+    expect(repository.tables.get(jobOutbox)).toEqual([]);
   });
 
-  it("removes an enqueued TTS job when audit or transaction completion fails", async () => {
+  it("rolls back the durable TTS job and outbox intent when audit persistence fails", async () => {
     record.mockRejectedValue(new Error("Synthetic audit outage"));
     await expect(service.enqueueTts(1, { language: "en" }, actor)).rejects.toThrow(
       "Synthetic audit outage",
     );
-    expect(removeJob).toHaveBeenCalledTimes(1);
+    expect(repository.tables.get(ttsJobs)).toEqual([]);
+    expect(repository.tables.get(jobOutbox)).toEqual([]);
   });
 });

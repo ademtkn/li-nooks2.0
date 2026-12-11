@@ -19,7 +19,9 @@ import { KidsModule } from "./modules/kids/kids.module";
 import { MediaModule } from "./modules/media/media.module";
 import { QuizzesModule } from "./modules/quizzes/quizzes.module";
 import { ReadingModule } from "./modules/reading/reading.module";
+import { ReportsModule } from "./modules/reports/reports.module";
 import { StoreModule } from "./modules/store/store.module";
+import { SubscriptionsModule } from "./modules/subscriptions/subscriptions.module";
 
 @Module({
   imports: [
@@ -37,6 +39,8 @@ import { StoreModule } from "./modules/store/store.module";
     AdminBooksModule,
     ReadingModule,
     StoreModule,
+    ReportsModule,
+    SubscriptionsModule,
     QuizzesModule,
     JobsModule,
   ],

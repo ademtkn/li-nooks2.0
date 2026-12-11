@@ -29,6 +29,7 @@ const contentTypes = {
   mp3: "audio/mpeg",
   mp4: "video/mp4",
   svg: "image/svg+xml",
+  csv: "text/csv",
 } as const;
 
 export type MediaContentType = (typeof contentTypes)[keyof typeof contentTypes];
@@ -130,7 +131,7 @@ export class MediaService implements OnModuleDestroy {
     if (
       typeof key !== "string" ||
       key.length > 200 ||
-      !/^[a-z0-9][a-z0-9-]*\.(?:png|jpg|webp|mp3|mp4|svg)$/.test(key)
+      !/^[a-z0-9][a-z0-9-]*\.(?:png|jpg|webp|mp3|mp4|svg|csv)$/.test(key)
     ) {
       throw new BadRequestException("Invalid private media key");
     }
@@ -184,7 +185,11 @@ export class MediaService implements OnModuleDestroy {
     }
     const extension = Object.entries(contentTypes).find(([, value]) => value === contentType)?.[0];
     if (!extension) throw new BadRequestException("Unsupported media type");
-    if (contentType !== "image/svg+xml" && sniffUploadType(buffer) !== contentType) {
+    if (
+      contentType !== "image/svg+xml" &&
+      contentType !== "text/csv" &&
+      sniffUploadType(buffer) !== contentType
+    ) {
       throw new BadRequestException("Media content does not match its type");
     }
     // SVG is reserved for trusted, server-generated seed illustrations. Multipart never accepts it.
