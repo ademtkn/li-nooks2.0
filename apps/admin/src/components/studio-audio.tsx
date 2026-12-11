@@ -195,8 +195,8 @@ export function StudioAudio({
       <div className="space-y-1">
         <h2 className="text-lg font-semibold">Ses</h2>
         <p className="max-w-2xl text-sm text-slate-600">
-          Her sayfaya MP3 veya M4A yükleyin ya da metinden mock ses üretin. Dalga formu yer
-          tutucusudur. Gerçek TTS API Hafta 7'de bağlanacak.
+          Bu yerel önizleme bölümünde MP3/M4A dosyası veya sentetik test tonu kullanılır. Dosyalar
+          sunucuya gönderilmez. API kuyruk ve kalıcı ses işlemleri üstteki ayrı karttan yönetilir.
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

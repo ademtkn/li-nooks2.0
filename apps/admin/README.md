@@ -96,3 +96,25 @@ tekrar aktifleştirilebilir. Yeni kayıtlar mevcut 16 onaylı avatar varlığın
 Kütüphane ve Book Studio aynı `LibraryProvider` kataloğunu kullanır. Yeni regresyonlar Studio
 kaydı → listede filtreleme → depodan yeniden yükleme → Studio'yu yeniden açma ile durum
 ve silme senaryolarını doğrular. Beş adımlı Book Studio davranışı değiştirilmemiştir.
+
+## Hafta 5: API ses işleri ve Polly stub
+
+`NEXT_PUBLIC_USE_MOCKS=false` ile Book Studio'nun Ses adımında ayrı bir **API test tonu**
+kartı açılır. Mevcut mock OTP kapısı ve yerel beş adımlı editör korunur. Kart, mağaza ile
+aynı HttpOnly admin oturum köprüsünü kullanır; gerekirse gerçek API admin hesabı bağlanır.
+Yerel katalog kimliği otomatik eşleştirilmez: API kitap kimliği açıkça seçilir, sunucudan
+gelen gerçek başlık, dil, taslak durumu ve sayfalar gösterilir.
+
+- Sunucuda `TTS_STUB_ENABLED=true` gerekir; `NODE_ENV=production` olduğunda stub kapalıdır.
+- Onay kutusuyla başlatılan iş gerçek `book-tts` BullMQ kuyruğuna ve API veritabanına
+  kaydedilir. Kuyrukta → işleniyor → hazır/başarısız durumları API'den izlenir. Ağ hatası
+  başarılı yerel sonuçla gizlenmez; yeniden durum sorgulanabilir.
+- Polly veya başka bir ses sağlayıcısı çağrılmaz. Eksik sayfa seslerine yaklaşık bir
+  saniyelik sentetik 440 Hz test tonu eklenir; anlatım veya kelime vurgusu üretilmez.
+  Daha önce yüklenmiş sesler ve süreleri korunur. Kuyruktaki metin/sayfa/ses değişirse iş
+  eski içerikle devam etmez. Başarısız işin yarım sesleri kalıcılaştırılmaz.
+- Next proxy `GET /api/studio/books/:id`, `GET /api/studio/books/:id/pages`,
+  `POST /api/studio/books/:id/tts` ve `GET /api/studio/books/:id/tts/:jobId` üzerinden
+  admin kitap/tts uçlarına gider. API sesleri kısa ömürlü imzalı URL'lerle çalar.
+- Alt bölümdeki yükleme, demo TTS ve yerel yayın kontrolleri hâlâ tarayıcı önizlemesidir;
+  bu tur kitap meta verisi veya dosya yüklemesi API'ye otomatik gönderilmez.

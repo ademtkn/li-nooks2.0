@@ -210,7 +210,12 @@ export function StoreItemsView() {
             Mevcut panel demosu korunur. Gerçek mağaza işlemleri için API'de admin rolüne sahip bir
             hesap gerekir.
           </p>
-          <form onSubmit={login} className="mt-5 grid gap-4 sm:grid-cols-2">
+          <form
+            method="post"
+            action="/api/store-session"
+            onSubmit={login}
+            className="mt-5 grid gap-4 sm:grid-cols-2"
+          >
             <label htmlFor={`${fields}-username`} className="space-y-2 text-sm font-medium">
               Kullanıcı adı
               <Input
