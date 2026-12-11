@@ -1,105 +1,204 @@
-import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
-import { useTranslation } from "react-i18next";
-import { colors, radius, spacing } from "../../src/theme";
+import { Image, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Avatar, EmptyState, Heading, Screen } from "../../src/components/ui";
+import { BookRail } from "../../src/features/reading/book-rail";
+import { readingCopy } from "../../src/features/reading/copy";
+import { mobileApi, useMobileQuery } from "../../src/lib/mobile-api";
+import { useSession } from "../../src/store/session";
+import { colors } from "../../src/theme";
 
-const SHELVES = [
-  { title: "Seviyene göre", books: ["📕", "📗", "📘", "📙"] },
-  { title: "Popüler", books: ["📕", "📗", "📘", "📙"] },
-];
-
-/** S-10 Anasayfa — devam et, sayaçlar, seri, raflar (mock). */
 export default function KidHomeScreen() {
-  const { t } = useTranslation();
   const router = useRouter();
-
+  const { kid, locale } = useSession();
+  const copy = readingCopy(locale);
+  const home = useMobileQuery("reading-home", () => mobileApi.home(), Boolean(kid));
+  const categories = useMobileQuery(
+    "reading-categories",
+    () => mobileApi.categories(),
+    Boolean(kid),
+  );
+  const fresh = useMobileQuery(
+    `reading-new-${locale}`,
+    () => mobileApi.books({ section: "new", language: locale, perPage: 20 }),
+    Boolean(kid),
+  );
+  if (!kid)
+    return (
+      <Screen>
+        <EmptyState
+          title={copy.profileRequired}
+          actionLabel={copy.chooseProfile}
+          onAction={() => router.replace("/profiles")}
+        />
+      </Screen>
+    );
+  const sections = home.data?.sections ?? [];
+  const continuing = home.data?.continueReading;
+  const featured = sections
+    .flatMap((section) => section.books)
+    .filter((book, index, all) => all.findIndex((entry) => entry.id === book.id) === index)
+    .slice(0, 3);
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.container}>
-      <View style={styles.topRow}>
-        <Text style={styles.greeting}>🦉 {t("home.greeting")}, Ada!</Text>
-        <Text style={styles.bell}>🔔 2</Text>
-      </View>
-
-      <Pressable style={styles.continueCard} onPress={() => router.push("/book/1")}>
-        <Text style={styles.continueLabel}>{t("home.continueReading")}</Text>
-        <Text style={styles.continueTitle}>The Turnip</Text>
-        <View style={styles.progressTrack}>
-          <View style={styles.progressFill} />
-        </View>
-        <Text style={styles.pageInfo}>6/11</Text>
-      </Pressable>
-
-      <View style={styles.statsRow}>
-        {["booksRead", "listened", "quizzes"].map((key) => (
-          <View key={key} style={styles.statCard}>
-            <Text style={styles.statValue}>12</Text>
-            <Text style={styles.statLabel}>{t(`home.${key}`)}</Text>
-          </View>
-        ))}
-      </View>
-
-      <Text style={styles.streak}>🔥 {t("home.streak")}: 5</Text>
-
-      {SHELVES.map((shelf) => (
-        <View key={shelf.title}>
-          <Text style={styles.shelfTitle}>{shelf.title}</Text>
-          <View style={styles.shelfRow}>
-            {shelf.books.map((book, i) => (
-              <Pressable key={i} style={styles.bookCard}>
-                <Text style={styles.bookEmoji}>{book}</Text>
+    <Screen>
+      <Heading
+        title={`${copy.welcome}, ${kid.name}!`}
+        subtitle={copy.adventure}
+        action={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={copy.settings}
+            onPress={() => router.push("/settings")}
+            style={styles.settings}
+          >
+            <Avatar uri={kid.avatarUrl} name={kid.name} size={48} />
+          </Pressable>
+        }
+      />
+      {home.isPending ? (
+        <Text accessibilityRole="status" style={styles.light}>
+          {copy.loading}
+        </Text>
+      ) : home.isError ? (
+        <EmptyState
+          title={copy.error}
+          actionLabel={copy.retry}
+          onAction={() => void home.refetch()}
+        />
+      ) : null}
+      {continuing && (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(`/book/${continuing.id}`)}
+          style={styles.continue}
+        >
+          <Text style={styles.continueLabel}>{copy.continueReading}</Text>
+          <Text style={styles.continueTitle}>{continuing.title} ›</Text>
+        </Pressable>
+      )}
+      {featured.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={{ gap: 16 }}
+        >
+          {featured.map((book) => (
+            <Pressable
+              key={book.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${copy.featured}: ${book.title}`}
+              onPress={() => router.push(`/book/${book.id}`)}
+              style={styles.banner}
+            >
+              <Image
+                source={{ uri: book.coverUrl }}
+                style={StyleSheet.absoluteFill}
+                resizeMode="cover"
+                accessible={false}
+              />
+              <View style={styles.bannerLabel}>
+                <Text style={styles.bannerEyebrow}>{copy.featured}</Text>
+                <Text numberOfLines={2} style={styles.bannerTitle}>
+                  {book.title}
+                </Text>
+              </View>
+            </Pressable>
+          ))}
+        </ScrollView>
+      )}
+      <View style={{ gap: 12 }}>
+        <Text style={styles.section}>{copy.categories}</Text>
+        {categories.isError ? (
+          <EmptyState
+            title={copy.error}
+            actionLabel={copy.retry}
+            onAction={() => void categories.refetch()}
+          />
+        ) : (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={{ gap: 12 }}
+          >
+            {(categories.data ?? []).map((category) => (
+              <Pressable
+                key={category.id}
+                accessibilityRole="button"
+                onPress={() =>
+                  router.push({ pathname: "/explore", params: { categoryId: String(category.id) } })
+                }
+                style={styles.category}
+              >
+                {category.iconUrl && (
+                  <Image
+                    source={{ uri: category.iconUrl }}
+                    style={{ width: 40, height: 40 }}
+                    accessible={false}
+                  />
+                )}
+                <Text style={styles.categoryTitle}>
+                  {category.title[locale] || category.title.en}
+                </Text>
               </Pressable>
             ))}
-          </View>
-        </View>
+          </ScrollView>
+        )}
+      </View>
+      {sections.map((section) => (
+        <BookRail
+          key={section.id}
+          title={section.title}
+          books={section.books}
+          onMore={() => router.push("/explore")}
+        />
       ))}
-
-      <Image
-        source={require("../../assets/mascot/LN2.png")}
-        style={styles.mascot}
-        resizeMode="contain"
-      />
-    </ScrollView>
+      {!sections.some((section) => section.type === "new") && fresh.data && (
+        <BookRail title={copy.newBooks} books={fresh.data} onMore={() => router.push("/explore")} />
+      )}
+      {fresh.isError && !sections.some((section) => section.type === "new") && (
+        <EmptyState
+          title={copy.error}
+          actionLabel={copy.retry}
+          onAction={() => void fresh.refetch()}
+        />
+      )}
+      {home.isSuccess && fresh.isSuccess && !featured.length && !fresh.data.length && (
+        <EmptyState
+          title={copy.emptyBooks}
+          actionLabel={copy.searchButton}
+          onAction={() => router.push("/search")}
+        />
+      )}
+    </Screen>
   );
 }
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.darkDeep },
-  container: { padding: spacing.md, gap: spacing.md },
-  topRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
-  greeting: { color: colors.textOnDark, fontSize: 24, fontWeight: "800" },
-  bell: { color: colors.sun, fontSize: 18 },
-  continueCard: {
-    backgroundColor: colors.dark,
-    borderRadius: radius.card,
-    padding: spacing.md,
-    gap: 6,
+  light: { color: colors.textOnDark },
+  settings: { minWidth: 48, minHeight: 48 },
+  section: { color: colors.textOnDark, fontSize: 23, fontWeight: "800" },
+  banner: {
+    width: 300,
+    height: 206,
+    borderRadius: 24,
+    overflow: "hidden",
+    backgroundColor: colors.navy,
+    justifyContent: "flex-end",
   },
-  continueLabel: { color: colors.muted, fontSize: 13 },
-  continueTitle: { color: colors.textOnDark, fontSize: 20, fontWeight: "700" },
-  progressTrack: { height: 8, borderRadius: 4, backgroundColor: colors.muted, opacity: 0.4 },
-  progressFill: { width: "55%", height: 8, borderRadius: 4, backgroundColor: colors.accent },
-  pageInfo: { color: colors.muted, fontSize: 12 },
-  statsRow: { flexDirection: "row", gap: spacing.sm },
-  statCard: {
-    flex: 1,
-    backgroundColor: colors.dark,
-    borderRadius: radius.card,
-    padding: spacing.sm,
-    alignItems: "center",
-  },
-  statValue: { color: colors.accent, fontSize: 22, fontWeight: "800" },
-  statLabel: { color: colors.muted, fontSize: 12 },
-  streak: { color: colors.sun, fontSize: 16, fontWeight: "700" },
-  shelfTitle: { color: colors.textOnDark, fontSize: 18, fontWeight: "700" },
-  shelfRow: { flexDirection: "row", gap: spacing.sm },
-  bookCard: {
-    width: 84,
-    height: 110,
-    borderRadius: radius.card,
-    backgroundColor: colors.dark,
+  bannerLabel: { backgroundColor: "rgba(10,35,67,0.86)", padding: 16, gap: 4 },
+  bannerEyebrow: { color: colors.sun, fontSize: 12, fontWeight: "800" },
+  bannerTitle: { color: colors.textOnDark, fontSize: 21, fontWeight: "800" },
+  continue: { borderRadius: 20, padding: 20, gap: 8, backgroundColor: colors.paper, minHeight: 96 },
+  continueLabel: { color: colors.muted, fontSize: 14 },
+  continueTitle: { color: colors.navy, fontSize: 21, fontWeight: "800" },
+  category: {
+    minWidth: 100,
+    maxWidth: 170,
+    minHeight: 88,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: colors.paper,
+    borderRadius: 22,
+    padding: 16,
+    gap: 8,
   },
-  bookEmoji: { fontSize: 34 },
-  mascot: { width: "100%", height: 160, marginTop: spacing.sm },
+  categoryTitle: { color: colors.navy, textAlign: "center", fontWeight: "800", fontSize: 14 },
 });

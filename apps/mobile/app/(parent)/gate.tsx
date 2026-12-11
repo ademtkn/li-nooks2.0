@@ -1,93 +1,66 @@
+import { LoginRequest } from "@linooks/contracts";
+import { Redirect, useRouter } from "expo-router";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { useRouter } from "expo-router";
-import { colors, MIN_TOUCH_TARGET, radius, spacing } from "../../src/theme";
-
-const MOCK_PASSWORD = "linooks123";
-
-/** S-90 Ebeveyn Kapısı — çocuk alanından ayarlara/ödemeye geçiş güvenliği (mock). */
-export default function ParentGateScreen() {
+import { Text } from "react-native";
+import { AuthCard } from "../../src/components/auth-card";
+import { Button, Field } from "../../src/components/ui";
+import { mobileCopy } from "../../src/copy";
+import { MobileApiError, mobileApi } from "../../src/lib/mobile-api";
+import { useSession } from "../../src/store/session";
+import { colors } from "../../src/theme";
+export default function ParentGate() {
   const router = useRouter();
+  const session = useSession();
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState(false);
-
-  const enter = () => {
-    if (password === MOCK_PASSWORD) {
-      router.replace("/panel");
-    } else {
-      setError(true);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const c = (key: Parameters<typeof mobileCopy>[1]) => mobileCopy(session.locale, key);
+  if (!session.user) return <Redirect href="/login-individual" />;
+  async function verify() {
+    const input = LoginRequest.safeParse({ username: username.trim(), password });
+    setPassword("");
+    if (!input.success) {
+      setError(c("invalid"));
+      return;
     }
-  };
-
+    setBusy(true);
+    try {
+      await mobileApi.verifyParent(input.data);
+      router.replace("/panel");
+    } catch (e) {
+      setError(
+        c(
+          e instanceof MobileApiError && e.code === "FORBIDDEN"
+            ? "accountMismatch"
+            : e instanceof MobileApiError && e.kind === "offline"
+              ? "offline"
+              : "error",
+        ),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>🔒 Ebeveyn Alanı</Text>
-      <Text style={styles.subtitle}>Bu bölüm ayarlar ve ödeme içerir</Text>
-
-      <TextInput
-        style={styles.input}
-        placeholder="Şifre (demo: linooks123)"
-        placeholderTextColor={colors.muted}
-        secureTextEntry
-        value={password}
-        onChangeText={(t) => {
-          setPassword(t);
-          setError(false);
-        }}
-        onSubmitEditing={enter}
+    <AuthCard title={c("parent")} subtitle={c("parentHint")}>
+      <Field
+        label={c("username")}
+        value={username}
+        onChangeText={setUsername}
+        autoCapitalize="none"
+        autoComplete="username"
       />
-      {error && <Text style={styles.error}>Şifre hatalı</Text>}
-      <Pressable style={({ pressed }) => [styles.primary, pressed && styles.pressed]} onPress={enter}>
-        <Text style={styles.primaryText}>Giriş</Text>
-      </Pressable>
-
-      <View style={styles.divider} />
-      <Text style={styles.subtitle}>Hesabınla gir (Hafta 4: gerçek OAuth/şifre)</Text>
-      <Pressable style={({ pressed }) => [styles.oauth, pressed && styles.pressed]}>
-        <Text style={styles.oauthText}>G · Google ile devam</Text>
-      </Pressable>
-      <Pressable style={({ pressed }) => [styles.oauth, pressed && styles.pressed]}>
-        <Text style={styles.oauthText}> · Apple ile devam</Text>
-      </Pressable>
-    </View>
+      <Field
+        label={c("password")}
+        value={password}
+        onChangeText={setPassword}
+        secureTextEntry
+        autoComplete="current-password"
+        onSubmitEditing={() => void verify()}
+      />
+      {error && <Text style={{ color: colors.danger }}>{error}</Text>}
+      <Button label={c("signIn")} onPress={() => void verify()} loading={busy} />
+    </AuthCard>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: colors.darkDeep,
-    padding: spacing.lg,
-    justifyContent: "center",
-    gap: spacing.md,
-  },
-  title: { color: colors.textOnDark, fontSize: 26, fontWeight: "800" },
-  subtitle: { color: colors.muted, fontSize: 14 },
-  input: {
-    minHeight: MIN_TOUCH_TARGET + 4,
-    borderRadius: radius.card,
-    backgroundColor: colors.dark,
-    color: colors.textOnDark,
-    paddingHorizontal: spacing.md,
-    fontSize: 16,
-  },
-  error: { color: colors.danger, fontWeight: "600" },
-  primary: {
-    minHeight: MIN_TOUCH_TARGET + 4,
-    borderRadius: radius.card,
-    backgroundColor: colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  primaryText: { color: colors.textOnDark, fontSize: 17, fontWeight: "800" },
-  divider: { height: 1, backgroundColor: colors.muted, opacity: 0.3 },
-  oauth: {
-    minHeight: MIN_TOUCH_TARGET + 4,
-    borderRadius: radius.card,
-    backgroundColor: colors.dark,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  oauthText: { color: colors.textOnDark, fontWeight: "600" },
-  pressed: { opacity: 0.75 },
-});

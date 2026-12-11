@@ -1,0 +1,6 @@
+.runtime/
+.tooling/
+.expo/
+.runtime-*.log
+dist/
+*.tsbuildinfo

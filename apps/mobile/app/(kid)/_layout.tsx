@@ -1,30 +1,51 @@
-import { Tabs } from "expo-router";
-import { useTranslation } from "react-i18next";
-import { colors } from "../../src/theme";
-
-/** Çocuk alanı: 5 sekmeli alt navigasyon (tablet ≥600dp: NavigationRail — Hafta 7). */
+import { Redirect, Tabs } from "expo-router";
+import { useState } from "react";
+import { View, useWindowDimensions } from "react-native";
+import { KidNavigation, ProfileSheet } from "../../src/components/kid-navigation";
+import { useSession } from "../../src/store/session";
+import { TABLET_BREAKPOINT } from "../../src/theme";
 export default function KidLayout() {
-  const { t } = useTranslation();
-
+  const user = useSession((s) => s.user);
+  const verified = useSession((s) => s.verified);
+  const epoch = useSession((s) => s.epoch);
+  const { width } = useWindowDimensions();
+  const [profileEpoch, setProfileEpoch] = useState<number | null>(null);
+  const profile = profileEpoch === epoch;
+  if (!user) return <Redirect href="/" />;
+  if (!verified) return <Redirect href="/profiles" />;
+  const tablet = width >= TABLET_BREAKPOINT;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarStyle: { backgroundColor: colors.dark },
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.muted,
-      }}
-    >
-      <Tabs.Screen name="home" options={{ title: t("tabs.home"), tabBarIcon: () => null }} />
-      <Tabs.Screen name="explore" options={{ title: t("tabs.explore"), tabBarIcon: () => null }} />
-      <Tabs.Screen name="store" options={{ title: t("tabs.store"), tabBarIcon: () => null }} />
-      <Tabs.Screen name="messages" options={{ title: t("tabs.messages"), tabBarIcon: () => null }} />
-      <Tabs.Screen name="profile" options={{ title: t("tabs.profile"), tabBarIcon: () => null }} />
-      {/* Alt sayfalar — sekme çubuğunda görünmez */}
-      <Tabs.Screen name="book/[id]" options={{ href: null }} />
-      <Tabs.Screen name="reader/[id]" options={{ href: null }} />
-      <Tabs.Screen name="quiz/[id]" options={{ href: null }} />
-      <Tabs.Screen name="pin" options={{ href: null }} />
-    </Tabs>
+    <View style={{ flex: 1, flexDirection: tablet ? "row" : "column" }}>
+      {tablet && <KidNavigation tablet onProfile={() => setProfileEpoch(epoch)} />}
+      <View style={{ flex: 1 }}>
+        <Tabs
+          key={epoch}
+          tabBar={() =>
+            tablet ? null : <KidNavigation onProfile={() => setProfileEpoch(epoch)} />
+          }
+          screenOptions={{ headerShown: false, animation: "none" }}
+        >
+          <Tabs.Screen name="home" />
+          <Tabs.Screen name="search" />
+          <Tabs.Screen name="library" />
+          <Tabs.Screen name="assignments" />
+          {[
+            "profile",
+            "settings",
+            "reading-log",
+            "avatar",
+            "explore",
+            "store",
+            "messages",
+            "book/[id]",
+            "reader/[id]",
+            "quiz/[id]",
+          ].map((name) => (
+            <Tabs.Screen key={name} name={name} options={{ href: null }} />
+          ))}
+        </Tabs>
+      </View>
+      <ProfileSheet visible={profile} onClose={() => setProfileEpoch(null)} />
+    </View>
   );
 }
