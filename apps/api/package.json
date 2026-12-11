@@ -8,7 +8,7 @@
     "start:dev": "nest start --watch",
     "typecheck": "tsc --noEmit",
     "test": "jest --runInBand",
-    "test:integration": "jest --config jest.integration.config.cjs --runInBand",
+    "test:integration": "node scripts/run-integration.cjs",
     "db:seed": "tsx scripts/seed.ts",
     "auth:smoke": "tsx scripts/smoke-auth.ts",
     "content:smoke": "tsx scripts/smoke-content.ts",

@@ -10,11 +10,11 @@ import {
 import {
   BadRequestException,
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
-  ServiceUnavailableException,
 } from "@nestjs/common";
-import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { DatabaseService } from "../../database/database.service";
 import {
   authors,
@@ -24,16 +24,19 @@ import {
   bookTopics,
   books,
   categories,
+  jobOutbox,
   languages,
   levels,
   publishers,
   series,
   topics,
+  ttsJobs,
 } from "../../database/schema";
-import { QueueService } from "../../infrastructure/queue.service";
 import { AuditService } from "../audit/audit.service";
 import { MediaService } from "../media/media.service";
-import type { TtsRequest } from "./admin-books.dto";
+import { PollyStubProvider } from "../tts/polly-stub.provider";
+import { TTS_TOPIC, ttsInputHash } from "../tts/tts.model";
+import { AdminBookMetadata, type TtsRequest } from "./admin-books.dto";
 import type { UploadedPage } from "./admin-books.upload";
 
 type Executor = Pick<DatabaseService["db"], "select" | "insert" | "update" | "delete" | "execute">;
@@ -43,10 +46,10 @@ type Actor = { actorId: string; ip?: string };
 @Injectable()
 export class AdminBooksService {
   constructor(
-    private readonly database: DatabaseService,
-    private readonly media: MediaService,
-    private readonly audit: AuditService,
-    private readonly queue: QueueService,
+    @Inject(DatabaseService) private readonly database: DatabaseService,
+    @Inject(MediaService) private readonly media: MediaService,
+    @Inject(AuditService) private readonly audit: AuditService,
+    @Inject(PollyStubProvider) private readonly pollyStub: PollyStubProvider,
   ) {}
 
   async create(input: BookUpsertRequest, actor: Actor): Promise<number> {
@@ -252,49 +255,120 @@ export class AdminBooksService {
   }
 
   async enqueueTts(id: number, input: TtsRequest, actor: Actor): Promise<ExportJob> {
-    let job: { id?: string; remove(): Promise<void> } | undefined;
-    try {
-      return await this.database.db.transaction(async (tx) => {
-        const book = await this.lockBook(tx, id);
-        this.requireDraft(book);
+    this.pollyStub.assertEnabled();
+    return this.database.db.transaction(async (tx) => {
+      const book = await this.lockBook(tx, id);
+      this.requireDraft(book);
+      const [language] = await tx
+        .select()
+        .from(languages)
+        .where(eq(languages.id, book.languageId))
+        .limit(1);
+      if (language?.code !== input.language)
+        throw new BadRequestException("TTS language must match the book");
+      const pages = await tx
+        .select()
+        .from(bookPages)
+        .where(eq(bookPages.bookId, id))
+        .orderBy(asc(bookPages.position));
+      if (!pages.length || pages.some((page) => !page.text?.trim()))
+        throw new BadRequestException("TTS requires text on every book page");
+      const jobId = randomUUID();
+      const [job] = await tx
+        .insert(ttsJobs)
+        .values({
+          id: jobId,
+          bookId: id,
+          actorId: actor.actorId,
+          language: input.language,
+          status: "queued",
+          inputHash: ttsInputHash(input.language, pages),
+          resultKeys: [],
+        })
+        .returning();
+      await tx.insert(jobOutbox).values({ topic: TTS_TOPIC, payload: { jobId, bookId: id } });
+      await this.audit.record(
+        { ...actor, action: "book.tts_queued", entity: "books", entityId: String(id) },
+        tx,
+      );
+      return ExportJob.parse({
+        jobId: job.id,
+        status: job.status,
+        downloadUrl: null,
+        createdAt: job.createdAt.toISOString(),
+      });
+    });
+  }
+
+  async metadata(id: number) {
+    return this.database.db.transaction(
+      async (tx) => {
+        const [book] = await tx.select().from(books).where(eq(books.id, id)).limit(1);
+        if (!book) throw new NotFoundException("Book not found");
         const [language] = await tx
           .select()
           .from(languages)
           .where(eq(languages.id, book.languageId))
           .limit(1);
-        if (language?.code !== input.language)
-          throw new BadRequestException("TTS language must match the book");
-        const pages = await tx
-          .select({ text: bookPages.text })
-          .from(bookPages)
-          .where(eq(bookPages.bookId, id));
-        if (pages.length === 0 || pages.some((page) => !page.text?.trim())) {
-          throw new BadRequestException("TTS requires text on every book page");
-        }
-        try {
-          job = await this.queue.queue.add(
-            "book.tts",
-            { bookId: id, language: input.language, actorId: actor.actorId },
-            { jobId: `book-tts-${id}-${randomUUID()}`, removeOnComplete: 100, removeOnFail: 1_000 },
-          );
-        } catch {
-          throw new ServiceUnavailableException("TTS queue is unavailable");
-        }
-        await this.audit.record(
-          { ...actor, action: "book.tts_queued", entity: "books", entityId: String(id) },
-          tx,
-        );
-        return ExportJob.parse({
-          jobId: job.id,
-          status: "queued",
-          downloadUrl: null,
-          createdAt: new Date().toISOString(),
+        const categoryLinks = await tx
+          .select()
+          .from(bookCategories)
+          .where(eq(bookCategories.bookId, id));
+        const topicLinks = await tx.select().from(bookTopics).where(eq(bookTopics.bookId, id));
+        const publisher = book.publisherId
+          ? ((
+              await tx.select().from(publishers).where(eq(publishers.id, book.publisherId)).limit(1)
+            )[0]?.name ?? null)
+          : null;
+        return AdminBookMetadata.parse({
+          id: book.id,
+          title: book.title,
+          languageId: book.languageId,
+          language: language?.code,
+          levelId: book.levelId,
+          ageRating: book.ageRating,
+          categoryIds: categoryLinks.map((row) => row.categoryId),
+          topicIds: topicLinks.map((row) => row.topicId),
+          authorId: book.authorId,
+          publisher,
+          year: book.year,
+          description: book.description ?? {},
+          coverAssetKey: book.coverKey,
+          seriesId: book.seriesId,
+          status: book.status,
         });
-      });
-    } catch (error) {
-      if (job) await job.remove().catch(() => undefined);
-      throw error;
-    }
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
+  }
+
+  async pages(id: number): Promise<BookPage[]> {
+    return this.database.db.transaction(
+      async (tx) => {
+        const [book] = await tx
+          .select({ id: books.id })
+          .from(books)
+          .where(eq(books.id, id))
+          .limit(1);
+        if (!book) throw new NotFoundException("Book not found");
+        const pages = await tx
+          .select()
+          .from(bookPages)
+          .where(eq(bookPages.bookId, id))
+          .orderBy(asc(bookPages.position));
+        return BookPage.array().parse(
+          pages.map((page) => ({
+            position: page.position,
+            imageUrl: this.media.sign(page.imageKey),
+            audioUrl: this.media.signNullable(page.audioKey),
+            audioDurationMs: page.audioDurationMs,
+            highlightMarks: page.highlightMarks,
+            text: page.text,
+          })),
+        );
+      },
+      { isolationLevel: "repeatable read", accessMode: "read only" },
+    );
   }
 
   private bookValues(input: BookUpsertRequest, publisherId: number | null) {

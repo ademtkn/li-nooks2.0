@@ -42,6 +42,14 @@ function durationSeconds(value: unknown, key: string, min: number, max: number):
   return seconds;
 }
 
+function stubFlag(config: Environment, key: string): string {
+  const value = config[key] ?? "false";
+  if (value !== "true" && value !== "false") throw new Error(`${key} must be true or false`);
+  if (value === "true" && config.NODE_ENV === "production")
+    throw new Error(`${key} is disabled in production`);
+  return value;
+}
+
 /** Reject incomplete credentials before opening database or Redis connections. */
 export function validateEnvironment(config: Environment): Environment {
   const accessSecret = requiredString(config, "JWT_SECRET");
@@ -79,9 +87,27 @@ export function validateEnvironment(config: Environment): Environment {
     (config.NODE_ENV === "production" && mediaUrl.protocol !== "https:")
   )
     throw new Error("MEDIA_BASE_URL must be a clean private gateway URL (HTTPS in production)");
+  const paymentStub = stubFlag(config, "PAYMENT_STUB_ENABLED");
+  const ttsStub = stubFlag(config, "TTS_STUB_ENABLED");
+  if (paymentStub === "true") {
+    const paymentSecret = requiredString(config, "PAYMENT_STUB_SECRET");
+    if (
+      paymentSecret.length < 64 ||
+      [accessSecret, refreshSecret, mediaSecret].includes(paymentSecret)
+    )
+      throw new Error(
+        "PAYMENT_STUB_SECRET must contain at least 64 characters and be a separate key",
+      );
+  }
+  const queuePrefix = config.JOB_QUEUE_PREFIX ?? "linooks";
+  if (typeof queuePrefix !== "string" || !/^[a-zA-Z0-9_-]{1,80}$/.test(queuePrefix))
+    throw new Error("JOB_QUEUE_PREFIX must be an alphanumeric queue namespace");
 
   return {
     ...config,
+    JOB_QUEUE_PREFIX: queuePrefix,
+    PAYMENT_STUB_ENABLED: paymentStub,
+    TTS_STUB_ENABLED: ttsStub,
     DATABASE_URL: connectionUrl(config, "DATABASE_URL", ["postgres:", "postgresql:"]),
     REDIS_URL: connectionUrl(config, "REDIS_URL", ["redis:", "rediss:"]),
     PORT: port,

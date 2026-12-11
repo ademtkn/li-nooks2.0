@@ -2,15 +2,22 @@ import {
   ActiveStatus,
   BookStatus,
   CoinAction,
+  Currency,
+  ExportJob,
   type HighlightMark,
   HomeSectionType,
   KidReadMode,
   Locale,
+  OAuthProvider,
+  PaymentProvider,
   QuestionType,
   ReadingSource,
+  type ReportRequest,
   Role,
   StoreItemKind,
   type SubmitQuizAttemptRequest,
+  SubscriptionStatus,
+  SubscriptionTier,
 } from "@linooks/contracts";
 import { sql } from "drizzle-orm";
 import {
@@ -22,6 +29,7 @@ import {
   inet,
   integer,
   jsonb,
+  numeric,
   pgEnum,
   pgTable,
   serial,
@@ -35,6 +43,12 @@ export const userRole = pgEnum("user_role", Role.options);
 export const userLocale = pgEnum("user_locale", Locale.options);
 export const activeStatus = pgEnum("active_status", ActiveStatus.options);
 export const coinAction = pgEnum("coin_action", CoinAction.options);
+export const oauthProvider = pgEnum("oauth_provider", OAuthProvider.options);
+export const paymentProvider = pgEnum("payment_provider", PaymentProvider.options);
+export const subscriptionTier = pgEnum("subscription_tier", SubscriptionTier.options);
+export const subscriptionStatus = pgEnum("subscription_status", SubscriptionStatus.options);
+export const currency = pgEnum("currency", Currency.options);
+export const asyncJobStatus = pgEnum("async_job_status", ExportJob.shape.status.options);
 
 const timestamps = () => ({
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
@@ -734,3 +748,251 @@ export const jobOutbox = pgTable(
 export type BookRecord = typeof books.$inferSelect;
 export type KidRecord = typeof kids.$inferSelect;
 export type ReadingLogRecord = typeof readingLogs.$inferSelect;
+
+export const oauthIdentities = pgTable(
+  "oauth_identities",
+  {
+    id: serial("id").primaryKey(),
+    provider: oauthProvider("provider").notNull(),
+    subject: text("subject").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("oauth_identities_provider_subject_unique").on(t.provider, t.subject),
+    index("oauth_identities_user_idx").on(t.userId),
+  ],
+);
+
+export const parentProfiles = pgTable("parent_profiles", {
+  id: serial("id").primaryKey(),
+  userId: uuid("user_id")
+    .notNull()
+    .unique()
+    .references(() => users.id, { onDelete: "cascade" }),
+  fullName: text("full_name").notNull(),
+  ...timestamps(),
+});
+
+export const deputyProfiles = pgTable(
+  "deputy_profiles",
+  {
+    id: serial("id").primaryKey(),
+    userId: uuid("user_id")
+      .notNull()
+      .unique()
+      .references(() => users.id, { onDelete: "cascade" }),
+    schoolId: integer("school_id")
+      .notNull()
+      .references(() => schools.id),
+    name: text("name").notNull(),
+    ...timestamps(),
+  },
+  (t) => [index("deputy_profiles_school_idx").on(t.schoolId)],
+);
+
+export const reportExports = pgTable(
+  "report_exports",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerId: uuid("owner_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    request: jsonb("request").$type<ReportRequest>().notNull(),
+    scopeClassIds: jsonb("scope_class_ids").$type<number[]>().notNull().default([]),
+    status: asyncJobStatus("status").notNull().default("queued"),
+    resultKey: text("result_key"),
+    errorCode: text("error_code"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("report_exports_owner_idx").on(t.ownerId),
+    index("report_exports_status_idx").on(t.status),
+  ],
+);
+
+export const ttsJobs = pgTable(
+  "tts_jobs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id, { onDelete: "cascade" }),
+    actorId: uuid("actor_id")
+      .notNull()
+      .references(() => users.id),
+    language: userLocale("language").notNull(),
+    status: asyncJobStatus("status").notNull().default("queued"),
+    inputHash: text("input_hash").notNull(),
+    resultKeys: jsonb("result_keys").$type<string[]>().notNull().default([]),
+    error: text("error"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("tts_jobs_book_idx").on(t.bookId),
+    index("tts_jobs_actor_idx").on(t.actorId),
+    index("tts_jobs_status_idx").on(t.status),
+  ],
+);
+
+export const plans = pgTable(
+  "plans",
+  {
+    id: serial("id").primaryKey(),
+    name: text("name").notNull(),
+    tier: subscriptionTier("tier").notNull(),
+    price: numeric("price", { precision: 10, scale: 2 }).notNull(),
+    currency: currency("currency").notNull(),
+    durationDays: integer("duration_days").notNull(),
+    features: jsonb("features").$type<string[]>().notNull(),
+    status: activeStatus("status").notNull().default("active"),
+    ...timestamps(),
+  },
+  (t) => [
+    check("plans_price_positive", sql`${t.price} > 0`),
+    check("plans_duration_positive", sql`${t.durationDays} > 0`),
+    check("plans_paid_tier", sql`${t.tier} <> 'free'`),
+  ],
+);
+
+export const subscriptions = pgTable(
+  "subscriptions",
+  {
+    id: serial("id").primaryKey(),
+    subscriberType: text("subscriber_type").$type<"parent" | "school">().notNull(),
+    subscriberId: text("subscriber_id").notNull(),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => plans.id),
+    status: subscriptionStatus("status").notNull(),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    autoRenew: boolean("auto_renew").notNull().default(false),
+    source: paymentProvider("source").notNull(),
+    seatsUsed: integer("seats_used"),
+    seatsMax: integer("seats_max"),
+    ...timestamps(),
+  },
+  (t) => [
+    index("subscriptions_subscriber_idx").on(t.subscriberType, t.subscriberId),
+    index("subscriptions_plan_idx").on(t.planId),
+    check("subscriptions_subscriber_type", sql`${t.subscriberType} IN ('parent','school')`),
+  ],
+);
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: serial("id").primaryKey(),
+    subscriptionId: integer("subscription_id")
+      .notNull()
+      .references(() => subscriptions.id),
+    provider: paymentProvider("provider").notNull(),
+    providerRef: text("provider_ref").notNull().unique(),
+    amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+    currency: currency("currency").notNull(),
+    status: text("status").notNull(),
+    raw: jsonb("raw").$type<Record<string, unknown>>().notNull(),
+    ...timestamps(),
+  },
+  (t) => [
+    index("payments_subscription_idx").on(t.subscriptionId),
+    check("payments_amount_nonnegative", sql`${t.amount} >= 0`),
+  ],
+);
+
+export const coupons = pgTable(
+  "coupons",
+  {
+    id: serial("id").primaryKey(),
+    code: text("code").notNull().unique(),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => plans.id),
+    discountPercent: integer("discount_percent").notNull(),
+    validUntil: timestamp("valid_until", { withTimezone: true }),
+    maxRedemptions: integer("max_redemptions").notNull(),
+    redemptions: integer("redemptions").notNull().default(0),
+    ...timestamps(),
+  },
+  (t) => [
+    index("coupons_plan_idx").on(t.planId),
+    check("coupons_discount_valid", sql`${t.discountPercent} BETWEEN 0 AND 100`),
+    check(
+      "coupons_redemptions_valid",
+      sql`${t.redemptions} >= 0 AND ${t.maxRedemptions} > 0 AND ${t.redemptions} <= ${t.maxRedemptions}`,
+    ),
+  ],
+);
+
+export const checkoutIntents = pgTable(
+  "checkout_intents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    subscriberType: text("subscriber_type").$type<"parent" | "school">().notNull(),
+    subscriberId: text("subscriber_id").notNull(),
+    planId: integer("plan_id")
+      .notNull()
+      .references(() => plans.id),
+    successUrl: text("success_url").notNull(),
+    cancelUrl: text("cancel_url").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    status: text("status").$type<"pending" | "completed">().notNull().default("pending"),
+    subscriptionId: integer("subscription_id").references(() => subscriptions.id),
+    ...timestamps(),
+  },
+  (t) => [
+    index("checkout_intents_user_idx").on(t.userId),
+    index("checkout_intents_plan_idx").on(t.planId),
+    index("checkout_intents_subscription_idx").on(t.subscriptionId),
+  ],
+);
+
+export const paymentWebhookEvents = pgTable(
+  "payment_webhook_events",
+  {
+    id: serial("id").primaryKey(),
+    provider: paymentProvider("provider").notNull(),
+    eventId: text("event_id").notNull(),
+    requestHash: text("request_hash").notNull(),
+    intentId: uuid("intent_id")
+      .notNull()
+      .references(() => checkoutIntents.id),
+    subscriptionId: integer("subscription_id").references(() => subscriptions.id),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("payment_webhooks_provider_event_unique").on(t.provider, t.eventId),
+    index("payment_webhooks_intent_idx").on(t.intentId),
+    index("payment_webhooks_subscription_idx").on(t.subscriptionId),
+  ],
+);
+
+export const couponRedemptions = pgTable(
+  "coupon_redemptions",
+  {
+    id: serial("id").primaryKey(),
+    couponId: integer("coupon_id")
+      .notNull()
+      .references(() => coupons.id),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    subscriberType: text("subscriber_type").$type<"parent" | "school">().notNull(),
+    subscriberId: text("subscriber_id").notNull(),
+    subscriptionId: integer("subscription_id")
+      .notNull()
+      .references(() => subscriptions.id),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("coupon_redemptions_scope_unique").on(t.couponId, t.subscriberType, t.subscriberId),
+    index("coupon_redemptions_user_idx").on(t.userId),
+    index("coupon_redemptions_subscription_idx").on(t.subscriptionId),
+  ],
+);

@@ -284,3 +284,41 @@ CORS, bağlı web için PATCH ve `Idempotency-Key` başlığını da kapsar.
 `content:smoke` gerçek curl ile okuma → ödül/retry → quiz → aynı anahtarla retry →
 DB kaynaklı profil coin toplamı → geçmiş/istatistik → logout doğrular. Tüm fixture'lar
 sentetiktir. [Hafta 4 QA](qa/week4-report.md) son çalışma ve ekran kanıtlarını içerir.
+
+## Hafta 5
+
+`./apps/api/scripts/dev.sh` kökten tek komutla PostgreSQL 17, Redis ve API'yi başlatır;
+committed migration'ları uygular, DB/Redis hazır olmadan sağlıklı sayılmaz. Ayrıntılar:
+[Docker çalışma notu](qa/week5-runtime.md). Host araçları için `.env.example` içindeki
+`127.0.0.1` adresleri, yalnız IPv4'e yayınlanan Docker portlarında IPv6 `localhost`
+bağlantı zaman aşımını önler. Mevcut veri ve özel medya volume/bind üzerinde korunur.
+
+| Uç | Davranış |
+| --- | --- |
+| `GET /auth/oauth/:provider/url`, `POST /auth/oauth/:provider` | Google tokeninfo / Apple RSA JWKS, issuer/audience/expiry/nonce denetimi, tek kullanımlık web state; yeni hesap parent/Free |
+| `GET /plans`, `GET /subscriptions/me`, `GET /subscriptions/upgrade-options` | Gerçek DB planları; parent kişisel, deputy okul kapsamı; Free için `/me` 404 |
+| `POST /subscriptions/checkout`, `POST /subscriptions/redeem` | Pending FinansLine stub intent veya sınırlı %100 grant kodu; atomik tekrar/limit koruması |
+| `POST /webhooks/payment/:provider` | Yalnız açık geliştirme stub'ı; HMAC + zaman + olay tekrar kontrolü; en fazla 7 gün trial, ödeme tutarı 0 |
+| `GET /classes`, `POST /reports`, `POST /reports/export`, `GET /reports/exports/:id` | Teacher/deputy yetkili gerçek sınıflar; DB raporu ve kalıcı BullMQ CSV işi; süreli imzalı indirme |
+| `GET /admin/books/:id`, `GET /admin/books/:id/pages` | Admin için açıkça seçilen gerçek API kitabı ve imzalı sayfaları |
+| `POST /admin/books/:id/pages/tts`, `GET /admin/books/:id/pages/tts/:jobId` | Kalıcı iş/outbox + ayrı BullMQ worker; queued/processing/ready/failed; sınırlı yeniden teslim |
+
+OAuth sağlayıcı kayıtları henüz oluşturulmadı. Gerçek kimlikler ve kayıtlı callback adresleri
+olmadan sağlayıcı girişi 503 verir; test token'ı kabul eden bir çalışma modu yoktur.
+[OAuth ayarları ve üretim sınırları](qa/week5-oauth.md) kayıt adımlarını ve resmi kaynakları
+içerir. Doğrulanmış e-posta mevcut bir hesaba otomatik bağlanmaz; rol yükseltilemez.
+Free, pozitif fiyat isteyen mevcut Plan sözleşmesi gereği ücretli abonelik satırı olmamasıdır.
+
+`PAYMENT_STUB_ENABLED` ve `TTS_STUB_ENABLED` varsayılan `false` ve production'da yasaktır.
+Ödeme simülasyonu ayrı en az 64 karakter `PAYMENT_STUB_SECRET` ister; gerçek FinansLine
+imzası/ödeme yapmaz. Polly stub konuşma yerine 1.071 saniyelik test tonu üretir; yüklenmiş
+sesi değiştirmez. Admin bunu onaylamadan kuyruk açmaz. Hazır medya daima kısa ömürlüdür.
+
+Seed, sentetik öğretmen/kurum/sınıf, 1 KGS demo planları, `W5DEMOFREE` geliştirme kodu ve
+ayrı TTS taslağı ekler. Bunlar üretim fiyatı veya gerçek çocuk verisi değildir. Yardımcı
+seed mevcut kurum/plan/medya değişikliklerini ve mevcut rol hesaplarının hash'lerini korur.
+
+`pnpm --filter @linooks/api test:integration` her seferinde rastgele ayrı PostgreSQL DB'si
+ve Redis queue namespace'i açar; yalnız kendi kaynaklarını temizler. PostgreSQL kullanıcısı
+yerel test için `CREATE DATABASE` yetkili olmalıdır. Migration/test/sinyal temizliği sınırlı
+bekleme süreleriyle çalışır; geliştirme DB'sini veya diğer Redis işleri silmez.

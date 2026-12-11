@@ -12,7 +12,7 @@ import { ConfigService } from "@nestjs/config";
 import { JwtService } from "@nestjs/jwt";
 import type { UserRecord } from "../../database/schema";
 import { AuditService } from "../audit/audit.service";
-import { AuthRepo } from "./auth.repo";
+import { type AuthAccount, AuthRepo } from "./auth.repo";
 import { PasswordService } from "./password.service";
 
 export interface AuthPrincipal {
@@ -49,6 +49,11 @@ export class AuthService {
       await this.audit.record({ action: "auth.login_failed", entity: "authentication", ip });
       throw new UnauthorizedException();
     }
+    return this.loginVerifiedUser(user, ip);
+  }
+
+  /** Called only after a password or external identity has been verified by its owning service. */
+  async loginVerifiedUser(user: AuthAccount, ip?: string): Promise<LoginResponse> {
     const id = randomUUID();
     const tokens = await this.issueTokens(user, id);
     if (
@@ -117,14 +122,14 @@ export class AuthService {
     return SessionResponse.parse({ user: principal.user, expiresAt: principal.expiresAt });
   }
 
-  private toAuthUser(user: UserRecord): AuthUser {
-    // Role-specific profile tables arrive later; username is the week-1 display name.
+  private toAuthUser(user: AuthAccount): AuthUser {
     return AuthUser.parse({
       id: user.id,
       role: user.role,
-      name: user.username,
+      name: user.displayName ?? user.username,
       email: user.email,
       locale: user.locale,
+      ...(user.schoolId === undefined ? {} : { schoolId: user.schoolId }),
     });
   }
 

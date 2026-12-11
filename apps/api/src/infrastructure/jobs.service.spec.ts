@@ -13,6 +13,7 @@ function fixture() {
   };
   const state = { failNextCommit: false };
   const add = jest.fn().mockResolvedValue({ id: `outbox-${row.id}` });
+  const ttsAdd = jest.fn().mockResolvedValue({ id: `outbox-${row.id}` });
   const update = jest.fn(() => ({
     set: (values: { deliveredAt?: Date; lastError: string | null }) => ({
       where: async () => {
@@ -39,12 +40,23 @@ function fixture() {
   });
   const service = new JobsService(
     { db: { transaction } } as unknown as DatabaseService,
-    { queue: { add } } as unknown as QueueService,
+    { queue: { add }, ttsQueue: { add: ttsAdd } } as unknown as QueueService,
   );
-  return { row, state, add, update, locked, transaction, service };
+  return { row, state, add, ttsAdd, update, locked, transaction, service };
 }
 
 describe("JobsService durable delivery", () => {
+  it("routes TTS work to its dedicated worker queue without sending it to reward workers", async () => {
+    const { service, row, add, ttsAdd } = fixture();
+    row.topic = "book.tts";
+    await expect(service.dispatchOnce()).resolves.toBe(1);
+    expect(ttsAdd).toHaveBeenCalledWith(
+      "book.tts",
+      row.payload,
+      expect.objectContaining({ jobId: `outbox-${row.id}` }),
+    );
+    expect(add).not.toHaveBeenCalled();
+  });
   it("keeps failed queue delivery undelivered and retains a safe retry marker", async () => {
     const { service, add, row, locked } = fixture();
     add.mockRejectedValueOnce(new Error("redis://synthetic-secret@unavailable.invalid"));

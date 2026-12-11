@@ -8,6 +8,7 @@ import postgres from "postgres";
 import { users } from "../src/database/schema";
 import { seedContent } from "./seed-content";
 import { seedWeek4 } from "./seed-week4";
+import { seedWeek5 } from "./seed-week5";
 
 async function seed(): Promise<void> {
   if (process.env.NODE_ENV === "production")
@@ -89,6 +90,14 @@ async function seed(): Promise<void> {
         seededParent.id,
         content.bookIds,
         process.env.MEDIA_DIRECTORY ?? resolve(__dirname, "../.runtime/media"),
+      );
+      const week5 = await seedWeek5(db, {
+        parentId: seededParent.id,
+        password: credentials.password,
+        mediaDirectory: process.env.MEDIA_DIRECTORY,
+      });
+      process.stdout.write(
+        `Week 5 synthetic school/class/TTS fixtures ready (${week5.schoolId}/${week5.classId}/${week5.ttsBookId}).\n`,
       );
       process.stdout.write(
         `Synthetic books/pages ready (${content.bookIds.length} books, ${content.kidIds.length} kids).\n`,

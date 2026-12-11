@@ -42,6 +42,38 @@ describe("validateEnvironment", () => {
     });
   });
 
+  it("keeps payment/TTS simulation opt-in, separate-keyed and unavailable in production", () => {
+    expect(validateEnvironment(configured())).toMatchObject({
+      PAYMENT_STUB_ENABLED: "false",
+      TTS_STUB_ENABLED: "false",
+      JOB_QUEUE_PREFIX: "linooks",
+    });
+    expect(() => validateEnvironment({ ...configured(), PAYMENT_STUB_ENABLED: "true" })).toThrow(
+      "PAYMENT_STUB_SECRET",
+    );
+    expect(() =>
+      validateEnvironment({
+        ...configured(),
+        PAYMENT_STUB_ENABLED: "true",
+        PAYMENT_STUB_SECRET: "a".repeat(64),
+      }),
+    ).toThrow("separate key");
+    for (const flag of ["PAYMENT_STUB_ENABLED", "TTS_STUB_ENABLED"]) {
+      expect(() => validateEnvironment({ ...configured(), [flag]: "yes" })).toThrow(flag);
+      expect(() =>
+        validateEnvironment({
+          ...configured(),
+          NODE_ENV: "production",
+          MEDIA_BASE_URL: "https://api.example.invalid/media",
+          [flag]: "true",
+        }),
+      ).toThrow("disabled in production");
+    }
+    expect(() => validateEnvironment({ ...configured(), JOB_QUEUE_PREFIX: "other:queue" })).toThrow(
+      "JOB_QUEUE_PREFIX",
+    );
+  });
+
   it.each([
     "DATABASE_URL",
     "REDIS_URL",

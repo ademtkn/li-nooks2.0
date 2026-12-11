@@ -22,6 +22,20 @@
       "when": 1796921424517,
       "tag": "0002_week4_rewards",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797005590532,
+      "tag": "0003_week5_oauth_subscriptions_reports_tts",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797006084104,
+      "tag": "0004_report_export_scope_snapshot",
+      "breakpoints": true
     }
   ]
 }
