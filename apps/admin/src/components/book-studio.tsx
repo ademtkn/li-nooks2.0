@@ -6,6 +6,7 @@ import { StudioAudio } from "@/components/studio-audio";
 import { StudioPages } from "@/components/studio-pages";
 import { StudioPublish } from "@/components/studio-publish";
 import { StudioQuiz } from "@/components/studio-quiz";
+import { StudioTtsPanel } from "@/components/studio-tts-panel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -309,13 +310,7 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
   }
 
   return (
-    <form
-      className="space-y-6"
-      onSubmit={(event) => {
-        event.preventDefault();
-        saveCatalog();
-      }}
-    >
+    <div className="space-y-6">
       <PageHeader
         title={book ? book.title : "Book Studio"}
         description={
@@ -366,111 +361,128 @@ export function BookStudio({ book }: { book?: LibraryBook }) {
         />
       </div>
 
-      <section
-        ref={stepContent}
-        tabIndex={-1}
-        aria-label={STEPS[step - 1].title}
-        className="admin-card min-w-0 p-5 sm:p-8"
-      >
-        {step === 1 ? (
-          <GeneralStep
-            form={form}
-            errors={errors}
-            categories={allCategories}
-            topics={allTopics}
-            locale={locale}
-            categoryDraft={categoryDraft}
-            topicDraft={topicDraft}
-            coverPreview={coverPreview}
-            onLocale={setLocale}
-            onCategoryDraft={setCategoryDraft}
-            onTopicDraft={setTopicDraft}
-            onAddCategory={addCategory}
-            onAddTopic={addTopic}
-            onCover={onCover}
-            onPatch={patch}
-          />
-        ) : null}
-        {step === 2 ? (
-          <div className="space-y-3">
-            {book && form.pages.length === 0 ? (
-              <p className="text-sm text-slate-500">
-                Katalogda {book.pageCount} sayfa yazılı. Kayıtlı görsel yok. Görsel eklenince sayfa
-                sayısı, eklenenlerin adedi olur.
-              </p>
-            ) : null}
-            <StudioPages
-              pages={form.pages}
-              previews={previews}
-              onPages={(pages) => patch({ pages })}
-              onPreview={(id, url) => setPreviews((current) => ({ ...current, [id]: url }))}
-              onForget={(id) => {
-                setPreviews((current) => {
-                  const next = { ...current };
-                  const url = next[id];
-                  if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
-                  delete next[id];
-                  return next;
-                });
-                setAudioUrl(id, "");
-              }}
-            />
-          </div>
-        ) : null}
-        {step === 3 ? (
-          <StudioAudio
-            pages={form.pages}
-            audioUrls={audioUrls}
-            onAudio={setPageAudio}
-            onFinish={finishTts}
-            onDuration={setAudioDuration}
-            onAudioUrl={setAudioUrl}
-          />
-        ) : null}
-        {step === 4 ? (
-          <StudioQuiz
-            quiz={form.quiz}
-            bookId={book?.id ?? assignedId ?? 1}
-            showErrors={quizAlert}
-            onQuiz={(update) => setForm((current) => ({ ...current, quiz: update(current.quiz) }))}
-          />
-        ) : null}
-        {step === 5 ? (
-          <StudioPublish
-            form={form}
-            bookId={book?.id ?? assignedId ?? 1}
-            bookErrors={errors}
-            onStatus={(status) => patch({ status })}
-            onPublishAt={(publishAt) => patch({ publishAt })}
-            onPublish={() =>
-              saveCatalog("Demo katalog kaydı güncellendi. Canlı yayın yapılmadı.", true)
-            }
-          />
-        ) : null}
-      </section>
+      {step === 3 && process.env.NEXT_PUBLIC_USE_MOCKS === "false" && <StudioTtsPanel />}
 
-      <div className="admin-card sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-4 shadow-lg sm:px-6">
-        <Button
-          type="button"
-          variant="outline"
-          disabled={step === 1}
-          onClick={() => go((step - 1) as StudioStep)}
+      <form
+        method="post"
+        className="space-y-6"
+        onSubmit={(event) => {
+          event.preventDefault();
+          saveCatalog();
+        }}
+      >
+        <section
+          ref={stepContent}
+          tabIndex={-1}
+          aria-label={STEPS[step - 1].title}
+          className="admin-card min-w-0 p-5 sm:p-8"
         >
-          Geri
-        </Button>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-xs text-slate-500" aria-live="polite">
-            {notice}
-          </p>
-          <Button type="submit" variant="secondary">
-            Taslak olarak kaydet
+          {step === 1 ? (
+            <GeneralStep
+              form={form}
+              errors={errors}
+              categories={allCategories}
+              topics={allTopics}
+              locale={locale}
+              categoryDraft={categoryDraft}
+              topicDraft={topicDraft}
+              coverPreview={coverPreview}
+              onLocale={setLocale}
+              onCategoryDraft={setCategoryDraft}
+              onTopicDraft={setTopicDraft}
+              onAddCategory={addCategory}
+              onAddTopic={addTopic}
+              onCover={onCover}
+              onPatch={patch}
+            />
+          ) : null}
+          {step === 2 ? (
+            <div className="space-y-3">
+              {book && form.pages.length === 0 ? (
+                <p className="text-sm text-slate-500">
+                  Katalogda {book.pageCount} sayfa yazılı. Kayıtlı görsel yok. Görsel eklenince
+                  sayfa sayısı, eklenenlerin adedi olur.
+                </p>
+              ) : null}
+              <StudioPages
+                pages={form.pages}
+                previews={previews}
+                onPages={(pages) => patch({ pages })}
+                onPreview={(id, url) => setPreviews((current) => ({ ...current, [id]: url }))}
+                onForget={(id) => {
+                  setPreviews((current) => {
+                    const next = { ...current };
+                    const url = next[id];
+                    if (url?.startsWith("blob:")) URL.revokeObjectURL(url);
+                    delete next[id];
+                    return next;
+                  });
+                  setAudioUrl(id, "");
+                }}
+              />
+            </div>
+          ) : null}
+          {step === 3 ? (
+            <StudioAudio
+              pages={form.pages}
+              audioUrls={audioUrls}
+              onAudio={setPageAudio}
+              onFinish={finishTts}
+              onDuration={setAudioDuration}
+              onAudioUrl={setAudioUrl}
+            />
+          ) : null}
+          {step === 4 ? (
+            <StudioQuiz
+              quiz={form.quiz}
+              bookId={book?.id ?? assignedId ?? 1}
+              showErrors={quizAlert}
+              onQuiz={(update) =>
+                setForm((current) => ({ ...current, quiz: update(current.quiz) }))
+              }
+            />
+          ) : null}
+          {step === 5 ? (
+            <StudioPublish
+              form={form}
+              bookId={book?.id ?? assignedId ?? 1}
+              bookErrors={errors}
+              onStatus={(status) => patch({ status })}
+              onPublishAt={(publishAt) => patch({ publishAt })}
+              onPublish={() =>
+                saveCatalog("Demo katalog kaydı güncellendi. Canlı yayın yapılmadı.", true)
+              }
+            />
+          ) : null}
+        </section>
+
+        <div className="admin-card sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 px-4 py-4 shadow-lg sm:px-6">
+          <Button
+            type="button"
+            variant="outline"
+            disabled={step === 1}
+            onClick={() => go((step - 1) as StudioStep)}
+          >
+            Geri
           </Button>
-          <Button type="button" disabled={step === 5} onClick={() => go((step + 1) as StudioStep)}>
-            İleri
-          </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-xs text-slate-500" aria-live="polite">
+              {notice}
+            </p>
+            <Button type="submit" variant="secondary">
+              Taslak olarak kaydet
+            </Button>
+            <Button
+              type="button"
+              disabled={step === 5}
+              onClick={() => go((step + 1) as StudioStep)}
+            >
+              İleri
+            </Button>
+          </div>
         </div>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }
 

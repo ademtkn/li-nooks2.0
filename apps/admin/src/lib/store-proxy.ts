@@ -187,15 +187,21 @@ export function safeProxyFailure(error: unknown) {
 }
 export async function storeSessionUser(request: NextRequest) {
   const auth = await authenticateStore(request);
-  const result = await upstream("/auth/me", {
-    headers: { Authorization: `Bearer ${auth.access}` },
-  });
-  if (!result.ok) return parseUpstreamError(result);
-  const session = SessionResponse.parse(await result.json());
-  const user = AuthUser.parse(session.user);
-  if (user.role !== "admin") return apiFailure("FORBIDDEN", 403);
-  const response = NextResponse.json(session, { headers: noStore });
-  return auth.renewed ? applyStoreCookies(response, request, auth.renewed) : response;
+  try {
+    const result = await upstream("/auth/me", {
+      headers: { Authorization: `Bearer ${auth.access}` },
+    });
+    if (!result.ok) return finishStoreResponse(await parseUpstreamError(result), request, auth);
+    const session = SessionResponse.parse(await result.json());
+    const user = AuthUser.parse(session.user);
+    if (user.role !== "admin")
+      return finishStoreResponse(apiFailure("FORBIDDEN", 403), request, auth);
+    return finishStoreResponse(NextResponse.json(session, { headers: noStore }), request, auth);
+  } catch (error) {
+    // Rotation has already revoked the previous refresh token. Retain its replacement even
+    // when the subsequent session read fails; failures before rotation still set no cookies.
+    return finishStoreResponse(safeProxyFailure(error), request, auth);
+  }
 }
 
 export async function storeRequestJson(request: NextRequest) {

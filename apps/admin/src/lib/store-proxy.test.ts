@@ -217,6 +217,72 @@ test("a refreshed session is retained when a catalog write returns a conflict", 
   }
 });
 
+test("a post-rotation session read failure retains cookies and the next read can recover", async () => {
+  const { GET } = await import("../app/api/store-session/route");
+  const previousFetch = globalThis.fetch;
+  const previousMode = process.env.NEXT_PUBLIC_USE_MOCKS;
+  process.env.NEXT_PUBLIC_USE_MOCKS = "false";
+  try {
+    for (const failure of ["http", "network", "malformed"] as const) {
+      const access = `synthetic-rotated-access-${failure}`;
+      const refresh = `synthetic-rotated-refresh-${failure}`;
+      let recovered = false;
+      let rotations = 0;
+      const user = {
+        id: "00000000-0000-4000-8000-000000000001",
+        role: "admin",
+        name: "Synthetic Admin",
+        email: null,
+        locale: "en",
+      };
+      globalThis.fetch = async (input, init) => {
+        const path = new URL(String(input)).pathname;
+        if (path.endsWith("/auth/refresh")) {
+          rotations++;
+          return Response.json({ user, accessToken: access, refreshToken: refresh });
+        }
+        if (!path.endsWith("/auth/me")) throw new Error("Unexpected request");
+        if (new Headers(init?.headers).get("Authorization") !== `Bearer ${access}`)
+          return Response.json(
+            { error: { code: "UNAUTHENTICATED", message: "expired" } },
+            { status: 401 },
+          );
+        if (recovered) return Response.json({ user, expiresAt: "2026-12-11T12:00:00Z" });
+        if (failure === "network") throw new Error("Synthetic session read outage");
+        if (failure === "malformed") return Response.json({ user });
+        return Response.json(
+          { error: { code: "INTERNAL", message: "Synthetic read unavailable" } },
+          { status: 503 },
+        );
+      };
+      const failed = await GET(
+        new NextRequest("https://admin.example.test/api/store-session", {
+          headers: {
+            cookie: `ln_admin_store_access=synthetic-expired-${failure}; ln_admin_store_refresh=synthetic-old-refresh-${failure}`,
+          },
+        }),
+      );
+      assert.equal(failed.status, failure === "http" ? 503 : 502);
+      assert.equal(failed.cookies.get("ln_admin_store_access")?.value, access);
+      assert.equal(failed.cookies.get("ln_admin_store_refresh")?.value, refresh);
+      assert.ok(failed.cookies.getAll().every((cookie) => cookie.httpOnly && cookie.maxAge !== 0));
+      recovered = true;
+      const retry = await GET(
+        new NextRequest("https://admin.example.test/api/store-session", {
+          headers: { cookie: `ln_admin_store_access=${access}; ln_admin_store_refresh=${refresh}` },
+        }),
+      );
+      assert.equal(retry.status, 200);
+      assert.equal((await retry.json()).user.role, "admin");
+      assert.equal(rotations, 1);
+    }
+  } finally {
+    globalThis.fetch = previousFetch;
+    if (previousMode === undefined) Reflect.deleteProperty(process.env, "NEXT_PUBLIC_USE_MOCKS");
+    else process.env.NEXT_PUBLIC_USE_MOCKS = previousMode;
+  }
+});
+
 test("archive proxy sends no JSON content type when DELETE has no body", async () => {
   const { DELETE } = await import("../app/api/store-items/[id]/route");
   const previousFetch = globalThis.fetch;
