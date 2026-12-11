@@ -2,16 +2,16 @@
 
 import { useI18n } from "@/i18n/client";
 import { validateEmailPreview } from "@/lib/auth-demo";
-import type { OAuthProvider } from "@linooks/contracts";
 import { Button } from "@linooks/ui/components";
 import Link from "next/link";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { Field } from "./field";
+import { OAuthButtons } from "./oauth-buttons";
 
 type Errors = Partial<Record<"fullName" | "email" | "password", string>>;
-type Step = "options" | "email" | "free" | OAuthProvider;
+type Step = "options" | "email" | "free";
 
-/** Adult signup preview: no identity provider call, account, session or stored credentials. */
+/** Provider sign-in is real; email registration remains an explicitly labelled preview. */
 export function AuthOptions() {
   const { t, locale } = useI18n();
   const [step, setStep] = useState<Step>("options");
@@ -61,42 +61,15 @@ export function AuthOptions() {
 
   return (
     <div ref={container} className="space-y-4">
-      <p className="text-sm font-bold text-ln-navy/80">{t("auth.demoIntro")}</p>
       {step === "options" && (
         <div className="space-y-3">
-          <Button
-            variant="white"
-            className="w-full whitespace-normal"
-            onClick={() => setStep("google")}
-          >
-            {t("auth.google")}
-          </Button>
-          <Button
-            variant="navy"
-            className="w-full whitespace-normal"
-            onClick={() => setStep("apple")}
-          >
-            {t("auth.apple")}
-          </Button>
+          <OAuthButtons />
           <Button
             variant="gold"
             className="w-full whitespace-normal"
             onClick={() => setStep("email")}
           >
             {t("auth.emailDemo")}
-          </Button>
-        </div>
-      )}
-      {(step === "google" || step === "apple") && (
-        <div className="space-y-4 rounded-2xl bg-ln-tint p-4">
-          <h3 data-step-heading tabIndex={-1} className="text-xl font-black">
-            {t("auth.providerTitle", { provider: step === "google" ? "Google" : "Apple" })}
-          </h3>
-          <p className="text-sm font-bold">
-            {t("auth.providerNotice", { provider: step === "google" ? "Google" : "Apple" })}
-          </p>
-          <Button variant="gold" className="w-full" onClick={() => setStep("free")}>
-            {t("auth.demoContinue")}
           </Button>
         </div>
       )}

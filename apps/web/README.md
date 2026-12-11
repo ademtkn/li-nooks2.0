@@ -159,3 +159,14 @@ mevcut iletişim şemaları üzerinden doğrulanır. Dosya logosu yerel PNG/JPEG
 
 Admin Book Studio kaynakları bu turda main ile aynı tutulur. P10–P12 mobil iki kapılı giriş
 tasarımı `design/18a-MOBIL-TASARIM-SARTI.md` içinde lead'e teslim edilir; mobil kod değişmez.
+# Hafta 5 bağlantıları
+
+`NEXT_PUBLIC_USE_API=true` ile pricing ve öğretmen/kurum raporları gerçek API kullanır.
+Öğretmen/kurum girişleri aynı sekmedeki RAM oturumuna bağlanır; erişim süresi bittiğinde
+yeniden giriş istenir. Varsayılan mock önizlemeler korunur.
+
+Google/Apple düğmeleri her iki modda da gerçek sağlayıcı akışını başlatır. API'de kayıtlı
+client ID ve callback allowlist'i gerekir; boş ayarlar sahte başarı üretmez. Apple için
+HTTPS origin ve sunucuya özel `OAUTH_COOKIE_SECRET` ayarlayın. Örnekler `.env.example` içinde.
+
+[Uçlar, testler ve ekran kanıtları](qa/week5-connected-flows.md).

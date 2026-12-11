@@ -177,6 +177,19 @@ export function createKidApiClient({
     },
     getSnapshot: () => snapshot,
     getServerSnapshot: () => EMPTY_KID_SESSION,
+    async acceptSession(input: LoginResponse, locale: Locale) {
+      const parsed = LoginResponse.parse(input);
+      if (parsed.user.role !== "parent") throw new KidApiError("FORBIDDEN");
+      clear();
+      login = parsed;
+      emit({ status: "choose-kid", userName: parsed.user.name, kids: [], kid: null });
+      // The authenticated parent can retry a failed child-list request from the profile gate.
+      try {
+        await client.loadKids(locale);
+      } catch {
+        /* Preserve the verified parent session. */
+      }
+    },
     async signIn(input: LoginRequest, locale: Locale) {
       clear();
       const value = await parsed(LoginResponse, "/auth/login", locale, {

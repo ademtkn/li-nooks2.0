@@ -2,6 +2,7 @@
 
 import { useI18n } from "@/i18n/client";
 import { api } from "@/lib/api";
+import { USE_API } from "@/lib/kid-api-config";
 import type { Plan } from "@linooks/contracts";
 import { Button, Card } from "@linooks/ui/components";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { ParentGate } from "../auth/parent-gate";
 import { CheckIcon } from "../icons";
+import { ConnectedPricing } from "./pricing-connected";
 import { QueryState } from "./query-state";
 
 function PlanPreview({ plan }: { plan: Plan }) {
@@ -81,6 +83,9 @@ function PlanCard({ plan, current }: { plan: Plan; current: boolean }) {
 }
 
 export function PricingPlans() {
+  return USE_API ? <ConnectedPricing /> : <PracticePricingPlans />;
+}
+function PracticePricingPlans() {
   const { t, locale } = useI18n();
   const options = useQuery({
     queryKey: ["upgrade-options", locale],
