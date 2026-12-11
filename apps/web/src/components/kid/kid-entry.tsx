@@ -1,5 +1,6 @@
 "use client";
 import { CredentialsForm } from "@/components/auth/credentials-form";
+import { OAuthButtons } from "@/components/auth/oauth-buttons";
 import { useI18n } from "@/i18n/client";
 import { USE_API } from "@/lib/kid-api-config";
 import { kidApiText } from "@/lib/kid-api-copy";
@@ -94,7 +95,20 @@ export function KidEntry() {
     <Tabs
       label={text("individualLead")}
       items={[
-        { value: "individual", label: text("individual"), content: individual },
+        {
+          value: "individual",
+          label: text("individual"),
+          content: (
+            <div className="space-y-5">
+              {individual}
+              {session.status !== "ready" && (
+                <Card data-theme="light" className="p-6">
+                  <OAuthButtons />
+                </Card>
+              )}
+            </div>
+          ),
+        },
         { value: "classroom", label: text("classroom"), content: classroom },
       ]}
     />

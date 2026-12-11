@@ -1,8 +1,10 @@
 "use client";
+import { USE_API } from "@/lib/kid-api-config";
 import { type ReportDimension, type WorkspaceRole, reportCsv } from "@/lib/workspace-store";
 import { ReportRequest, type ReportResult } from "@linooks/contracts";
 import { Button, EmptyState, Input, Select, StatCard } from "@linooks/ui/components";
 import { useEffect, useState } from "react";
+import { ApiWorkspaceReports } from "./api-reports";
 import { useWorkspace } from "./provider";
 import {
   WorkspaceDemoNote,
@@ -31,6 +33,16 @@ const metricLabels = {
   active_kids: "active",
 } as const;
 export function WorkspaceReports({
+  role,
+  initialClassId,
+}: { role: WorkspaceRole; initialClassId?: number }) {
+  return USE_API ? (
+    <ApiWorkspaceReports role={role} />
+  ) : (
+    <MockWorkspaceReports role={role} initialClassId={initialClassId} />
+  );
+}
+function MockWorkspaceReports({
   role,
   initialClassId,
 }: { role: WorkspaceRole; initialClassId?: number }) {

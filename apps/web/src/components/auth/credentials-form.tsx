@@ -2,8 +2,10 @@
 
 import { useI18n } from "@/i18n/client";
 import type { ClientKey } from "@/i18n/dictionary";
+import { adultApi } from "@/lib/adult-api-client";
 import { api } from "@/lib/api";
 import { authErrorKey } from "@/lib/auth-demo";
+import { USE_API } from "@/lib/kid-api-config";
 import { LoginRequest } from "@linooks/contracts";
 import { Button } from "@linooks/ui/components";
 import Link from "next/link";
@@ -21,7 +23,7 @@ const settings: Record<Variant, { destination: string; username: ClientKey; subm
 };
 
 export function CredentialsForm({ variant }: { variant: Variant }) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
@@ -52,7 +54,13 @@ export function CredentialsForm({ variant }: { variant: Variant }) {
     setPending(true);
     try {
       if (variant === "student") await api.studentLogin(parsed.data);
-      else await api.login(parsed.data, variant);
+      else if (USE_API) {
+        await adultApi.signIn(parsed.data, locale);
+        if (adultApi.getSnapshot().user?.role !== variant) {
+          await adultApi.signOut(locale);
+          throw new Error("Role mismatch");
+        }
+      } else await api.login(parsed.data, variant);
       router.push(destination);
     } catch (error: unknown) {
       setErrors({ form: t(authErrorKey(error)) });
@@ -73,7 +81,11 @@ export function CredentialsForm({ variant }: { variant: Variant }) {
       )}
       {/* method="post" keeps credentials out of URLs before JavaScript loads. */}
       <form method="post" onSubmit={onSubmit} noValidate className="space-y-4">
-        <p className="text-center text-xs font-bold text-slate-600">{t("auth.credentialsHint")}</p>
+        {(!USE_API || variant === "student") && (
+          <p className="text-center text-xs font-bold text-slate-600">
+            {t("auth.credentialsHint")}
+          </p>
+        )}
         <Field
           plain={plain}
           name="username"
@@ -125,7 +137,9 @@ export function CredentialsForm({ variant }: { variant: Variant }) {
             {pending ? t("w529") : t(submit)}
           </Button>
         )}
-        <p className="text-center text-xs font-bold text-slate-600">{t("login.demo")}</p>
+        {(!USE_API || variant === "student") && (
+          <p className="text-center text-xs font-bold text-slate-600">{t("login.demo")}</p>
+        )}
       </form>
     </>
   );
