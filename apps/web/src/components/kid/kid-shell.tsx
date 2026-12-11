@@ -4,6 +4,8 @@ import { ParentGate } from "@/components/auth/parent-gate";
 import { ArrowLeftIcon } from "@/components/icons";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { useI18n } from "@/i18n/client";
+import { USE_API } from "@/lib/kid-api-config";
+import { kidApiText } from "@/lib/kid-api-copy";
 import { Button, cn } from "@linooks/ui/components";
 import Image from "next/image";
 import Link from "next/link";
@@ -31,7 +33,7 @@ export function KidShell({
               className="h-auto w-28 sm:w-36"
             />
             <span className="rounded-pill border border-[var(--lk-border)] bg-[var(--lk-surface-raised)] px-3 py-1.5 text-[10px] font-bold tracking-wide text-[var(--lk-muted)] sm:text-xs">
-              {t("kidFlow.demo")}
+              {USE_API ? kidApiText(locale, "apiMode") : t("kidFlow.demo")}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-3">

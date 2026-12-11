@@ -1,11 +1,11 @@
 import { AuthOptions } from "@/components/auth/auth-options";
-import { CredentialsForm } from "@/components/auth/credentials-form";
+import { KidEntry } from "@/components/kid/kid-entry";
 import { KidShell } from "@/components/kid/kid-shell";
 import { SeoLinks } from "@/components/seo-links";
 import { getTranslator } from "@/i18n/dictionary";
 import { type LocaleParams, pageMetadata, readLocale } from "@/lib/metadata";
 import { quizText } from "@/lib/quiz-copy";
-import { Card, Mascot } from "@linooks/ui/components";
+import { Mascot } from "@linooks/ui/components";
 import Image from "next/image";
 
 export const generateMetadata = ({ params }: LocaleParams) =>
@@ -35,12 +35,7 @@ export default async function KidLoginPage({ params }: LocaleParams) {
             {quizText(locale, "libraryLead")}
           </p>
         </div>
-        <Card data-theme="light" className="p-6 sm:p-8">
-          <h2 className="mb-5 text-center text-xl font-bold text-[var(--lk-text)]">
-            {t("kid.subtitle")}
-          </h2>
-          <CredentialsForm variant="student" />
-        </Card>
+        <KidEntry />
       </div>
     </KidShell>
   );

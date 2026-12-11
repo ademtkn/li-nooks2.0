@@ -1,5 +1,6 @@
 "use client";
 
+import { KidApiCacheBoundary } from "@/components/kid/api-session";
 import { WorkspaceProvider } from "@/components/workspace/provider";
 import { I18nProvider } from "@/i18n/client";
 import type { Locale } from "@/i18n/config";
@@ -22,7 +23,9 @@ export function Providers({
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider locale={locale} messages={messages}>
-        <WorkspaceProvider>{children}</WorkspaceProvider>
+        <KidApiCacheBoundary>
+          <WorkspaceProvider>{children}</WorkspaceProvider>
+        </KidApiCacheBoundary>
       </I18nProvider>
     </QueryClientProvider>
   );

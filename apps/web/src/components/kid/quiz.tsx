@@ -1,6 +1,8 @@
 "use client";
 
 import { useI18n } from "@/i18n/client";
+import { USE_API } from "@/lib/kid-api-config";
+import { kidApiText } from "@/lib/kid-api-copy";
 import { quizApi } from "@/lib/quiz-api";
 import { quizText } from "@/lib/quiz-copy";
 import type {
@@ -14,6 +16,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { ApiErrorNotice, ApiSessionControls } from "./api-session";
 import { StoryIcon } from "./kid-icons";
 import { KidShell } from "./kid-shell";
 
@@ -30,7 +33,9 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
   const [result, setResult] = useState<QuizAttemptResult | null>(null);
   const [exitOpen, setExitOpen] = useState(false);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const submission = useRef<SubmitQuizAttemptRequest | null>(null);
+  const attemptKey = useRef("");
   const startedAt = useRef(0);
   const heading = useRef<HTMLHeadingElement>(null);
   const question = payload.questions[index];
@@ -46,21 +51,23 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
     setFeedback(null);
     setAnswers([]);
     setResult(null);
-    setError(false);
+    setError(null);
+    submission.current = null;
+    attemptKey.current = USE_API ? crypto.randomUUID() : "";
     startedAt.current = Date.now();
     setStage("question");
   }
   function choose(choiceId: number) {
-    if (feedback || pending) return;
+    if ((!USE_API && feedback) || pending || submission.current) return;
     setSelected(choiceId);
-    setFeedback(quizApi.check(book.id, payload.quiz.id, question.id, choiceId));
+    if (!USE_API) setFeedback(quizApi.check(book.id, payload.quiz.id, question.id, choiceId));
     setAnswers((previous) => [
       ...previous.filter((answer) => answer.questionId !== question.id),
       { questionId: question.id, choiceIds: [choiceId] },
     ]);
   }
   async function next() {
-    if (!feedback || pending) return;
+    if ((USE_API ? selected === null : !feedback) || pending) return;
     if (index < payload.questions.length - 1) {
       setIndex(index + 1);
       setSelected(null);
@@ -68,24 +75,29 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
       return;
     }
     setPending(true);
-    setError(false);
+    setError(null);
     try {
+      submission.current ??= {
+        quizId: payload.quiz.id,
+        answers: answers.map((answer) => ({
+          questionId: answer.questionId,
+          choiceIds: [...answer.choiceIds],
+        })),
+        durationSec: Math.min(
+          3600,
+          Math.max(0, Math.floor((Date.now() - startedAt.current) / 1000)),
+        ),
+      };
       const scored = await quizApi.submit(
         book.id,
-        {
-          quizId: payload.quiz.id,
-          answers,
-          durationSec: Math.min(
-            3600,
-            Math.max(0, Math.floor((Date.now() - startedAt.current) / 1000)),
-          ),
-        },
+        submission.current,
         locale,
+        USE_API ? attemptKey.current : undefined,
       );
       setResult(scored);
       setStage("result");
-    } catch {
-      setError(true);
+    } catch (caught) {
+      setError(caught);
     } finally {
       setPending(false);
     }
@@ -97,6 +109,7 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
 
   return (
     <KidShell path={`/kid/quiz/${book.id}`} libraryLink={false}>
+      <ApiSessionControls />
       <div className="mx-auto max-w-2xl pb-8">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Badge tone="info">
@@ -129,17 +142,22 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
               {q("title")}
             </h1>
             <p className="mx-auto mt-4 max-w-md text-base leading-relaxed text-[var(--lk-muted)]">
-              {q("intro")}
+              {USE_API ? kidApiText(locale, "quizIntro") : q("intro")}
             </p>
             <div className="my-6 flex flex-wrap justify-center gap-3">
               <Badge>{q("questionTotal", { count: payload.quiz.questionCount })}</Badge>
               <Badge>{q("passing", { score: payload.quiz.passingScore })}</Badge>
+              {USE_API && (
+                <Badge>{kidApiText(locale, "points", { points: payload.quiz.points })}</Badge>
+              )}
             </div>
             <Button variant="gold" size="lg" onClick={start} className="w-full sm:w-auto">
               {q("start")}
               <StoryIcon kind="arrow" className="h-5 w-5" />
             </Button>
-            <p className="mt-5 text-xs leading-relaxed text-[var(--lk-muted)]">{q("demoNotice")}</p>
+            <p className="mt-5 text-xs leading-relaxed text-[var(--lk-muted)]">
+              {USE_API ? kidApiText(locale, "serverNotice") : q("demoNotice")}
+            </p>
           </Card>
         )}
 
@@ -147,7 +165,7 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
           <div className="space-y-5">
             <Progress
               label={q("questionCount", { current: index + 1, total: payload.questions.length })}
-              value={index + (feedback ? 1 : 0)}
+              value={index + ((USE_API ? selected !== null : feedback) ? 1 : 0)}
               max={payload.questions.length}
             />
             <Card className="p-5 sm:p-8">
@@ -159,7 +177,16 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
               >
                 {question.text}
               </h1>
-              <p className="mt-3 text-sm text-[var(--lk-muted)]">{q("chooseOne")}</p>
+              {question.imageUrl && (
+                <img
+                  src={question.imageUrl}
+                  alt=""
+                  className="mt-4 max-h-56 w-full rounded-xl object-contain"
+                />
+              )}
+              <p className="mt-3 text-sm text-[var(--lk-muted)]">
+                {USE_API ? kidApiText(locale, "serverQuiz") : q("chooseOne")}
+              </p>
               <div
                 className={cn(
                   "mt-6 grid gap-3",
@@ -174,15 +201,17 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
                       type="button"
                       key={choice.id}
                       onClick={() => choose(choice.id)}
-                      disabled={feedback !== null}
+                      disabled={feedback !== null || pending || submission.current !== null}
                       aria-pressed={selected === choice.id}
                       className={cn(
                         "flex min-h-24 items-center gap-3 rounded-[20px] border-2 p-4 text-left font-bold motion-safe:transition-colors motion-safe:duration-150 disabled:cursor-default",
-                        isCorrect
-                          ? "border-[var(--lk-success)] bg-[color-mix(in_srgb,var(--lk-success)_12%,var(--lk-surface))]"
-                          : isWrong
-                            ? "border-[var(--lk-danger)] bg-[color-mix(in_srgb,var(--lk-danger)_12%,var(--lk-surface))]"
-                            : "border-[var(--lk-control-border)] bg-[var(--lk-surface-raised)] hover:border-[var(--lk-accent)]",
+                        USE_API && selected === choice.id
+                          ? "border-[var(--lk-accent)] bg-[var(--lk-surface-muted)]"
+                          : isCorrect
+                            ? "border-[var(--lk-success)] bg-[color-mix(in_srgb,var(--lk-success)_12%,var(--lk-surface))]"
+                            : isWrong
+                              ? "border-[var(--lk-danger)] bg-[color-mix(in_srgb,var(--lk-danger)_12%,var(--lk-surface))]"
+                              : "border-[var(--lk-control-border)] bg-[var(--lk-surface-raised)] hover:border-[var(--lk-accent)]",
                       )}
                     >
                       <span
@@ -204,6 +233,11 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
                 })}
               </div>
               <output aria-live="polite" className="mt-5 block min-h-20">
+                {USE_API && selected !== null && (
+                  <span className="block rounded-xl bg-[var(--lk-surface-muted)] p-4 text-sm">
+                    {kidApiText(locale, "selected")}
+                  </span>
+                )}
                 {feedback && (
                   <span className="flex items-start gap-3 rounded-card bg-[var(--lk-surface-muted)] p-4">
                     <StoryIcon
@@ -228,18 +262,27 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
                   </span>
                 )}
               </output>
-              {error && (
-                <p role="alert" className="mb-3 text-sm font-bold text-[var(--lk-danger)]">
-                  {t("common.error")}
-                </p>
-              )}
+              {error != null &&
+                (USE_API ? (
+                  <div className="mb-4">
+                    <ApiErrorNotice error={error} />
+                  </div>
+                ) : (
+                  <p role="alert" className="mb-3 text-sm font-bold text-[var(--lk-danger)]">
+                    {t("common.error")}
+                  </p>
+                ))}
               <Button
                 variant="gold"
                 onClick={next}
-                disabled={!feedback || pending}
+                disabled={(USE_API ? selected === null : !feedback) || pending}
                 className="w-full whitespace-normal"
               >
-                {index === payload.questions.length - 1 ? q("finish") : q("next")}
+                {USE_API && error
+                  ? kidApiText(locale, "submitRetry")
+                  : index === payload.questions.length - 1
+                    ? q("finish")
+                    : q("next")}
                 <StoryIcon kind="arrow" className="h-5 w-5" />
               </Button>
             </Card>
@@ -307,7 +350,9 @@ export function QuizScreen({ book, payload }: { book: BookDetail; payload: QuizQ
                 <Link href="/kid/home">{q("done")}</Link>
               </Button>
             </div>
-            <p className="mt-5 text-xs leading-relaxed text-[var(--lk-muted)]">{q("demoNotice")}</p>
+            <p className="mt-5 text-xs leading-relaxed text-[var(--lk-muted)]">
+              {USE_API ? kidApiText(locale, "serverNotice") : q("demoNotice")}
+            </p>
           </Card>
         )}
       </div>

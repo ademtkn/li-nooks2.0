@@ -2,10 +2,12 @@
 
 import { useI18n } from "@/i18n/client";
 import { localeNames } from "@/i18n/config";
+import { USE_API } from "@/lib/kid-api-config";
 import { quizText } from "@/lib/quiz-copy";
 import type { BookDetail } from "@linooks/contracts";
 import { Badge, Button, Card } from "@linooks/ui/components";
 import Link from "next/link";
+import { ApiSessionControls } from "./api-session";
 import { StoryIcon } from "./kid-icons";
 import { KidShell } from "./kid-shell";
 
@@ -13,6 +15,7 @@ export function BookDetailScreen({ book }: { book: BookDetail }) {
   const { t, locale } = useI18n();
   return (
     <KidShell path={`/kid/book/${book.id}`}>
+      <ApiSessionControls />
       <div className="mx-auto grid max-w-5xl gap-8 py-3 sm:py-7 md:grid-cols-[280px_1fr] md:items-start md:gap-12">
         <div className="mx-auto w-48 rounded-[32px] border border-[var(--lk-border)] bg-[var(--lk-surface)] p-4 sm:w-60 md:w-full">
           <img
@@ -70,7 +73,9 @@ export function BookDetailScreen({ book }: { book: BookDetail }) {
                 </p>
               </div>
               <Button asChild variant="outline" size="sm" className="min-h-touch whitespace-normal">
-                <Link href={`/kid/quiz/${book.id}`}>{quizText(locale, "goQuiz")}</Link>
+                <Link href={`/kid/quiz/${book.id}`}>
+                  {quizText(locale, USE_API ? "quizLabel" : "goQuiz")}
+                </Link>
               </Button>
             </Card>
           )}
