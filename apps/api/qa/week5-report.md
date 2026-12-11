@@ -65,4 +65,17 @@ Google Cloud uygulaması ve Apple Services ID kullanıcı tarafından henüz olu
 
 Google tokeninfo'nun üretim kullanımı için sağlayıcının sınırlamaları ve Next OAuth proxy'sinde ortak API IP kotası dağıtım notlarıdır. Güvenilir ingress kimliği/imzalı istemci bucket'ı kurulmadan genel `trustProxy` veya istemcinin seçebildiği `X-Forwarded-For` açılmaz. Mevcut kod bu ek edge tasarımını uyguladığını iddia etmez.
 
-Bu kontrol noktasında PR henüz açılmamıştır; repository CI koşusu veya main'e merge sonucu doğrulanmamıştır. Rapor yalnız yukarıdaki yerel kaynak/test/build/runtime ve tarayıcı kanıtlarını kapsar.
+Teslim PR'ları: [API #8](https://github.com/ademtkn/li-nooks2.0/pull/8),
+[web #9](https://github.com/ademtkn/li-nooks2.0/pull/9),
+[admin #10](https://github.com/ademtkn/li-nooks2.0/pull/10). Main'e merge yapılmadı.
+API ve web CI işleri hesap faturalama kilidi yüzünden adım başlatmadan durdu:
+[API iş notu](https://github.com/ademtkn/li-nooks2.0/actions/runs/48840577413/job/150179123722),
+[web iş notu](https://github.com/ademtkn/li-nooks2.0/actions/runs/48840638559/job/150179343054).
+Yerel test başarısı CI yeşil olarak sunulmaz.
+
+Admin'de son tarayıcı kontrolü ayrıca iç içe form / varsayılan GET sorununu buldu ve kapattı.
+Gerçek API kartı yerel form dışına alındı; POST/topoloji regresyonu eklendi. Son admin sonucu
+**39/39 test + typecheck + API-mode build PASS**. Sentetik test parolası yenilendi ve eski
+oturumlar iptal edildi. Temiz URL ile gerçek API girişi, üç sayfalı BullMQ işinin hazır durumu
+ve imzalı test tonunun 1.071 saniye oynatılması doğrulandı. Ayrıntı ve önce/sonra görüntüleri
+[admin QA notundadır](../../admin/qa/week5-tts.md).
