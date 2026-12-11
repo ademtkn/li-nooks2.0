@@ -1,4 +1,4 @@
-# @linooks/api — Hafta 1–3
+# @linooks/api — Hafta 1–4
 
 NestJS 11 + Fastify, Drizzle/PostgreSQL 17, Redis/BullMQ, sözleşmeden Zod doğrulaması,
 argon2id ve bearer JWT oturumları. Tüm proje değişiklikleri `apps/api` içindedir.
@@ -201,8 +201,11 @@ Okuma tamamlama transaction'ı log + audit + `job_outbox` içindeki `reading.rew
 birlikte kaydeder. Dispatcher kilitli kayıtları `SKIP LOCKED` ile alır ve BullMQ `maintenance`
 kuyruğuna sabit `outbox-<id>` kimliğiyle gönderir. Redis erişilemezse niyet DB'de kalır ve
 sonraki denemede yeniden gönderilir. İşin kuyruğa teslimi, ödülün işlendiği anlamına gelmez.
-Hafta 5 coin/ödül worker'ı henüz yoktur; tamamlama şu anda `0` puan, `0` coin ve boş rozet
-listesi döndürür, bakiyeyi değiştirmez.
+Hafta 4'te okuma/quiz ödülleri iş transaction'ı içinde uygulanır. `kids` satır kilidi,
+`coin_transactions` ve `reward_grants` aynı transaction'dadır; cevap gerçek coin/rozet
+sonucunu döndürür. Kuyruk yalnız bildirimi taşır (`credited: true`), ikinci kez bakiye
+arttırmaz. Sıfır coin sonucu da ledger'a yazılır; ayar değişince retry yeniden coin vermez.
+Önceden tamamlanmış, ödül ledger'ı bulunmayan eski loglar otomatik geriye dönük ödüllendirilmez.
 
 TTS ucu draft kitabın dili ve bütün sayfa metinlerini doğrulayıp `book.tts` işini kuyruğa
 koyar. Gerçek TTS üretimi ve sonuç işleyen worker Hafta 7 kapsamındadır; `queued` cevabı
@@ -231,3 +234,53 @@ değiştirmez. `classes.teacher_id`, sözleşmedeki sayısal kimlikle uyumlu ola
 `teacher_profiles.id` alanına bağlanır; `teacher_profiles.user_id` ise UUID kullanıcı kimliğidir.
 Kök lockfile API sahipliğinde değildir. Yeni bağımlılıkları ortak `pnpm install`/lockfile
 akışına almak lead'in işidir; bu dizinin dışındaki dosyalar API ekibi tarafından değiştirilmez.
+
+## Hafta 4 — bağlı okuyucu, quiz ve mağaza
+
+- `POST /quiz-attempts` → **200 QuizAttemptResult**: doğru seçenek kümeleri sunucuda
+  değerlendirilir. Eksik/yabancı/tekrarlı soru-seçenek reddedilir; istemci coin/puan
+  alanları kabul edilmez. `is_correct`/`isCorrect` yalnız sunucu grafiğinde kalır.
+- `GET /kids/:kidId/quiz-attempts` → sayfalı `ListResponse<QuizAttemptSummary>`;
+  veli ilişkisi yeniden kontrol edilir.
+- `Idempotency-Key` opsiyoneldir; aynı çocuk/anahtar + aynı normalize body aynı sonucu
+  döndürür, farklı body **409** verir. Anahtar yoksa body fingerprint'i tekrar güvenliği
+  sağlar. Yeni bir quiz denemesi yeni anahtar kullanır.
+- İlk başarılı quiz için coin/puan bir kez verilir. Sonraki deneme puanı kaydedilir;
+  daha sonra %100 olma gibi yeni bir rozet açılabilir, coin tekrar verilmez.
+- Okuma tamamlama aynı log için tekrar güvenlidir; ilk sonucun coin ve rozetleri
+  döner. Yeni okuma logu yeni bir okuma etkinliğidir. Varsayılan sentetik seed kuralları
+  `reading_complete=2`, `quiz_pass=5`; gerçek kurallar `coin_settings` kaynağındadır.
+  Bunlar üretim ödül/fiyat politikası onayı değildir.
+
+Seed artık her dilde iki sorulu kitap quiz'i, üç demo rozet ve **3 ücretsiz + 13 ücretli**
+özgün avatar hazırlar. Özgün PNG'ler `assets/avatars` kaynağından özel medya deposuna
+kopyalanır; kalıcı public URL verilmez. Seed helper'ları aynı advisory lock altında
+çalışır; tekrar veya eşzamanlı seed avatar/quiz/rozet çoğaltmaz. Mevcut fiyat/coin
+ayarları tekrar seed ile değiştirilmez. `SEED_ADMIN_PASSWORD` verilirse ayrıca
+`synthetic-admin` / `synthetic-admin@example.invalid` hesabı hazırlanır; veli hesabının
+rolü değiştirilmez. Parola ve PIN terminalde/repoda paylaşılmaz.
+
+| Mağaza ucu | Erişim ve cevap |
+| --- | --- |
+| `GET /store/items` | Çocuk bağlamı, aktif kayıtlar `ListResponse<StoreItem>` |
+| `GET /admin/store-items` | Admin, `Pagination`, `ListResponse<AdminStoreItem>` |
+| `POST /admin/store-items` | Admin, 201 `AdminStoreItem` |
+| `PATCH /admin/store-items/:id` | Admin, tam upsert body, 200 `AdminStoreItem` |
+| `DELETE /admin/store-items/:id` | Admin, 204; referansları koruyan tekrar güvenli arşiv |
+
+Geçici admin zarfı `{ item: StoreItem, status: ActiveStatus, imageKey: string }`;
+upsert `{ name, kind, price, status, imageKey }`. Tüm alanlar mevcut contracts şemalarından
+`pick`/`extend` ile türetilir. `imageKey`, yalnız kayıtlı `avatars/free|paid/<dosya>.png`
+seçimidir; API sunucunun bildiği özel nesne anahtarına çevirir. Arbitrary dosya yolu,
+URL veya upload kabul edilmez. Bu tur yalnız avatar CRUD'u vardır; yeni mağaza türleri,
+satın alma ve ücretli eşya kuşanma Hafta 5 kapsamıdır. Adlandırılmış admin sözleşmesi
+lead tarafından ortak pakete taşınmalıdır.
+
+Özel medya yanıtı yalnız imza/zaman doğrulamasından sonra `Cross-Origin-Resource-Policy:
+cross-origin` taşır; bu, ayrı web/admin origin'lerinde görseli göstermek içindir. İmzasız,
+kurcalanmış ve süresi dolmuş erişim reddedilir; CSP sandbox/nosniff/no-store korunur.
+CORS, bağlı web için PATCH ve `Idempotency-Key` başlığını da kapsar.
+
+`content:smoke` gerçek curl ile okuma → ödül/retry → quiz → aynı anahtarla retry →
+DB kaynaklı profil coin toplamı → geçmiş/istatistik → logout doğrular. Tüm fixture'lar
+sentetiktir. [Hafta 4 QA](qa/week4-report.md) son çalışma ve ekran kanıtlarını içerir.

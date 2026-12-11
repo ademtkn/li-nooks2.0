@@ -17,7 +17,9 @@ import { BooksModule } from "./modules/books/books.module";
 import { HealthController } from "./modules/health/health.controller";
 import { KidsModule } from "./modules/kids/kids.module";
 import { MediaModule } from "./modules/media/media.module";
+import { QuizzesModule } from "./modules/quizzes/quizzes.module";
 import { ReadingModule } from "./modules/reading/reading.module";
+import { StoreModule } from "./modules/store/store.module";
 
 @Module({
   imports: [
@@ -34,6 +36,8 @@ import { ReadingModule } from "./modules/reading/reading.module";
     BooksModule,
     AdminBooksModule,
     ReadingModule,
+    StoreModule,
+    QuizzesModule,
     JobsModule,
   ],
   controllers: [HealthController],
