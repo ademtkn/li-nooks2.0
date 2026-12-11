@@ -36,3 +36,16 @@ Ekipler bulgularını buraya yazar; lead haftalık entegrasyonda temizler.
 **Smoke (10 Aralık):** web /, /login, /kid, /pricing, /dashboard, /deputy-dashboard, /privacy → 200;
 admin /login → 200; / ve /books → 307 (oturum kapısı); mobil web :8082 → 200.
 **Kalite:** typecheck 5/5 · api 279 test · web 59 test · admin testleri yeşil.
+
+## 11 Aralık — denetim turu (lead)
+
+| # | Bulgu | Durum |
+|---|---|---|
+| B-01 | Google/Apple düğmeleri işlemsiz (placeholder) | Açık — Hafta 5 OAuth (Codex) |
+| B-03 | Mobil okuyucu emoji placeholder | Açık — Hafta 5 gerçek görsel/ses (DeepSeek) |
+| B-04 | Bireysel giriş /home açıyor iddiası | Kod doğru (`/pin`); eski bundle şüphesi — Grok yeniden test |
+| B-10 | API kapalı | Kapandı — :3001/api/v1/health → 200 |
+| B-11 | Test planı yok | Kapandı — docs/19 teslim (55 satır) |
+| B-12 | Parite bağımsız doğrulama | Kapandı — Grok P1–P12 doğruladı |
+
+**Smoke (11 Aralık):** 5×typecheck · api 299 · web 74 · admin 30 · web rotaları 200 · API health 200.
