@@ -33,7 +33,7 @@ pnpm --filter @linooks/mobile start      # mobil (Expo)
 pnpm --filter @linooks/api start:dev     # → http://localhost:3001
 ```
 
-## 2) Durum panosu (8 Aralık 2026)
+## 2) Durum panosu (12 Aralık 2026 — ayrıntı ve engeller: `docs/26-SPRINT.md`)
 
 ### ✅ main'de (birleştirildi, kararlı — sözleşme 0.3.0)
 - **Sözleşme:** Zod paketi (auth/kitap/quiz/coin/abonelik/rapor), OpenAPI, veri modeli, varlıklar
@@ -57,12 +57,27 @@ pnpm --filter @linooks/api start:dev     # → http://localhost:3001
 - Admin: TTS kuyruğu + güvenli bağımsız formlar
 - Kalite: typecheck 5/5 · api 385 · web 110 · admin 39 · API health 200
 
-### ⏭️ Sırada (Hafta 3 — docs/17)
-- **Codex (api):** books/pages uçları + imzalı URL'ler + reading logs + kids/stats — 🔄 sürüyor
-- **Codex (web):** quiz ekranları + okuyucuya quiz geçişi
-- **Grok (admin):** Book Studio adım 3 (ses + TTS kuyruğu) + adım 4 (quiz builder) — 🔄 sürüyor
-- **DeepSeek (mobil):** quiz akışı (Q-01..Q-03) + coin/rozet animasyonu + ebeveyn kapısı — ✅ BİTTİ (main'de)
-  - Yeni ekranlar: `/quiz/[id]` (giriş→soru→sonuç, coin+rozet animasyonu), `/gate` (ebeveyn kapısı, demo şifre `linooks123`), `/panel` (aile panosu), okuyucu sonunda "Quiz'e Geç"
+### ⏭️ Hafta 6 (12–18 Aralık) — ayrıntı: `docs/26-SPRINT.md`
+
+| Alan | Sahibi | Durum (12 Aralık) |
+|---|---|---|
+| Web — öğrenci alanı yeni tasarım (UI-09…UI-20), kitaplık, ödevler, profil/rozet | Claude | 🔄 Başladı |
+| Mobil — UI-01…UI-22 | Codex | ❓ Veri yok (son mobil commit 9 Aralık) |
+| API / Admin — CI yeşil, OAuth ayar notları, TTS/store rötuşu | Codex | 🟡 Kısmen |
+| Test — `docs/19` + UI karşılaştırması | Grok | 🔴 `docs/19` depoda yok |
+| Entegrasyon testi + `docs/20-FINAL-QA.md` | DeepSeek (lead) | ❓ Veri yok |
+| **CI** | — | 🔴 GitHub faturalama kilidi + `biome` 913 hata (docs/26 E-01, E-03). Kilit dosyası düzeltmesi hazır (`ai/claude/fix-lockfile`) |
+
+**Güncel görseller (main):** [çocuk alanı mobil](../apps/web/qa/screenshots/design-v2/after_kid_mobile.png) ·
+[çocuk alanı masaüstü](../apps/web/qa/screenshots/design-v2/after_kid_desktop.png) ·
+[okuyucu](../apps/web/qa/screenshots/design-v2/after_reader_desktop.png) ·
+[öğretmen](../apps/web/qa/screenshots/design-v2/after_teacher_desktop.png) ·
+[kurum](../apps/web/qa/screenshots/design-v2/after_school_desktop.png) ·
+[ödeme taslağı](../apps/web/qa/screenshots/week5/after_checkout_stub.png) ·
+[öğretmen raporu](../apps/web/qa/screenshots/week5/after_teacher_api_report.png).
+**Hedef görünüm:** [UI-09 ana sayfa](design-ref/pdf/page-11.png) · [UI-13 profil](design-ref/pdf/page-15.png) ·
+[UI-14 rozetler](design-ref/pdf/page-16.png) · [UI-18 kitaplık](design-ref/pdf/page-20.png) ·
+[UI-20 ödevler](design-ref/pdf/page-22.png).
 
 ## 3) Bitmiş işleri nasıl takip ederim?
 
