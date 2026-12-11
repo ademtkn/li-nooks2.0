@@ -37,7 +37,7 @@ export function NightSky() {
       aria-hidden
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={StyleSheet.absoluteFill}
+      style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}
     >
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.sky }]} />
       {skyBands.map((color, i) => (
@@ -303,7 +303,7 @@ export function Dialog({
   );
 }
 const s = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: colors.sky },
+  screen: { flex: 1, backgroundColor: colors.sky, overflow: "hidden" },
   glow: {
     position: "absolute",
     height: "58%",

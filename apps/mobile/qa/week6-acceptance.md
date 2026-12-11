@@ -71,3 +71,5 @@ Bu aşamada **native screenshot ve mobil/tablet uçtan uca kabul bekliyor**. Gö
 - `88096594` kaynaklarından değiştirilmeden ayrılan önceki mobil sürümün web çıktısı yerel `127.0.0.1:8085` adresinde hazırlandı; güncel çıktı `127.0.0.1:8084` adresinde incelendi. Bu adresler yalnız geliştiricinin makinesinde çalışır.
 - Sonraki before/after ve tablet yakalamaları sırasında bilgisayar kullanım servisi `Sky Computer Use service startup request failed` hatası verdi. Bu nedenle tüm 22 ekran için görsel parite, dil geçişi ve gerçek cihaz kabulü henüz kapatılmadı.
 - Docker motoru ve API health çağrısı zaman aşımına düştü; son gerçek API giriş→okuyucu→quiz uçtan uca koşusu tamamlanamadı. Hatalı deneme başarılı sayılmadı, örnek veri/API taklidi eklenmedi.
+
+- Açılış yakalamasındaki dekoratif bulutun sayfa sınırı dışına taşması görüldü; NightSky kaplaması ve ekran kökü clip edildi. Yukarıdaki PNG bu düzeltmeden önceki ara kontrol kaydıdır. Son kaynağın yenilenmiş yakalaması CUA toparlandığında alınmalıdır; dosya kesilip/düzenlenip son kanıt gibi sunulmadı.
