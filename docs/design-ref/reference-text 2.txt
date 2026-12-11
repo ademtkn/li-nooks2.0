@@ -1,0 +1,420 @@
+PAGES: 25
+
+===== PAGE 1 =====
+LINOOKS / UI–UX REFERENCE Linooks
+UI/UX ve AI geliştirme referansı
+Kapsam ve ekran dizini
+Mevcut uygulamanın görsel arşivi ve yeniden geliştirme için açıklamalı ekran kataloğu. 20 kaynak sayfa, 22 ayrı görüntü.
+Görseller özgün piksel oranlarıyla korunmuştur.
+Kullanım: AI önce ekran kimliklerini ve gözlem/not ayrımını okusun; ardından görselleri inceleyerek plan çıkarsın.
+EKRAN DİZİNİ / Tıklanabilir başlıklar
+UI-01 Karşılama 3
+UI-12 Profil hızlı menüsü 14
+UI-02 Hesap girişi 4
+UI-13 Öğrenci profili 15
+UI-03 Sınıf kodu 5
+UI-14 Rozetler ve okuma geçmişi 16
+UI-04 Profil seçimi 6
+UI-15 Rozet ayrıntısı 17
+UI-05 5 sayfa rozeti 7
+UI-16 Günlük okuma kaydı 18
+UI-06 10 sayfa rozeti 8
+UI-17 Avatar özelleştirme 19
+UI-07 20 sayfa rozeti 9
+UI-18 Kişisel kitaplık 20
+UI-08 50 sayfa rozeti 10
+UI-19 Kitaplık ikinci görünüm 21
+UI-09 Ana sayfa 11
+UI-20 Ödev listesi 22
+UI-10 Öneri rafı 12
+UI-21 Ödevden profil menüsü 23
+UI-11 Kitap arama 13
+UI-22 Uygulama ayarları 24
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 01 / 25
+
+===== PAGE 2 =====
+LINOOKS / UI–UX REFERENCE Görsel sistem ve geliştirme yaklaşımı
+Görsel sistem ve geliştirme yaklaşımı
+GÖRSEL REFERANS
+Mavi-mor gece gökyüzü, bulut ve yıldızlar; Akşumkar maskotu; beyaz, yuvarlatılmış kartlar; koyu mavi ana işlem düğmeleri, açık
+mavi ikincil seçenekler. Alt menü: Browse, Search, öğrenci avatarı, My Library, Assignments.
+ORTAK BİLEŞENLER
+Giriş kartı, kitap kartı ve rafı, alt gezinme, profil alt paneli, rozet kutlaması, rozet ayrıntısı, durum etiketi, liste/boş durum ve tarih
+seçimi. Renk, yazı tipi ve boşluk ölçülerini merkezi tasarım değişkenleriyle tanımla.
+GÖZLEM VE ÖNERİ AYRIMI
+Her ekranın “Görselde görülenler” bölümü kaynak gözlemi; “Yeni uygulama için” ve “Kontrol noktası” bölümleri geliştirme önerisi
+ve belirsizliklerdir. Görseldeki örnek öğrenci verileri sabit kodlanmamalıdır.
+ÇALIŞMA İLKESİ
+Yapmadan önce düşün; önce sadelik; cerrah gibi değiştir; hedefe göre çalış. Önce mevcut proje mimarisini incele; ortak bileşenleri
+yeniden kullan; gereksiz kopya ekran veya bağımlılık üretme.
+KAPSAM SINIRI
+Bu dosya ekran görüntüsü referansıdır, çalışan uygulama testi veya eksiksiz teknik şartname değildir. Kitap okuyucu, ses, quiz
+akışı, kayıt, yönetici/öğretmen panelleri ve abonelik ekranları kaynakta yer almıyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 02 / 25
+
+===== PAGE 3 =====
+LINOOKS / UI–UX REFERENCE Giriş ve erişim
+UI-01 Karşılama
+Welcome to Learning
+KAYNAK / Word sayfa 1 • Görsel 1/22
+GÖRSELDE GÖRÜLENLER
+Linooks logosu, Akşumkar maskotu, dil simgesi, Login ve
+Students & Educators seçenekleri.
+YENİ UYGULAMA İÇİN
+İki erişim yolunu açık tut: bireysel hesap girişi ve sınıf
+üzerinden erişim. Dil seçimi girişten önce erişilebilir olsun.
+KONTROL NOKTASI
+Educators seçeneğinin öğretmen için ayrı yetki akışı olup
+olmadığı görselden doğrulanamaz.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 03 / 25
+
+===== PAGE 4 =====
+LINOOKS / UI–UX REFERENCE UI-02 Hesap girişi
+Welcome Back!
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 Giriş ve erişim
+KAYNAK / Word sayfa 2 • Görsel 2/22
+GÖRSELDE GÖRÜLENLER
+Username or Email, Password, parola görünürlüğü simgesi,
+Sign In, Create Account ve Back.
+YENİ UYGULAMA İÇİN
+Giriş formu, doğrulama, hata/işlem durumları ve güvenli
+oturum yönetimi oluştur. Kayıt ekranına ayrı geçiş sağla.
+KONTROL NOKTASI
+Kayıt ekranı, parola sıfırlama ve diğer oturum yöntemleri bu
+kaynakta gösterilmemiştir.
+04 / 25
+
+===== PAGE 5 =====
+LINOOKS / UI–UX REFERENCE Giriş ve erişim
+UI-03 Sınıf kodu
+Student Access
+KAYNAK / Word sayfa 3 • Görsel 3/22
+GÖRSELDE GÖRÜLENLER
+Class Code alanı, örnek kod, Join Classroom ve Back.
+YENİ UYGULAMA İÇİN
+Kodu doğrula; geçerli kodla ilgili sınıfın profil listesine geç.
+Geçersiz kod için açık, yerelleştirilmiş hata göster.
+KONTROL NOKTASI
+Sınıf kodunu tek başına özel öğrenci verilerine erişim yetkisi
+olarak kullanma.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 05 / 25
+
+===== PAGE 6 =====
+LINOOKS / UI–UX REFERENCE UI-04 Profil seçimi
+Select Your Profile
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 Giriş ve erişim
+KAYNAK / Word sayfa 4 • Görsel 4/22
+GÖRSELDE GÖRÜLENLER
+Sınıf/kurum bilgisi, öğretmen kartı, öğrenci avatar kartları,
+grup bilgisi, kilit simgesi ve Logout.
+YENİ UYGULAMA İÇİN
+Sınıfa ait profilleri rol bazında sun. Kilitli profil için güvenli
+doğrulama uygula; çıkış ve profil değişiminde verileri ayır.
+KONTROL NOKTASI
+Kilit türü ve öğretmen kartının doğrulama yöntemi kaynakta
+görünmüyor.
+06 / 25
+
+===== PAGE 7 =====
+LINOOKS / UI–UX REFERENCE Rozetler
+UI-05 5 sayfa rozeti
+5 Pages Reader
+KAYNAK / Word sayfa 5 • Görsel 5/22
+GÖRSELDE GÖRÜLENLER
+Ana sayfa üzerinde karartılmış zemin, maskot, 5 sayfa rozeti,
+kutlama metni ve Awesome! düğmesi.
+YENİ UYGULAMA İÇİN
+Toplam sayfa okuma eşiğine bağlı tekil ödül olayı tasarla;
+kutlama penceresini kapatınca önceki ekrana dön.
+KONTROL NOKTASI
+Sayfa okuma sayacının nasıl doğrulandığı bilinmiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 07 / 25
+
+===== PAGE 8 =====
+LINOOKS / UI–UX REFERENCE Rozetler
+UI-06 10 sayfa rozeti
+10 Pages Reader
+KAYNAK / Word sayfa 6 • Görsel 6/22
+GÖRSELDE GÖRÜLENLER
+Aynı kutlama bileşeni, 10 sayfalık rozet ve eşik metni.
+YENİ UYGULAMA İÇİN
+05 ile ortak bileşen kullan; metin ve eşik değerlerini veriden
+üret. Aynı rozet tekrar verilmemeli.
+KONTROL NOKTASI
+Rozet koşulu toplam sayfa sayısı olarak sunuluyor; tekrar
+okuma kuralı doğrulanmalı.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 08 / 25
+
+===== PAGE 9 =====
+LINOOKS / UI–UX REFERENCE Rozetler
+UI-07 20 sayfa rozeti
+20 Pages Reader
+KAYNAK / Word sayfa 7 • Görsel 7/22
+GÖRSELDE GÖRÜLENLER
+20 sayfa rozeti, maskot ve Awesome! düğmesi.
+YENİ UYGULAMA İÇİN
+05–06 ile aynı şablon; 20 eşiğini ayrı başarı tanımı olarak işle.
+KONTROL NOKTASI
+Eşik geçişinin arka uç davranışı bilinmiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 09 / 25
+
+===== PAGE 10 =====
+LINOOKS / UI–UX REFERENCE Rozetler
+UI-08 50 sayfa rozeti
+50 Pages Reader
+KAYNAK / Word sayfa 8 • Görsel 8/22
+GÖRSELDE GÖRÜLENLER
+50 sayfalık rozet, kutlama mesajı ve onay düğmesi.
+YENİ UYGULAMA İÇİN
+Ödül kurallarını tek bir veri modeli altında yönet; erişilebilir
+modal odak ve kapatma davranışı sağla.
+KONTROL NOKTASI
+Rozet animasyonu veya ses kullanımı görselden belirlenemez.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 10 / 25
+
+===== PAGE 11 =====
+LINOOKS / UI–UX REFERENCE Keşif ve gezinme
+UI-09 Ana sayfa
+Browse / Home
+KAYNAK / Word sayfa 9 • Görsel 9/22
+GÖRSELDE GÖRÜLENLER
+Karşılama, bildirim/ayar simgeleri, öne çıkan kitap afişi,
+Popular Categories, New Books ve alt gezinme.
+YENİ UYGULAMA İÇİN
+Afiş, kategori ve kitap raflarını yeniden kullanılabilir
+bileşenlere ayır. Yatay raf ve dikey kaydırma farklı ekranlara
+uyarlansın.
+KONTROL NOKTASI
+Afiş sıralaması, kategori isimleri ve kitap öneri algoritması
+doğrulanmadı.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 11 / 25
+
+===== PAGE 12 =====
+LINOOKS / UI–UX REFERENCE UI-10 Öneri rafı
+Books You Love
+Keşif ve gezinme
+KAYNAK / Word sayfa 9 • Görsel 10/22
+GÖRSELDE GÖRÜLENLER
+Kitap kapakları, raf görünümü, ileri ok simgesi ve ortak alt
+gezinme.
+YENİ UYGULAMA İÇİN
+Yatay kitap rafını 09 ile ortak kullan; kitap seçimine ve tüm
+listeye geçişi tasarla.
+KONTROL NOKTASI
+Bu rafın favoriler mi yoksa kişiselleştirilmiş öneriler mi olduğu
+belirlenemiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 12 / 25
+
+===== PAGE 13 =====
+LINOOKS / UI–UX REFERENCE Keşif ve gezinme
+UI-11 Kitap arama
+Discover Amazing Books
+KAYNAK / Word sayfa 10 • Görsel 11/22
+GÖRSELDE GÖRÜLENLER
+Kitap/yazar/kategori arama alanı, Trending Searches ve konu
+etiketleri.
+YENİ UYGULAMA İÇİN
+Arama için boş, yükleniyor, sonuç, sonuç yok ve hata
+durumları tanımla. Etiket seçimi aramayı başlatabilsin.
+KONTROL NOKTASI
+Arama sonuç ekranı ve filtre davranışı gösterilmiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 13 / 25
+
+===== PAGE 14 =====
+LINOOKS / UI–UX REFERENCE Profil
+UI-12 Profil hızlı menüsü
+My Profile / Settings
+KAYNAK / Word sayfa 11 • Görsel 12/22
+GÖRSELDE GÖRÜLENLER
+Karartılmış arama ekranı üzerinde alt panel, öğrenci avatarı,
+My Profile, Settings ve kapatma simgesi.
+YENİ UYGULAMA İÇİN
+Alt gezinmedeki avatarın açtığı ortak profil panelini tasarla;
+arka plan kaydırmasını ve odak yönetimini kontrol et.
+KONTROL NOKTASI
+Panel açma animasyonu ve diğer kapatma hareketleri
+bilinmiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 14 / 25
+
+===== PAGE 15 =====
+LINOOKS / UI–UX REFERENCE Profil
+UI-13 Öğrenci profili
+Student Profile
+KAYNAK / Word sayfa 12 • Görsel 13/22
+GÖRSELDE GÖRÜLENLER
+Avatar ve Customize, Switch Profile, Books Finished, Hours
+Read, Pages Flipped, sınıf kartı, rozetler ve okuma özeti.
+YENİ UYGULAMA İÇİN
+İstatistikleri aktif öğrenciye bağla; avatar, sınıf ilişkisi, rozetler
+ve okuma kaydı bileşenleri ayrı olsun.
+KONTROL NOKTASI
+Görünen sayılar örnek veridir. Hours Read ile Pages Flipped
+hesaplama yöntemleri ayrıca tanımlanmalı.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 15 / 25
+
+===== PAGE 16 =====
+LINOOKS / UI–UX REFERENCE Profil
+UI-14 Rozetler ve okuma geçmişi
+Badges / Reading Log
+KAYNAK / Word sayfa 13 • Görsel 14/22
+GÖRSELDE GÖRÜLENLER
+5, 10, 20, 50, 100 sayfa rozetleri; Quiz Master; okuma
+tablosunda kitap, tarih, süre ve sayfa.
+YENİ UYGULAMA İÇİN
+Kazanılan ve henüz kazanılmayan rozetleri ayır; ilerleme ve
+kayıtları gerçek kullanıcı verisinden getir.
+KONTROL NOKTASI
+Quiz Master koşulu ve okuma oturumu hesaplama kuralları
+görünmüyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 16 / 25
+
+===== PAGE 17 =====
+LINOOKS / UI–UX REFERENCE Profil
+UI-15 Rozet ayrıntısı
+Badge Details
+KAYNAK / Word sayfa 14 • Görsel 15/22
+GÖRSELDE GÖRÜLENLER
+5 Pages Reader rozeti, açıklama, Requirement alanı, Earned
+durumu, Got it! ve X.
+YENİ UYGULAMA İÇİN
+Rozet ayrıntısı şablonu tanımla; kazanılma durumunu ve
+koşulunu veri üzerinden göster.
+KONTROL NOKTASI
+Kazanılmamış rozetin ayrıntı penceresi gösterilmemiştir.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 17 / 25
+
+===== PAGE 18 =====
+LINOOKS / UI–UX REFERENCE Profil
+UI-16 Günlük okuma kaydı
+Reading Log
+KAYNAK / Word sayfa 15 • Görsel 16/22
+GÖRSELDE GÖRÜLENLER
+Tarih başlığı, önceki/sonraki gün okları, geri düğmesi ve No
+reading on this day boş durumu.
+YENİ UYGULAMA İÇİN
+Yerel tarih ve saat dilimi ile gün bazlı kayıt göster; kayıt yoksa
+anlamlı boş durum sun.
+KONTROL NOKTASI
+Gelecek günlere geçiş kuralı ve kayıtlı gün görünümü
+doğrulanmadı.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 18 / 25
+
+===== PAGE 19 =====
+LINOOKS / UI–UX REFERENCE Profil
+UI-17 Avatar özelleştirme
+Customize / Select Avatar
+KAYNAK / Word sayfa 16 • Görsel 17/22
+GÖRSELDE GÖRÜLENLER
+Büyük avatar önizlemesi, yatay avatar seçenekleri, seçili öğe,
+Update ve X.
+YENİ UYGULAMA İÇİN
+Seçili avatarı önizle ve onayla kaydet; profil bazında kalıcı
+sakla. Avatar erişim/ödül kurallarını yapılandırılabilir tut.
+KONTROL NOKTASI
+Ücretsiz veya ücretli avatar sayısı, puan ve satın alma
+koşulları kaynakta gösterilmiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 19 / 25
+
+===== PAGE 20 =====
+LINOOKS / UI–UX REFERENCE Kütüphane
+UI-18 Kişisel kitaplık
+My Library
+KAYNAK / Word sayfa 17 • Görsel 18/22
+GÖRSELDE GÖRÜLENLER
+Recently Read, Favorite Books, Downloaded sekmeleri; kapak
+kartları, ilerleme yüzdesi ve tarih.
+YENİ UYGULAMA İÇİN
+Son okunanlar, favoriler ve indirilenleri ayrı veri/durum olarak
+modelle. Okumaya devam için konumu sakla.
+KONTROL NOKTASI
+Favori ve indirilen sekmelerinin içerikleri ya da çevrimdışı
+okuma davranışı görünmüyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 20 / 25
+
+===== PAGE 21 =====
+LINOOKS / UI–UX REFERENCE Kütüphane
+UI-19 Kitaplık ikinci görünüm
+My Library (second capture)
+KAYNAK / Word sayfa 18 • Görsel 19/22
+GÖRSELDE GÖRÜLENLER
+18 ile aynı Recently Read sekmesi, kitap kartları ve ilerleme
+bilgisi.
+YENİ UYGULAMA İÇİN
+Aynı kitaplık bileşenini kullan; bu görüntü için yeni ekran veya
+kopya özellik geliştirme.
+KONTROL NOKTASI
+İki görüntü benzer; farklı bir işlev gösterdiğine dair kanıt yok.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 21 / 25
+
+===== PAGE 22 =====
+LINOOKS / UI–UX REFERENCE Ödevler
+UI-20 Ödev listesi
+Assignments
+KAYNAK / Word sayfa 19 • Görsel 20/22
+GÖRSELDE GÖRÜLENLER
+Toplam, Completed, In Progress, Pending, Overdue sayaçları;
+filtreler, kitap kartları, teslim tarihi ve ilerleme.
+YENİ UYGULAMA İÇİN
+Ödev durumlarını tek bir kuralla hesapla. Tarih doğrulaması,
+tutarlı filtreler, ilerleme yüzdesi ve boş durumlar ekle.
+KONTROL NOKTASI
+Görünen Invalid Date ve 1970 tarihi yeni üründe
+tekrarlanmamalı. Kilit/Expired davranışı ve çakışan sayaçların
+anlamı doğrulanmalı.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 22 / 25
+
+===== PAGE 23 =====
+LINOOKS / UI–UX REFERENCE Ödevler
+UI-21 Ödevden profil menüsü
+Profile menu over Assignments
+KAYNAK / Word sayfa 20 • Görsel 21/22
+GÖRSELDE GÖRÜLENLER
+Ödev ekranı üzerinde açılmış My Profile / Settings alt paneli ve
+kapatma düğmesi.
+YENİ UYGULAMA İÇİN
+12 ile aynı ortak paneli kullan; hangi sekmede açıldıysa
+kapanışta o bağlama geri dön.
+KONTROL NOKTASI
+Bu görsel ayrı bir profil işlevi değil, aynı menünün farklı
+bağlamıdır.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 23 / 25
+
+===== PAGE 24 =====
+LINOOKS / UI–UX REFERENCE Ayarlar
+UI-22 Uygulama ayarları
+Settings
+KAYNAK / Word sayfa 20 • Görsel 22/22
+GÖRSELDE GÖRÜLENLER
+Language: English ve Русский; Help: How to Use Effectively,
+View Q&A, Mailbox Settings; About: Check Update ve sürüm
+etiketi.
+YENİ UYGULAMA İÇİN
+Dil değişimi, yardım, posta kutusu ayarları ve güncelleme
+kontrolü için ayrı yönlendirmeler tasarla. Yerelleştirme
+altyapısını genişletilebilir yap.
+KONTROL NOKTASI
+Kırgızca seçeneği bu görüntüde yok. Yardım ekranları ve
+güncelleme mekanizması kaynakta gösterilmiyor.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 24 / 25
+
+===== PAGE 25 =====
+LINOOKS / UI–UX REFERENCE AI görev talimatı ve kabul ölçütleri
+Geliştirici AI için uygulama talimatı
+01 / ÖNCE ANALİZ
+Bu PDF’nin UI-01–UI-22 ekranlarını incele. Görselleri eski uygulamanın işlev ve görsel referansı olarak kullan. Mevcut yeni proje
+kodunu, teknoloji yığınını ve bileşenleri incelemeden değişiklik yapma.
+02 / PLANLA VE UYGULA
+Ekranları ve ortak bileşenleri eşleştir. UI-05–08 tek rozet bileşeni; UI-12/21 ortak profil paneli; UI-18/19 tek kitaplık ekranı. Önce
+erişim ve gezinme, sonra keşif, profil, kitaplık, ödev ve ayarlar. Kaynakta olmayan davranışları kesin özellik gibi varsayma.
+03 / KALİTE KONTROLÜ
+Mobil ve tablet yerleşimi, kaydırma, güvenli alanlar, metin taşması, kontrast, geri/çıkış, modal kapatma, hata ve boş durumlar,
+profil veri izolasyonu ve tarihler için testler hazırla. İngilizce, Kırgızca ve Rusça dil desteğini ayrı gereksinim olarak ele al; kaynak
+ekranında yalnızca İngilizce ve Rusça gösteriliyor.
+04 / TESLİMAT VE DOĞRULAMA
+Her ekran için uygulama durumu, değiştirilen dosyalar, test sonuçları ve açık kararları raporla. UI-20 tarih hatalarını ve örnek
+verileri kopyalama. Okuma, quiz, ödeme, yetkilendirme ve diğer gösterilmeyen akışlar için ek kaynak veya ürün onayı iste.
+KABUL ÖLÇÜTÜ
+Her referans ekranı karşılanmalı veya gerekçeli olarak birleştirilmeli; işlevler testlerle doğrulanmalı; eksik kaynaklar ve
+bilinmeyenler açıkça raporlanmalı. Bu PDF tek başına üretim ortamı güvenliği veya işlevsel doğrulama kanıtı değildir.
+v1.0 • Kaynak: Bel1.docx • 12 Aralık 2026 25 / 25
+

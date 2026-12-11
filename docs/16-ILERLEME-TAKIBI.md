@@ -44,11 +44,18 @@ pnpm --filter @linooks/api start:dev     # → http://localhost:3001
 
 **Ekran görüntüleri:** `apps/web/qa/screenshots/` — home, book-detail, reader (mobil+masaüstü), teacher/school dashboard, premium, signup.
 
-### 🎯 Yeni görev dağılımı (8 Aralık — tasarım/test devri)
-- **Tasarım:** Codex (tüm web + admin + mobil şart) — `docs/18`
-- **Kodlama:** Codex (web/admin/api) + DeepSeek (mobil)
-- **Test:** Grok (admin/web QA) + DeepSeek (mobil/entegrasyon)
-- **Son test ve onay:** DeepSeek (final QA)
+### 🎯 Güncel roller (12 Aralık — Claude PM)
+- **PM + web:** Claude (plan/PR/docs + apps/web)
+- **Ana geliştirici:** Codex (api + admin + mobile)
+- **Test:** Grok (mobil web/admin/API) + DeepSeek (entegrasyon)
+- **Son test ve onay:** DeepSeek
+- **Tasarım referansı:** `docs/24` + `docs/design-ref/` (22 ekran UI-01…22)
+
+### ✅ Hafta 5 (11 Aralık) birleştirildi
+- API: OAuth, abonelik, raporlar, TTS (385 test / 35 suite, 93 HTTP integration)
+- Web: sağlayıcı girişi + fiyatlandırma + kapsamlı raporlar
+- Admin: TTS kuyruğu + güvenli bağımsız formlar
+- Kalite: typecheck 5/5 · api 385 · web 110 · admin 39 · API health 200
 
 ### ⏭️ Sırada (Hafta 3 — docs/17)
 - **Codex (api):** books/pages uçları + imzalı URL'ler + reading logs + kids/stats — 🔄 sürüyor

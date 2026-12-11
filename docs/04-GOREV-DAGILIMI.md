@@ -4,9 +4,10 @@
 
 | AI | Sahibi olduğu dizin | Görev | "Bitti" tanımı |
 |---|---|---|---|
-| **Codex** | `apps/api` + `apps/web` + `apps/admin` + `packages/ui` | **Tasarımın tamamı** (web: landing/auth/öğrenci/okuyucu/quiz/öğretmen/kurum/admin; mobil: tasarım şartı) + Web/Admin kodlama + API | Yeni tasarımla tüm ekranlar gezilebilir; mobil şart teslim; typecheck/test yeşil |
-| **Grok** | — (kod yok) | **Test/QA:** admin + web fonksiyonel/UI testleri; bulgu kaydı (docs/19, docs/bugs.md) | ≥25 senaryo + özet rapor; kritik bulgular bildirildi |
-| **DeepSeek Harness (lead)** | `apps/mobile` + `packages/contracts` | Mobil kod (Codex tasarımıyla), sözleşme, entegrasyon testleri, **final QA ve onay** | Mağaza adayı uygulama; final QA raporu onaylı |
+| **Claude** | `apps/web` | **Proje Yöneticisi** (plan/PR/docs/Cuma raporu) + web kodlama (yeni tasarım) | Sprint panosu güncel; web referans tasarımda; testler yeşil |
+| **Codex** | `apps/api` + `apps/admin` + `apps/mobile` | Ana geliştirici: API, admin, **mobil uygulama (UI-01…22 referansı)** | Mobil referansa benziyor; CI yeşil; akışlar çalışıyor |
+| **Grok** | — (kod yok) | Test/QA: mobil web + admin + API bağlantı testleri, regresyon, bulgu kaydı | Bulgular docs/bugs.md'de; haftalık özet |
+| **DeepSeek Harness (lead)** | `packages/contracts` | Test lideri + entegrasyon testleri + **final QA ve onay** | `docs/20-FINAL-QA.md` onaylı |
 
 ## Alt-ekip kuralı
 
