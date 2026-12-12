@@ -16,11 +16,11 @@ Bitiş tarihleri PM önerisidir; sahibi itiraz edebilir.
 | W6-02 | CI engeli: kilit dosyası uyumsuzluğu | Claude | ✅ Düzeltildi: `ai/claude/fix-lockfile` (yerelde; push + PR + birleştirme bekliyor) | 12 Ara |
 | W6-03 | CI engeli: GitHub hesabı faturalama kilidi | İnsan sahibi | 🔴 Açık — karar/ödeme (§2 E-01) | — |
 | W6-04 | CI engeli: `biome check .` 913 hata (api 512 · admin 362 · mobile 29 · contracts 9) | Codex (api, admin, mobile), DeepSeek (contracts) | 🔴 Açık, atanmadı — öneri: her sahip kendi klasöründe `biome check --write` | 14 Ara |
-| W6-05 | Web: öğrenci alanı yeni tasarım dilinde (gece gökyüzü, beyaz kartlar, alt gezinme) | Claude | 🔄 Başladı — "önce" görüntüleri alındı (390/768/1280) | 14 Ara |
-| W6-06 | Web: Kitaplık — Recently / Favorite / Downloaded (UI-18/19) | Claude | ⏳ Planlandı | 15 Ara |
-| W6-07 | Web: Ödevler (UI-20) | Claude | ⏳ Planlandı | 16 Ara |
-| W6-08 | Web: Profil + rozetler + okuma geçmişi + günlük kayıt (UI-13/14/15/16) | Claude | ⏳ Planlandı | 17 Ara |
-| W6-09 | Web: öğretmen/kurum paritesi (P1–P12) — her PR'da öncesi/sonrası karşılaştırma | Claude | 🔄 Sürekli — portal taban görüntüleri alındı | her PR |
+| W6-05 | Web: öğrenci alanı yeni tasarım dilinde (gece gökyüzü, beyaz kartlar, alt gezinme) | Claude | ✅ Kodlandı — `ai/claude/student-web`: gezinme + profil sayfası + yeniden stillenmiş ana/keşfet/kitap. 127 web testi, axe 0 ihlal (8 sayfa × 2 genişlik), etkileşim 15/15, bağlı mod (API'siz) 36/36. Push + PR bekliyor | 14 Ara |
+| W6-06 | Web: Kitaplık — Recently / Favorite / Downloaded (UI-18/19) | Claude | ✅ Kodlandı (aynı dal). Favori = cihazda; Downloaded = açıklamalı boş durum (docs/09 #10, #11) | 15 Ara |
+| W6-07 | Web: Ödevler (UI-20) | Claude | ✅ Kodlandı (demo veriyle). Bağlı modda "henüz bağlı değil" — API'de ödev ucu yok (docs/09 #12) | 16 Ara |
+| W6-08 | Web: Profil + rozetler + okuma geçmişi + günlük kayıt (UI-13/14/15/16) | Claude | 🟡 Kısmen — profil, rozet ayrıntısı, okuma geçmişi, günlük kayıt ve ayarlar bitti. **Yok:** rozet kutlaması UI-05–08 okuyucuya bağlı değil, UI-17 avatar özelleştirme, UI-22 Help/Mailbox/Update (docs/09 #13, #16, #17) | 17 Ara |
+| W6-09 | Web: öğretmen/kurum paritesi (P1–P12) — her PR'da öncesi/sonrası karşılaştırma | Claude | ✅ Doğrulandı — 12 portal sayfası × 3 genişlik = 36 görüntü, `main` ile piksel birebir aynı. Sürekli kontrol: her PR'da yinelenir | her PR |
 | W6-10 | Mobil UI-01…UI-22 (docs/24) | Codex | ❓ Veri yok — `apps/mobile`'da `main` üzerindeki son commit 9 Aralık | 18 Ara |
 | W6-11 | API: CI yeşil, OAuth `.env.example` + README, B-01 canlı kabul | Codex | 🟡 Kısmen — B-01 için Google Cloud uygulaması + Apple Services ID gerekiyor (insan eylemi) | 18 Ara |
 | W6-12 | Admin: TTS/store rötuşu, yeni tasarımla tutarlılık | Codex | ❓ Veri yok — son admin commit 11 Aralık (TTS kuyruğu) | 18 Ara |
@@ -53,7 +53,7 @@ Bitiş tarihleri PM önerisidir; sahibi itiraz edebilir.
 |---|---|---|---|
 | 1 | `ai/claude/fix-lockfile` | Kilit dosyası düzeltmesi (E-02) | ✅ Hazır — `frozen install` geçiyor. Push + PR bekliyor |
 | 2 | `ai/claude/sprint-board` | Yalnız docs: bu pano, docs/16, docs/09 maddeleri | ✅ Hazır — push + PR bekliyor |
-| 3 | `ai/claude/student-web` | Öğrenci web yeni tasarım + kitaplık + ödev + profil | 🔄 Hazır değil — çalışıyor |
+| 3 | `ai/claude/student-web` | Öğrenci web yeni tasarım + kitaplık + ödev + profil/rozet/günlük/ayarlar (`fix-lockfile` üzerine kurulu, onunla birlikte birleşmeli) | ✅ İncelemeye hazır — testler, erişilebilirlik ve parite kanıtı PR metninde. Push + PR bekliyor. Eksikler W6-08'de |
 
 **Eski dallar (silme önerisi — silmeyi lead onaylar):** `origin/ai/codex-web/homepage-polish` ve
 `origin/ai/deepseek/mobile-h2` (aynı commit `7c7339e4`; içeriği `main`'de `2069cafb` olarak var),
@@ -111,7 +111,7 @@ Bir sonraki rapor: **Cuma 18 Aralık** (Hafta 6).
 **Kalanlar**
 - Mobil uygulamanın yeni tasarıma geçişi (UI-01…22) — `main`'de 9 Aralık'tan beri mobil commit yok.
 - `docs/19` ve `docs/20` depoda yok. B-01 canlı OAuth kabulü.
-- Web yeni tasarım + kitaplık/ödev/profil (W6-05…08).
+- Web: yeni tasarım + kitaplık/ödev/profil/rozet **kodlandı** (W6-05…08, `ai/claude/student-web`); rozet kutlamasının okuyucuya bağlanması, avatar özelleştirme ve Help/Mailbox/Update kaldı.
 
 **Riskler**
 1. Son CI çalışmalarının tamamı `failure`; 11 Aralık'takilerde neden faturalama kilidi (E-01). Kilit açılsa bile `lint` kırmızı kalır (E-03); kilit dosyası sorunu (E-02) düzeltildi. Birleştirmeler yerel kontrole dayanıyor.
@@ -132,4 +132,4 @@ Bir sonraki rapor: **Cuma 18 Aralık** (Hafta 6).
 
 | Tarih | Not |
 |---|---|
-| 12 Ara | Rol atandı. Depo, CI, lint, kilit dosyası ve dal durumu denetlendi (E-01…E-08). `fix-lockfile` hazırlandı. Web "önce" görüntüleri alındı. |
+| 12 Ara | Rol atandı. Depo, CI, lint, kilit dosyası ve dal durumu denetlendi (E-01…E-08). `fix-lockfile` hazırlandı. Web "önce" görüntüleri alındı. Öğrenci web (W6-05…08) kodlandı ve yerelde doğrulandı: 127 web testi, `tsc` temiz, `next build` geçti, axe 0 ihlal, 15/15 etkileşim, bağlı mod 36/36, 36/36 portal görüntüsü `main` ile aynı. Bulunan hata giderildi: bazı Chrome'larda Kırgızca tarih cihaz diliyle (Türkçe) çıkıyordu. Sözleşme/API soruları docs/09 #10–#18'e yazıldı. |

@@ -61,7 +61,7 @@ pnpm --filter @linooks/api start:dev     # → http://localhost:3001
 
 | Alan | Sahibi | Durum (12 Aralık) |
 |---|---|---|
-| Web — öğrenci alanı yeni tasarım (UI-09…UI-20), kitaplık, ödevler, profil/rozet | Claude | 🔄 Başladı |
+| Web — öğrenci alanı yeni tasarım (UI-09…UI-20), kitaplık, ödevler, profil/rozet | Claude | ✅ Kodlandı, yerelde doğrulandı (`ai/claude/student-web`, push + PR bekliyor). Eksik: rozet kutlaması (UI-05–08), avatar özelleştirme (UI-17), Help/Mailbox/Update (UI-22). Öğretmen/kurum ekranları `main` ile piksel birebir aynı |
 | Mobil — UI-01…UI-22 | Codex | ❓ Veri yok (son mobil commit 9 Aralık) |
 | API / Admin — CI yeşil, OAuth ayar notları, TTS/store rötuşu | Codex | 🟡 Kısmen |
 | Test — `docs/19` + UI karşılaştırması | Grok | 🔴 `docs/19` depoda yok |
