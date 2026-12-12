@@ -1,11 +1,6 @@
 import { z } from "zod";
 import { Id, IsoDate } from "./common";
-import {
-  Currency,
-  PaymentProvider,
-  SubscriptionStatus,
-  SubscriptionTier,
-} from "./enums";
+import { Currency, PaymentProvider, SubscriptionStatus, SubscriptionTier } from "./enums";
 
 export const Plan = z.object({
   id: Id,

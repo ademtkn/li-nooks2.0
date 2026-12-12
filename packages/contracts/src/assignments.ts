@@ -1,7 +1,7 @@
 import { z } from "zod";
+import { BookSummary } from "./books";
 import { Id, IsoDate } from "./common";
 import { AssignmentStatus } from "./enums";
-import { BookSummary } from "./books";
 
 export const Assignment = z.object({
   id: Id,

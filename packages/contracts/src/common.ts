@@ -52,9 +52,7 @@ export const ApiError = z.object({
   error: z.object({
     code: ErrorCode,
     message: z.string(),
-    details: z
-      .array(z.object({ field: z.string().optional(), message: z.string() }))
-      .optional(),
+    details: z.array(z.object({ field: z.string().optional(), message: z.string() })).optional(),
     requestId: z.string().optional(),
   }),
 });

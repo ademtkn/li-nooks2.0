@@ -33,13 +33,7 @@ export type SubscriptionTier = z.infer<typeof SubscriptionTier>;
 export const OAuthProvider = z.enum(["google", "apple"]);
 export type OAuthProvider = z.infer<typeof OAuthProvider>;
 
-export const SubscriptionStatus = z.enum([
-  "trialing",
-  "active",
-  "past_due",
-  "canceled",
-  "expired",
-]);
+export const SubscriptionStatus = z.enum(["trialing", "active", "past_due", "canceled", "expired"]);
 export type SubscriptionStatus = z.infer<typeof SubscriptionStatus>;
 
 /** Ödeme sağlayıcı. */
@@ -66,12 +60,7 @@ export const NotificationType = z.enum([
 ]);
 export type NotificationType = z.infer<typeof NotificationType>;
 
-export const AssignmentStatus = z.enum([
-  "assigned",
-  "in_progress",
-  "completed",
-  "overdue",
-]);
+export const AssignmentStatus = z.enum(["assigned", "in_progress", "completed", "overdue"]);
 export type AssignmentStatus = z.infer<typeof AssignmentStatus>;
 
 /** Coin hareket tipi. */

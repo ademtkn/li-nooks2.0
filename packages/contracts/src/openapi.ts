@@ -4,12 +4,12 @@
  * Amaç: API ekibinin uygulaması gereken uçları tek yerden görmesi.
  */
 import { writeFileSync } from "node:fs";
-import { z } from "zod";
 import {
-  extendZodWithOpenApi,
   OpenAPIRegistry,
   OpenApiGeneratorV31,
+  extendZodWithOpenApi,
 } from "@asteasolutions/zod-to-openapi";
+import { z } from "zod";
 import * as c from "./index";
 
 extendZodWithOpenApi(z);
@@ -34,7 +34,10 @@ registry.registerPath({
   request: { body: { content: { "application/json": { schema: c.EmailRegisterRequest } } } },
   responses: {
     201: { description: "Başarılı", content: { "application/json": { schema: c.LoginResponse } } },
-    409: { description: "E-posta kayıtlı", content: { "application/json": { schema: c.ApiError } } },
+    409: {
+      description: "E-posta kayıtlı",
+      content: { "application/json": { schema: c.ApiError } },
+    },
   },
 });
 
@@ -134,7 +137,10 @@ registry.registerPath({
   request: { body: { content: { "application/json": { schema: c.PurchaseRequest } } } },
   responses: {
     200: { description: "Sonuç", content: { "application/json": { schema: c.PurchaseResult } } },
-    402: { description: "Yetersiz bakiye", content: { "application/json": { schema: c.ApiError } } },
+    402: {
+      description: "Yetersiz bakiye",
+      content: { "application/json": { schema: c.ApiError } },
+    },
   },
 });
 
@@ -146,7 +152,10 @@ registry.registerPath({
     body: { content: { "application/json": { schema: c.CreateSubscriptionRequest } } },
   },
   responses: {
-    200: { description: "Yönlendirme", content: { "application/json": { schema: c.CheckoutSession } } },
+    200: {
+      description: "Yönlendirme",
+      content: { "application/json": { schema: c.CheckoutSession } },
+    },
   },
 });
 

@@ -36,9 +36,14 @@ export const CreateKidRequest = z.object({
 });
 export type CreateKidRequest = z.infer<typeof CreateKidRequest>;
 
-export const UpdateKidRequest = CreateKidRequest.partial().omit({ pin: true }).extend({
-  pin: z.string().regex(/^\d{4}$/).optional(),
-});
+export const UpdateKidRequest = CreateKidRequest.partial()
+  .omit({ pin: true })
+  .extend({
+    pin: z
+      .string()
+      .regex(/^\d{4}$/)
+      .optional(),
+  });
 export type UpdateKidRequest = z.infer<typeof UpdateKidRequest>;
 
 export const ParentProfile = z.object({

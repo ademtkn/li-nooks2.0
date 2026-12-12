@@ -54,9 +54,7 @@ export const BookDetail = BookSummary.extend({
   year: z.number().int().nullable(),
   categories: z.array(Category),
   topics: z.array(z.string()),
-  quiz: z
-    .object({ id: Id, questionCount: z.number().int().min(1).max(20) })
-    .nullable(),
+  quiz: z.object({ id: Id, questionCount: z.number().int().min(1).max(20) }).nullable(),
   seriesTitle: z.string().nullable(),
 });
 export type BookDetail = z.infer<typeof BookDetail>;
