@@ -51,7 +51,7 @@ function ConnectedRoom() {
     <KidShell path="/kid/explore" libraryLink={false}>
       <ApiSessionControls />
       <h1 className="text-3xl font-extrabold">{kidApiText(locale, "actualLibrary")}</h1>
-      <Card className="my-6 grid gap-4 p-5 sm:grid-cols-2">
+      <Card data-theme="light" className="kid-card my-6 grid gap-4 p-5 sm:grid-cols-2">
         <Input
           type="search"
           label={t("readingRoom.search")}
@@ -92,14 +92,17 @@ function ConnectedRoom() {
             {t("readingRoom.count", { count: query.data.meta.total })}
           </output>
           {!query.data.data.length && (
-            <Card className="p-8 text-center">{kidApiText(locale, "empty")}</Card>
+            <Card data-theme="light" className="kid-card p-8 text-center">
+              {kidApiText(locale, "empty")}
+            </Card>
           )}
           <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
             {query.data.data.map((book) => (
               <li key={book.id}>
                 <Link
                   href={`/kid/book/${book.id}`}
-                  className="block h-full rounded-2xl border border-[var(--lk-border)] bg-[var(--lk-surface)] p-3"
+                  data-theme="light"
+                  className="kid-card block h-full p-3"
                 >
                   <img
                     src={book.coverUrl}

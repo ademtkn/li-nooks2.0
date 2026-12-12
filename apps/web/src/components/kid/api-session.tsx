@@ -8,12 +8,11 @@ import { LoginRequest } from "@linooks/contracts";
 import { Button, Card, Input, Select } from "@linooks/ui/components";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { type FormEvent, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";
+import { type FormEvent, type ReactNode, useEffect, useState } from "react";
+import { useKidApiSession } from "./kid-session";
 import { KidShell } from "./kid-shell";
 
-export function useKidApiSession() {
-  return useSyncExternalStore(kidApi.subscribe, kidApi.getSnapshot, kidApi.getServerSnapshot);
-}
+export { useKidApiSession };
 export function KidApiCacheBoundary({ children }: { children: ReactNode }) {
   const session = useKidApiSession();
   const queries = useQueryClient();

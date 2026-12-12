@@ -9,6 +9,7 @@ import {
   Id,
   KidPinRequest,
   KidProfile,
+  KidReadingStats,
   type Locale,
   LoginRequest,
   LoginResponse,
@@ -248,6 +249,17 @@ export function createKidApiClient({
         ),
       );
       return parsed(listResponse(BookSummary), `/books?${params}`, locale);
+    },
+    /** Parent-role endpoints scoped by the chosen child's id (docs/02 `/kids/{kidId}/…`). */
+    logs(locale: Locale) {
+      const kid = snapshot.kid;
+      if (!kid || snapshot.status !== "ready") return Promise.reject(new KidApiError("FORBIDDEN"));
+      return parsed(listResponse(ReadingLog), `/kids/${Id.parse(kid.id)}/logs?perPage=100`, locale);
+    },
+    stats(locale: Locale) {
+      const kid = snapshot.kid;
+      if (!kid || snapshot.status !== "ready") return Promise.reject(new KidApiError("FORBIDDEN"));
+      return parsed(KidReadingStats, `/kids/${Id.parse(kid.id)}/stats`, locale);
     },
     async pages(id: number, locale: Locale) {
       const data = await request(`/books/${Id.parse(id)}/pages`, locale, { child: true });
