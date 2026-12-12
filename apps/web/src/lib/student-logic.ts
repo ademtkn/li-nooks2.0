@@ -12,10 +12,79 @@ export function validDate(value: string | null | undefined): Date | null {
   return Number.isFinite(time) && time >= EARLIEST_VALID ? new Date(time) : null;
 }
 
+// Some browsers ship no Kyrgyz date data and silently format "ky" in the device language (Turkish
+// on a Turkish phone). For those we format Kyrgyz dates ourselves, matching the CLDR output.
+const KY_MONTHS = [
+  "январь",
+  "февраль",
+  "март",
+  "апрель",
+  "май",
+  "июнь",
+  "июль",
+  "август",
+  "сентябрь",
+  "октябрь",
+  "ноябрь",
+  "декабрь",
+] as const;
+const KY_MONTHS_SHORT = [
+  "янв.",
+  "фев.",
+  "мар.",
+  "апр.",
+  "май",
+  "июн.",
+  "июл.",
+  "авг.",
+  "сен.",
+  "окт.",
+  "ноя.",
+  "дек.",
+] as const;
+const KY_WEEKDAYS = [
+  "жекшемби",
+  "дүйшөмбү",
+  "шейшемби",
+  "шаршемби",
+  "бейшемби",
+  "жума",
+  "ишемби",
+] as const; // Sunday first, like Date#getUTCDay
+
+let kyChecked: boolean | undefined;
+/** True when this runtime really formats Kyrgyz instead of falling back to another language. */
+export function runtimeKnowsKyrgyz(): boolean {
+  kyChecked ??= Intl.DateTimeFormat.supportedLocalesOf(["ky"]).length > 0;
+  return kyChecked;
+}
+
+const splitKey = (key: string) => {
+  const [year = 0, month = 1, day = 1] = key.split("-").map(Number);
+  return { year, month, day };
+};
+
+/** `2026-ж. 5-дек.` for a `YYYY-MM-DD` key. */
+export function kyShortDate(key: string): string {
+  const { year, month, day } = splitKey(key);
+  return `${year}-ж. ${day}-${KY_MONTHS_SHORT[month - 1] ?? ""}`;
+}
+
+/** `2026-ж., 5-декабрь, ишемби` for a `YYYY-MM-DD` key. */
+export function kyLongDate(key: string): string {
+  const { year, month, day } = splitKey(key);
+  const weekday = KY_WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] ?? "";
+  return `${year}-ж., ${day}-${KY_MONTHS[month - 1] ?? ""}, ${weekday}`;
+}
+
 /** Calendar date for people; a dash when the value is missing or invalid, never "Invalid Date". */
 export function formatDay(value: string | null | undefined, locale: Locale): string {
   const date = validDate(value);
   if (!date) return "—";
+  if (locale === "ky" && !runtimeKnowsKyrgyz()) {
+    const key = dayKey(date);
+    return key ? kyShortDate(key) : "—";
+  }
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "short",
@@ -47,6 +116,7 @@ export function stepDay(key: string, delta: number): string {
 }
 
 export function formatDayKey(key: string, locale: Locale): string {
+  if (locale === "ky" && !runtimeKnowsKyrgyz()) return kyLongDate(key);
   return new Intl.DateTimeFormat(locale, {
     weekday: "long",
     day: "numeric",

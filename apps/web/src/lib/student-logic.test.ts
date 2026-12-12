@@ -12,6 +12,8 @@ import {
   formatDay,
   hoursRead,
   isDayKey,
+  kyLongDate,
+  kyShortDate,
   logsOnDay,
   parseFavorites,
   recentBooks,
@@ -158,4 +160,38 @@ test("favorites are isolated per profile and survive bad storage", () => {
     assert.deepEqual(parseFavorites(raw), {}, String(raw));
   }
   assert.deepEqual(parseFavorites('{"kid-1":[3,"x",-1,2.5,7]}'), { "kid-1": [3, 7] });
+});
+
+test("Kyrgyz dates written by hand match the runtime's own Kyrgyz output", (t) => {
+  // The hand-written tables exist for browsers without Kyrgyz data; where the runtime has it,
+  // both must agree for every month and weekday, so the fallback never drifts from CLDR.
+  if (Intl.DateTimeFormat.supportedLocalesOf(["ky"]).length === 0) {
+    t.skip("this runtime has no Kyrgyz date data");
+    return;
+  }
+  for (let offset = 0; offset < 366; offset += 1) {
+    const date = new Date(Date.UTC(2026, 0, 1 + offset, 12));
+    const key = date.toISOString().slice(0, 10);
+    assert.equal(
+      kyShortDate(key),
+      new Intl.DateTimeFormat("ky", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date),
+      key,
+    );
+    assert.equal(
+      kyLongDate(key),
+      new Intl.DateTimeFormat("ky", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(date),
+      key,
+    );
+  }
 });
