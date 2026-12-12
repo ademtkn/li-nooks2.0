@@ -9,6 +9,7 @@ import { validateEnvironment } from "./config/environment";
 import { DatabaseModule } from "./database/database.module";
 import { InfrastructureModule } from "./infrastructure/infrastructure.module";
 import { JobsModule } from "./infrastructure/jobs.module";
+import { AssignmentsModule } from "./modules/assignments/assignments.module";
 import { AuthGuard } from "./modules/auth/auth.guard";
 import { AuthModule } from "./modules/auth/auth.module";
 import { RolesGuard } from "./modules/auth/roles.guard";
@@ -43,6 +44,7 @@ import { SubscriptionsModule } from "./modules/subscriptions/subscriptions.modul
     SubscriptionsModule,
     QuizzesModule,
     JobsModule,
+    AssignmentsModule,
   ],
   controllers: [HealthController],
   providers: [

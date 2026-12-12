@@ -1,5 +1,11 @@
 import type { Pagination } from "@linooks/contracts";
-import { Inject, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from "@nestjs/common";
 import { and, asc, count, eq } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 import { DatabaseService } from "../../database/database.service";
@@ -12,6 +18,7 @@ export type NewKid = typeof kids.$inferInsert;
 export type KidChanges = Partial<
   Pick<NewKid, "name" | "birthYear" | "avatarId" | "levelId" | "classCode" | "pinHash">
 >;
+type Transaction = Parameters<Parameters<DatabaseService["db"]["transaction"]>[0]>[0];
 
 @Injectable()
 export class KidsRepo {
@@ -19,6 +26,14 @@ export class KidsRepo {
     @Inject(DatabaseService) private readonly database: DatabaseService,
     @Inject(AuditService) private readonly audit: AuditService,
   ) {}
+
+  private async lockFreeAvatar(tx: Transaction, id: number | null | undefined) {
+    if (id == null) return;
+    const [avatar] = await tx.select().from(storeItems).where(eq(storeItems.id, id)).for("share");
+    if (!avatar || avatar.kind !== "avatar" || avatar.status !== "active")
+      throw new BadRequestException();
+    if (avatar.price !== 0) throw new ForbiddenException();
+  }
 
   async findOwned(id: number, parentId: string) {
     const [kid] = await this.database.db
@@ -113,6 +128,7 @@ export class KidsRepo {
 
   async create(input: NewKid, ip?: string): Promise<number> {
     return this.database.db.transaction(async (tx) => {
+      await this.lockFreeAvatar(tx, input.avatarId);
       const [created] = await tx.insert(kids).values(input).returning({ id: kids.id });
       await tx.insert(streaks).values({ kidId: created.id });
       await this.audit.record(
@@ -137,6 +153,7 @@ export class KidsRepo {
         .where(and(eq(kids.id, id), eq(kids.parentId, parentId), eq(kids.status, "active")))
         .for("update");
       if (!kid) throw new NotFoundException();
+      await this.lockFreeAvatar(tx, changes.avatarId);
       await tx
         .update(kids)
         .set({ ...changes, updatedAt: new Date() })

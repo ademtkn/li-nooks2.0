@@ -1,5 +1,6 @@
 import {
   ActiveStatus,
+  AssignmentStatus,
   BookStatus,
   CoinAction,
   Currency,
@@ -43,6 +44,7 @@ export const userRole = pgEnum("user_role", Role.options);
 export const userLocale = pgEnum("user_locale", Locale.options);
 export const activeStatus = pgEnum("active_status", ActiveStatus.options);
 export const coinAction = pgEnum("coin_action", CoinAction.options);
+export const assignmentStatus = pgEnum("assignment_status", AssignmentStatus.options);
 export const oauthProvider = pgEnum("oauth_provider", OAuthProvider.options);
 export const paymentProvider = pgEnum("payment_provider", PaymentProvider.options);
 export const subscriptionTier = pgEnum("subscription_tier", SubscriptionTier.options);
@@ -994,5 +996,57 @@ export const couponRedemptions = pgTable(
     uniqueIndex("coupon_redemptions_scope_unique").on(t.couponId, t.subscriberType, t.subscriberId),
     index("coupon_redemptions_user_idx").on(t.userId),
     index("coupon_redemptions_subscription_idx").on(t.subscriptionId),
+  ],
+);
+
+export const assignments = pgTable(
+  "assignments",
+  {
+    id: serial("id").primaryKey(),
+    title: text("title").notNull(),
+    bookId: integer("book_id")
+      .notNull()
+      .references(() => books.id),
+    classId: integer("class_id").references(() => classes.id, { onDelete: "set null" }),
+    assignedBy: uuid("assigned_by")
+      .notNull()
+      .references(() => users.id),
+    quizRequired: boolean("quiz_required").notNull().default(false),
+    dueDate: timestamp("due_date", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [
+    index("assignments_book_idx").on(t.bookId),
+    index("assignments_class_idx").on(t.classId),
+    index("assignments_assigned_by_idx").on(t.assignedBy),
+    check("assignments_due_date_finite", sql`${t.dueDate} IS NULL OR isfinite(${t.dueDate})`),
+  ],
+);
+
+export const assignmentKids = pgTable(
+  "assignment_kids",
+  {
+    id: serial("id").primaryKey(),
+    assignmentId: integer("assignment_id")
+      .notNull()
+      .references(() => assignments.id, { onDelete: "cascade" }),
+    kidId: integer("kid_id")
+      .notNull()
+      .references(() => kids.id, { onDelete: "cascade" }),
+    status: assignmentStatus("status").notNull().default("assigned"),
+    finishedAt: timestamp("finished_at", { withTimezone: true }),
+    quizAttemptId: integer("quiz_attempt_id").references(() => quizAttempts.id, {
+      onDelete: "set null",
+    }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("assignment_kids_assignment_kid_unique").on(t.assignmentId, t.kidId),
+    index("assignment_kids_kid_idx").on(t.kidId),
+    index("assignment_kids_quiz_attempt_idx").on(t.quizAttemptId),
+    check(
+      "assignment_kids_finished_at_finite",
+      sql`${t.finishedAt} IS NULL OR isfinite(${t.finishedAt})`,
+    ),
   ],
 );

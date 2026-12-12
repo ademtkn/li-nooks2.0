@@ -37,7 +37,7 @@ import {
 } from "../../database/schema";
 
 const contains = (text: string) => `%${text.replace(/[\\%_]/g, "\\$&")}%`;
-const selection = {
+export const bookSelection = {
   book: books,
   languageCode: languages.code,
   levelCode: levels.code,
@@ -54,7 +54,7 @@ export class BooksRepo {
 
   private joined(executor: Pick<DatabaseService["db"], "select"> = this.database.db) {
     return executor
-      .select(selection)
+      .select(bookSelection)
       .from(books)
       .innerJoin(languages, eq(languages.id, books.languageId))
       .innerJoin(levels, eq(levels.id, books.levelId))
