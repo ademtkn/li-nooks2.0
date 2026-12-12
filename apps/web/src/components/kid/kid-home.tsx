@@ -27,7 +27,8 @@ function BookTile({ book }: { book: BookSummary }) {
       <Link
         href={`/kid/book/${book.id}`}
         aria-label={t("kidFlow.openBook", { title: book.title })}
-        className="group block min-h-touch rounded-card border border-[var(--lk-border)] bg-[var(--lk-surface)] p-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1"
+        data-theme="light"
+        className="kid-card group block min-h-touch p-3 motion-safe:transition-transform motion-safe:duration-200 motion-safe:hover:-translate-y-1"
       >
         <div className="aspect-[3/4] overflow-hidden rounded-[18px] bg-[var(--lk-surface-muted)]">
           <img
@@ -89,7 +90,7 @@ function KidHomeContent() {
         <QueryState query={home}>
           {(data) => (
             <>
-              <Card className="relative overflow-hidden p-6 sm:p-9">
+              <Card data-theme="light" className="kid-card relative overflow-hidden p-6 sm:p-9">
                 <div
                   aria-hidden="true"
                   className="absolute -right-24 -top-28 h-80 w-80 rounded-full bg-[var(--lk-accent)] opacity-10"
@@ -155,7 +156,9 @@ function KidHomeContent() {
                 )}
               </Card>
               {USE_API && !data.sections.some((section) => section.books.length) && (
-                <Card className="mt-6 p-6 text-center">{kidApiText(locale, "empty")}</Card>
+                <Card data-theme="light" className="kid-card mt-6 p-6 text-center">
+                  {kidApiText(locale, "empty")}
+                </Card>
               )}
               {data.sections.map((section) => (
                 <section key={section.id} className="mt-10" aria-labelledby={`shelf-${section.id}`}>

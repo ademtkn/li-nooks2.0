@@ -45,7 +45,7 @@ function PracticeReadingRoom() {
         </div>
         <Badge tone="info">{t("readingRoom.count", { count: results.meta.total })}</Badge>
       </div>
-      <Card className="mb-8 p-5 sm:p-6">
+      <Card data-theme="light" className="kid-card mb-8 p-5 sm:p-6">
         <div className="grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_auto]">
           <Input
             label={t("readingRoom.search")}
@@ -96,7 +96,8 @@ function PracticeReadingRoom() {
             <li key={book.id}>
               <Link
                 href={`/kid/book/${book.id}`}
-                className="group block h-full rounded-[20px] border border-[var(--lk-border)] bg-[var(--lk-surface)] p-3 transition-transform duration-200 motion-safe:hover:-translate-y-1"
+                data-theme="light"
+                className="kid-card group block h-full p-3 transition-transform duration-200 motion-safe:hover:-translate-y-1"
               >
                 <img
                   src={book.coverUrl}
@@ -130,7 +131,7 @@ function PracticeReadingRoom() {
           ))}
         </ul>
       ) : (
-        <Card className="p-8 text-center">
+        <Card data-theme="light" className="kid-card p-8 text-center">
           <h2 className="text-2xl font-extrabold">{t("readingRoom.empty")}</h2>
           <p className="my-4 text-[var(--lk-muted)]">{t("readingRoom.emptyHelp")}</p>
           <Button variant="gold" onClick={reset}>

@@ -10,6 +10,20 @@ import { Button, cn } from "@linooks/ui/components";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { KidNav } from "./kid-nav";
+import "./kid.css";
+
+/** Routes that show the bottom bar. Reading and quiz screens stay full-screen. */
+const NAV_PATHS = new Set([
+  "/kid/home",
+  "/kid/explore",
+  "/kid/library",
+  "/kid/assignments",
+  "/kid/profile",
+  "/kid/profile/log",
+  "/kid/settings",
+]);
+export const hasKidNav = (path: string) => NAV_PATHS.has(path) || path.startsWith("/kid/book/");
 
 /** Child routes stay inside the library. Adult navigation is behind the visible demo gate. */
 export function KidShell({
@@ -19,10 +33,11 @@ export function KidShell({
   adultContent,
 }: { children: ReactNode; path: string; libraryLink?: boolean; adultContent?: ReactNode }) {
   const { t, locale } = useI18n();
+  const nav = hasKidNav(path);
   return (
-    <div data-theme="dark" className="min-h-screen bg-[var(--lk-bg)] text-[var(--lk-text)]">
-      <header className="border-b border-[var(--lk-border)] bg-[var(--lk-surface)]">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
+    <div data-theme="dark" className="kid-app">
+      <header className="kid-header">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-8">
           <div className="flex items-center gap-3">
             <Image
               src="/li-nooks-logo-white.png"
@@ -32,7 +47,7 @@ export function KidShell({
               priority
               className="h-auto w-28 sm:w-36"
             />
-            <span className="rounded-pill border border-[var(--lk-border)] bg-[var(--lk-surface-raised)] px-3 py-1.5 text-[10px] font-bold tracking-wide text-[var(--lk-muted)] sm:text-xs">
+            <span className="rounded-pill border border-[var(--lk-border)] bg-white/10 px-3 py-1.5 text-[10px] font-bold tracking-wide text-[var(--lk-muted)] sm:text-xs">
               {USE_API ? kidApiText(locale, "apiMode") : t("kidFlow.demo")}
             </span>
           </div>
@@ -62,47 +77,25 @@ export function KidShell({
             </div>
           </div>
         </div>
-        {path === "/kid/home" || path === "/kid/explore" || path.startsWith("/kid/book/") ? (
-          <nav
-            aria-label={t("readingRoom.nav")}
-            className="mx-auto flex max-w-7xl gap-3 px-4 pb-4 sm:px-8"
-          >
-            {[
-              { href: "/kid/home", label: "readingRoom.home" as const },
-              { href: "/kid/explore", label: "readingRoom.explore" as const },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                aria-current={path === item.href ? "page" : undefined}
-                className={cn(
-                  "inline-flex min-h-12 items-center gap-2 rounded-xl border px-5 text-sm font-extrabold",
-                  path === item.href
-                    ? "border-[var(--lk-highlight)] bg-[var(--lk-highlight)] text-[var(--lk-on-highlight)]"
-                    : "border-[var(--lk-border)] text-[var(--lk-text)]",
-                )}
-              >
-                {t(item.label)}
-              </Link>
-            ))}
-          </nav>
-        ) : (
-          libraryLink && (
-            <div className="mx-auto max-w-7xl px-4 pb-4 sm:px-8">
-              <Link
-                href="/kid/home"
-                className="inline-flex min-h-touch items-center gap-2 text-sm font-bold text-[var(--lk-muted)] hover:text-[var(--lk-text)]"
-              >
-                <ArrowLeftIcon className="h-5 w-5" />
-                {t("kidFlow.backLibrary")}
-              </Link>
-            </div>
-          )
+        {!nav && libraryLink && (
+          <div className="mx-auto max-w-6xl px-4 pb-4 sm:px-8">
+            <Link
+              href="/kid/home"
+              className="inline-flex min-h-touch items-center gap-2 text-sm font-bold text-[var(--lk-muted)] hover:text-[var(--lk-text)]"
+            >
+              <ArrowLeftIcon className="h-5 w-5" />
+              {t("kidFlow.backLibrary")}
+            </Link>
+          </div>
         )}
       </header>
-      <main id="main" className="mx-auto max-w-7xl px-4 pb-16 pt-7 sm:px-8 sm:pt-10">
+      <main
+        id="main"
+        className={cn("mx-auto max-w-6xl px-4 pt-7 sm:px-8 sm:pt-10", nav ? "pb-36" : "pb-16")}
+      >
         {children}
       </main>
+      {nav && <KidNav path={path} />}
     </div>
   );
 }
