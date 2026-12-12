@@ -1,1 +1,4 @@
 tsconfig.tsbuildinfo
+
+# Generated Next.js output contains per-build signing material.
+tmp/ln-admin-dist/

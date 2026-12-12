@@ -3,8 +3,14 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { StoreRequestError, readStoreResponse, storeErrorMessage } from "@/lib/store-items";
-import { type StudioApiBook, createStudioTtsApi, ttsStatusLabel } from "@/lib/studio-tts";
+import { StoreRequestError, readStoreResponse } from "@/lib/store-items";
+import {
+  type StudioApiBook,
+  createStudioTtsApi,
+  studioAudioDuration,
+  studioTtsErrorMessage,
+  ttsStatusLabel,
+} from "@/lib/studio-tts";
 import {
   AuthUser,
   type BookPage,
@@ -26,6 +32,7 @@ export function StudioTtsPanel() {
   const [tracking, setTracking] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
   const [error, setError] = useState("");
+  const [audioFailures, setAudioFailures] = useState<number[]>([]);
   const resetApiSession = useCallback(() => {
     setUser(null);
     setTracking(false);
@@ -33,6 +40,7 @@ export function StudioTtsPanel() {
     setPages([]);
     setJob(null);
     setConfirmed(false);
+    setAudioFailures([]);
   }, []);
   const api = useMemo(
     () => createStudioTtsApi(fetch, { onAuthenticationRequired: resetApiSession }),
@@ -47,7 +55,7 @@ export function StudioTtsPanel() {
       })
       .catch((caught) => {
         if (active && (!(caught instanceof StoreRequestError) || caught.code !== "UNAUTHENTICATED"))
-          setError(storeErrorMessage(caught));
+          setError(studioTtsErrorMessage(caught));
       })
       .finally(() => {
         if (active) setChecking(false);
@@ -76,15 +84,17 @@ export function StudioTtsPanel() {
       if (running) return;
       running = true;
       try {
-        const result = await api.status(id, jobId);
+        const next = await api.refresh(id, jobId);
         if (!active) return;
-        const next = result.status === "ready" ? await api.pages(id) : null;
-        if (!active) return;
-        if (next) setPages(next);
-        setJob(result);
+        if (next.pages) {
+          setPages(next.pages);
+          setAudioFailures([]);
+        }
+        setJob(next.job);
+        setError("");
       } catch (caught) {
         if (active) {
-          setError(storeErrorMessage(caught));
+          setError(studioTtsErrorMessage(caught));
           setTracking(false);
         }
       } finally {
@@ -117,7 +127,7 @@ export function StudioTtsPanel() {
       });
       setUser(AuthUser.parse(await readStoreResponse(response)));
     } catch (caught) {
-      setError(storeErrorMessage(caught));
+      setError(studioTtsErrorMessage(caught));
     } finally {
       form.reset();
       setBusy(false);
@@ -125,6 +135,7 @@ export function StudioTtsPanel() {
   }
   async function load(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (pending) return;
     setBusy(true);
     setError("");
     setTracking(false);
@@ -135,16 +146,30 @@ export function StudioTtsPanel() {
       const [metadata, nextPages] = await Promise.all([api.book(id), api.pages(id)]);
       setBook(metadata);
       setPages(nextPages);
+      setAudioFailures([]);
     } catch (caught) {
       setBook(null);
       setPages([]);
-      setError(storeErrorMessage(caught));
+      setError(studioTtsErrorMessage(caught));
     } finally {
       setBusy(false);
     }
   }
   const missing = pages.filter((page) => !page.audioUrl).length;
   const pending = job?.status === "queued" || job?.status === "processing";
+  async function refreshAudio() {
+    if (!book || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      setPages(await api.pages(book.id));
+      setAudioFailures([]);
+    } catch (caught) {
+      setError(studioTtsErrorMessage(caught));
+    } finally {
+      setBusy(false);
+    }
+  }
   return (
     <section
       className="admin-card space-y-5 border-blue-200 p-5 sm:p-6"
@@ -218,13 +243,19 @@ export function StudioTtsPanel() {
                 required
                 value={bookId}
                 onChange={(event) => setBookId(event.target.value)}
-                disabled={busy}
+                disabled={busy || pending}
               />
             </label>
-            <Button type="submit" variant="outline" disabled={busy}>
+            <Button type="submit" variant="outline" disabled={busy || pending}>
               {busy ? "Yükleniyor…" : "API kitabını aç"}
             </Button>
           </form>
+          {pending && (
+            <output className="text-sm text-slate-600">
+              İş tamamlanana kadar hedef kitap seçimi kilitli. Durumu yenileyebilir veya otomatik
+              takibi durdurabilirsiniz; bu işlemler arka plandaki işi iptal etmez.
+            </output>
+          )}
           {book && (
             <div className="space-y-5 rounded-xl border border-slate-200 p-5">
               <div>
@@ -248,28 +279,57 @@ export function StudioTtsPanel() {
                         {page.text || "Sayfa metni boş"}
                       </p>
                       {page.audioUrl && (
-                        <audio
-                          className="mt-3 h-10 w-full"
-                          controls
-                          preload="none"
-                          src={page.audioUrl}
-                          aria-label={`API ${book.id}, sayfa ${page.position} ses önizlemesi`}
-                        >
-                          <track
-                            kind="captions"
-                            srcLang={book.language}
-                            label={
-                              page.audioUrl.includes("/tts-stub-")
-                                ? "Test tonu; konuşma içermez"
-                                : "Ses transkripti eklenmedi"
+                        <div>
+                          <p className="mt-2 text-xs text-slate-600">
+                            {studioAudioDuration(page.audioDurationMs)
+                              ? `API süresi: ${studioAudioDuration(page.audioDurationMs)}`
+                              : "Süre, ses dosyasının metadatasından okunur."}
+                          </p>
+                          <audio
+                            className="mt-3 h-10 w-full"
+                            controls
+                            preload="metadata"
+                            src={page.audioUrl}
+                            aria-label={`API ${book.id}, sayfa ${page.position} ses önizlemesi`}
+                            onError={() =>
+                              setAudioFailures((values) =>
+                                values.includes(page.position)
+                                  ? values
+                                  : [...values, page.position],
+                              )
                             }
-                            src={
-                              page.audioUrl.includes("/tts-stub-")
-                                ? "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00.000%20-->%2000:01.100%0ASentetik%20test%20tonu%20(konusma%20yok)."
-                                : "data:text/vtt;charset=utf-8,WEBVTT"
-                            }
-                          />
-                        </audio>
+                          >
+                            <track
+                              kind="captions"
+                              srcLang={book.language}
+                              label={
+                                page.audioUrl.includes("/tts-stub-")
+                                  ? "Test tonu; konuşma içermez"
+                                  : "Ses transkripti eklenmedi"
+                              }
+                              src={
+                                page.audioUrl.includes("/tts-stub-")
+                                  ? "data:text/vtt;charset=utf-8,WEBVTT%0A%0A00:00.000%20-->%2000:01.100%0ASentetik%20test%20tonu%20(konusma%20yok)."
+                                  : "data:text/vtt;charset=utf-8,WEBVTT"
+                              }
+                            />
+                          </audio>
+                          {audioFailures.includes(page.position) && (
+                            <div className="mt-2 space-y-2">
+                              <p role="alert" className="text-sm text-red-800">
+                                Ses yüklenemedi. İmzalı bağlantıyı yenileyip tekrar deneyin.
+                              </p>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                disabled={busy}
+                                onClick={() => void refreshAudio()}
+                              >
+                                Ses bağlantılarını yenile
+                              </Button>
+                            </div>
+                          )}
+                        </div>
                       )}
                     </li>
                   ))}
@@ -311,7 +371,7 @@ export function StudioTtsPanel() {
                     setJob(next);
                     setTracking(true);
                   } catch (caught) {
-                    setError(storeErrorMessage(caught));
+                    setError(studioTtsErrorMessage(caught));
                   } finally {
                     setBusy(false);
                   }
@@ -331,6 +391,16 @@ export function StudioTtsPanel() {
                     </Badge>
                   </output>
                   <p className="break-all text-xs text-slate-600">İş: {job.jobId}</p>
+                  {pending && (
+                    <output className="text-sm text-slate-600">
+                      {job.status === "queued"
+                        ? "API işi kuyrukta bekliyor."
+                        : "API sayfaları işliyor; sonuç sunucudan doğrulanıyor."}{" "}
+                      {tracking
+                        ? "Durum otomatik izleniyor."
+                        : "Otomatik takip durdu; güncel sonucu Durumu yenile ile kontrol edin."}
+                    </output>
+                  )}
                   {job.status === "failed" && (
                     <p className="text-sm text-red-800">
                       İş tamamlanamadı. Kitap durumu, metinler veya servis bağlantısını kontrol edip
@@ -346,12 +416,18 @@ export function StudioTtsPanel() {
                         setBusy(true);
                         setError("");
                         try {
-                          const next = await api.status(book.id, job.jobId);
-                          setJob(next);
-                          if (next.status === "ready") setPages(await api.pages(book.id));
-                          else setTracking(true);
+                          const next = await api.refresh(book.id, job.jobId);
+                          if (next.pages) {
+                            setPages(next.pages);
+                            setAudioFailures([]);
+                          }
+                          setJob(next.job);
+                          setTracking(
+                            next.job.status === "queued" || next.job.status === "processing",
+                          );
+                          setError("");
                         } catch (caught) {
-                          setError(storeErrorMessage(caught));
+                          setError(studioTtsErrorMessage(caught));
                         } finally {
                           setBusy(false);
                         }
