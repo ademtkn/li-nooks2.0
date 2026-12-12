@@ -1,102 +1,177 @@
-import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { colors, radius, spacing } from "../../../src/theme";
-import { getBookDetail } from "../../../src/mocks/books";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
+import { useCallback, useState } from "react";
+import { Image, StyleSheet, Text, View, useWindowDimensions } from "react-native";
+import { Button, Card, EmptyState, Screen, Status } from "../../../src/components/ui";
+import { useLibraryFavorites } from "../../../src/features/profile/use-library";
+import { readingCopy } from "../../../src/features/reading/copy";
+import { readingResume, routeBookId } from "../../../src/features/reading/flow";
+import { createAttemptKey, mobileApi, useMobileQuery } from "../../../src/lib/mobile-api";
+import { useSession } from "../../../src/store/session";
+import { colors } from "../../../src/theme";
 
-/** S-14 Kitap detay — bilgiler + Oku/Dinle/İndir (mock). */
 export default function BookDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
+  const bookId = routeBookId(id);
   const router = useRouter();
-  const book = getBookDetail(Number(id ?? "1"));
-
+  const { kid, locale, verified } = useSession();
+  const copy = readingCopy(locale);
+  const { width } = useWindowDimensions();
+  const [failed, setFailed] = useState(false);
+  const favorites = useLibraryFavorites();
+  const query = useMobileQuery(
+    `reading-book-${bookId}`,
+    () => mobileApi.book(bookId ?? 0),
+    Boolean(kid && bookId),
+  );
+  const logs = useMobileQuery("reading:logs", mobileApi.logs, Boolean(kid && verified));
+  useFocusEffect(
+    useCallback(() => {
+      if (kid && verified) void logs.refetch();
+    }, [kid, verified, logs.refetch]),
+  );
+  if (!kid)
+    return (
+      <Screen>
+        <EmptyState
+          title={copy.profileRequired}
+          actionLabel={copy.chooseProfile}
+          onAction={() => router.replace("/profiles")}
+        />
+      </Screen>
+    );
+  if (!bookId || query.isError)
+    return (
+      <Screen>
+        <EmptyState
+          title={copy.unavailable}
+          description={copy.error}
+          actionLabel={copy.back}
+          onAction={() => router.back()}
+        />
+      </Screen>
+    );
+  if (!query.data)
+    return (
+      <Screen>
+        <Text style={{ color: "white" }}>{copy.loading}</Text>
+      </Screen>
+    );
+  const book = query.data;
+  const reading = readingResume(logs.data ?? [], book.id, "read");
+  const listening = readingResume(logs.data ?? [], book.id, "listen");
   return (
-    <ScrollView style={styles.root} contentContainerStyle={styles.container}>
-      <View style={styles.cover}>
-        <Text style={styles.coverEmoji}>📕</Text>
+    <Screen>
+      <View style={{ alignSelf: "flex-start" }}>
+        <Button label={`‹ ${copy.back}`} variant="secondary" onPress={() => router.back()} />
       </View>
-      <Text style={styles.title}>{book.title}</Text>
-      <Text style={styles.author}>
-        {book.author?.name} · {book.publisher} · {book.year}
-      </Text>
-
-      <View style={styles.chipRow}>
-        {[book.languageCode.toUpperCase(), book.levelCode, book.ageRating, `${book.readMinutes} dk`].map(
-          (chip) => (
-            <View key={chip} style={styles.chip}>
-              <Text style={styles.chipText}>{chip}</Text>
-            </View>
-          ),
-        )}
-      </View>
-
-      <Text style={styles.description}>{book.description?.ru ?? book.description?.en}</Text>
-
-      {book.hasParentVoice && (
-        <View style={styles.voiceBadge}>
-          <Text style={styles.voiceText}>🎙️ Annenin/Babanın sesi var</Text>
-        </View>
-      )}
-      {book.hasQuiz && (
-        <View style={styles.quizBadge}>
-          <Text style={styles.quizText}>✅ Bu kitapta quiz var ({book.quiz?.questionCount} soru)</Text>
-        </View>
-      )}
-
-      <Pressable
-        style={({ pressed }) => [styles.primary, pressed && styles.pressed]}
-        onPress={() => router.push(`/reader/${book.id}`)}
+      <View
+        style={[styles.layout, width >= 740 && { flexDirection: "row", alignItems: "flex-start" }]}
       >
-        <Text style={styles.primaryText}>▶ {book.hasAudio ? "Oku / Dinle" : "Oku"}</Text>
-      </Pressable>
-      <Pressable style={({ pressed }) => [styles.secondary, pressed && styles.pressed]}>
-        <Text style={styles.secondaryText}>⬇ İndir (çevrimdışı)</Text>
-      </Pressable>
-    </ScrollView>
+        <View style={[styles.coverArea, width >= 740 && { width: "40%" }]}>
+          {failed ? (
+            <Card>
+              <Text style={styles.bookTitle}>{book.title}</Text>
+            </Card>
+          ) : (
+            <Image
+              source={{ uri: book.coverUrl }}
+              resizeMode="contain"
+              onError={() => setFailed(true)}
+              style={styles.cover}
+              accessibilityLabel={book.title}
+            />
+          )}
+        </View>
+        <View style={{ flex: 1, gap: 16 }}>
+          <Card>
+            <Text accessibilityRole="header" style={styles.bookTitle}>
+              {book.title}
+            </Text>
+            {book.author && <Text style={styles.meta}>{book.author.name}</Text>}
+            <Text style={styles.meta}>
+              {[book.publisher, book.year].filter(Boolean).join(" · ")}
+            </Text>
+            <View style={styles.tags}>
+              <Status>{book.languageCode.toUpperCase()}</Status>
+              <Status>{book.levelCode}</Status>
+              <Status>{book.ageRating}</Status>
+              <Status>
+                {book.pageCount} {copy.pages}
+              </Status>
+              <Status>
+                {book.readMinutes} {copy.minutes}
+              </Status>
+            </View>
+            {book.description && (
+              <Text style={styles.description}>
+                {book.description[locale] ||
+                  book.description.en ||
+                  book.description.ky ||
+                  book.description.ru}
+              </Text>
+            )}
+            {book.hasQuiz && (
+              <Status tone="success">
+                {copy.quizInfo} · {book.quiz?.questionCount ?? ""} {copy.questions}
+              </Status>
+            )}
+            <Button
+              label={reading ? copy.continueReading : copy.read}
+              disabled={logs.isPending || logs.isFetching || logs.isError}
+              onPress={() =>
+                router.push({
+                  pathname: "/reader/[id]",
+                  params: { id: String(book.id), mode: "read", visit: createAttemptKey() },
+                })
+              }
+            />
+            <Button
+              label={listening ? copy.continueListening : copy.listen}
+              variant="secondary"
+              disabled={!book.hasAudio || logs.isPending || logs.isFetching || logs.isError}
+              onPress={() =>
+                router.push({
+                  pathname: "/reader/[id]",
+                  params: { id: String(book.id), mode: "listen", visit: createAttemptKey() },
+                })
+              }
+            />
+            {!book.hasAudio && <Text style={styles.meta}>{copy.audioNone}</Text>}
+            {logs.isPending && <Text style={styles.meta}>{copy.loading}</Text>}
+            {logs.isError && (
+              <EmptyState
+                title={copy.error}
+                actionLabel={copy.retry}
+                onAction={() => void logs.refetch()}
+              />
+            )}
+          </Card>
+        </View>
+      </View>
+      <Card>
+        <Button
+          label={favorites.isFavorite(book.id) ? `♥ ${copy.unfavorite}` : `♡ ${copy.favorite}`}
+          variant="secondary"
+          disabled={favorites.loading || favorites.pending}
+          onPress={() => {
+            void favorites.toggle(book.id);
+          }}
+        />
+        {Boolean(favorites.error) && (
+          <Text accessibilityRole="alert" style={{ color: colors.danger }}>
+            {copy.error}
+          </Text>
+        )}
+      </Card>
+    </Screen>
   );
 }
-
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.darkDeep },
-  container: { padding: spacing.md, gap: spacing.sm },
-  cover: {
-    height: 220,
-    borderRadius: radius.card,
-    backgroundColor: colors.dark,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  coverEmoji: { fontSize: 84 },
-  title: { color: colors.textOnDark, fontSize: 26, fontWeight: "800" },
-  author: { color: colors.muted, fontSize: 14 },
-  chipRow: { flexDirection: "row", gap: spacing.xs, flexWrap: "wrap" },
-  chip: {
-    backgroundColor: colors.dark,
-    borderRadius: radius.pill,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
-  },
-  chipText: { color: colors.accent, fontWeight: "700", fontSize: 12 },
-  description: { color: colors.textOnDark, fontSize: 15, lineHeight: 22 },
-  voiceBadge: { backgroundColor: colors.coin, borderRadius: radius.card, padding: spacing.sm },
-  voiceText: { color: colors.textOnDark, fontWeight: "600" },
-  quizBadge: { backgroundColor: colors.dark, borderRadius: radius.card, padding: spacing.sm },
-  quizText: { color: colors.success, fontWeight: "600" },
-  primary: {
-    minHeight: 52,
-    borderRadius: radius.card,
-    backgroundColor: colors.accent,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: spacing.sm,
-  },
-  primaryText: { color: colors.textOnDark, fontSize: 18, fontWeight: "800" },
-  secondary: {
-    minHeight: 52,
-    borderRadius: radius.card,
-    backgroundColor: colors.dark,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  secondaryText: { color: colors.textOnDark, fontWeight: "600" },
-  pressed: { opacity: 0.7 },
+  layout: { gap: 24 },
+  coverArea: { width: "100%", alignItems: "center" },
+  cover: { width: "100%", height: 340, borderRadius: 20 },
+  bookTitle: { color: colors.navy, fontSize: 28, fontWeight: "800", lineHeight: 36 },
+  meta: { color: colors.muted, fontSize: 15 },
+  tags: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  description: { fontSize: 17, lineHeight: 27, color: colors.navy },
 });

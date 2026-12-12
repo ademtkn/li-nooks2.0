@@ -15,9 +15,6 @@
     "android": {
       "package": "com.li-nooks.app"
     },
-    "plugins": [
-      "expo-router",
-      "expo-audio"
-    ]
+    "plugins": ["expo-router", "expo-audio"]
   }
 }

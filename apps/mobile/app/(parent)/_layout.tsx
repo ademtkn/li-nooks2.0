@@ -1,18 +1,33 @@
-import { Stack } from "expo-router";
+import { Stack, usePathname, useRouter } from "expo-router";
+import { useEffect } from "react";
+import { useSession } from "../../src/store/session";
 import { colors } from "../../src/theme";
-
-/** Veli alanı — S-90 kapısı arkasındaki ekranlar. */
+/** Parent confirmation expires even when the screen is left idle. */
 export default function ParentLayout() {
+  const confirmed = useSession((s) => s.parentVerifiedAt);
+  const path = usePathname();
+  const router = useRouter();
+  useEffect(() => {
+    if (path !== "/panel") return;
+    if (!confirmed) {
+      router.replace("/gate");
+      return;
+    }
+    const remaining = 300000 - (Date.now() - confirmed);
+    if (remaining <= 0) {
+      router.replace("/gate");
+      return;
+    }
+    const timer = setTimeout(() => router.replace("/gate"), remaining);
+    return () => clearTimeout(timer);
+  }, [confirmed, path, router]);
   return (
     <Stack
       screenOptions={{
-        headerStyle: { backgroundColor: colors.dark },
-        headerTintColor: colors.textOnDark,
-        contentStyle: { backgroundColor: colors.darkDeep },
+        headerShown: false,
+        animation: "none",
+        contentStyle: { backgroundColor: colors.sky },
       }}
-    >
-      <Stack.Screen name="gate" options={{ headerShown: false }} />
-      <Stack.Screen name="panel" options={{ title: "Aile Panosu" }} />
-    </Stack>
+    />
   );
 }
