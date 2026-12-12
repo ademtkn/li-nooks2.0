@@ -14,11 +14,11 @@ export async function readLocale(params: LocaleParams["params"]): Promise<Locale
 /** canonical/hreflang burada değil, `SeoLinks` bileşenindedir. */
 export async function pageMetadata(
   params: LocaleParams["params"],
-  options: { title: MessageKey; index?: boolean },
+  options: { title: MessageKey | ((locale: Locale) => string); index?: boolean },
 ): Promise<Metadata> {
   const locale = await readLocale(params);
   const t = getTranslator(locale);
-  const title = t(options.title);
+  const title = typeof options.title === "function" ? options.title(locale) : t(options.title);
   const description = t("meta.home.description");
   return {
     title,
